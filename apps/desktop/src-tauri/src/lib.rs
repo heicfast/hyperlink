@@ -6,20 +6,16 @@
 use hl_app_core::{Command, SessionEvent, SimSession};
 
 #[tauri::command]
-fn ping_device(
-    state: tauri::State<'_, std::sync::Mutex<SimSession>>,
-) -> Result<String, String> {
+fn ping_device(state: tauri::State<'_, std::sync::Mutex<SimSession>>) -> Result<String, String> {
     let mut session = state.lock().map_err(|e| e.to_string())?;
-    let event = tauri::async_runtime::block_on(session.run(Command::Ping))
-        .map_err(|e| e.to_string())?;
+    let event =
+        tauri::async_runtime::block_on(session.run(Command::Ping)).map_err(|e| e.to_string())?;
     match event {
         SessionEvent::FrameExchange { cmd, seq, replied } => Ok(format!(
             "cmd 0x{cmd:02x} · seq {seq} · {}",
             if replied { "acked" } else { "silent" }
         )),
-        SessionEvent::SettingChanged { cmd, value } => {
-            Ok(format!("setting 0x{cmd:02x} = {value}"))
-        }
+        SessionEvent::SettingChanged { cmd, value } => Ok(format!("setting 0x{cmd:02x} = {value}")),
     }
 }
 
