@@ -1,3 +1,4 @@
+#![allow(clippy::print_stdout, clippy::print_stderr)]
 //! Repo automation. Subcommand `cleanroom` scans tracked files for
 //! vendor-derived strings (the reference app's UI copy) so none leak
 //! into our codebase (project rule §2.5; deny-list hashes are generated
@@ -8,7 +9,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 // A CLI tool: printing to stdout/stderr is its interface.
-#![allow(clippy::print_stdout, clippy::print_stderr)]
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
