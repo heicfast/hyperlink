@@ -11,6 +11,7 @@ members = [
     "crates/hl-sim",
     "crates/hl-app-core",
     "xtask",
+    "apps/desktop/src-tauri",
 ]
 
 [workspace.package]

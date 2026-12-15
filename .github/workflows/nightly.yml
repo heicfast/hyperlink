@@ -1,0 +1,27 @@
+name: Nightly audits
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - name: cargo-deny (licenses, advisories, sources)
+        run: |
+          curl -LsSf https://github.com/EmbarkStudios/cargo-deny/releases/latest/download/cargo-deny-installer.sh | sh
+          cargo deny --version && cargo deny check
+        continue-on-error: false
+      - name: cargo-audit (RUSTSEC)
+        run: |
+          curl -LsSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          cargo install cargo-audit --locked
+          cargo audit

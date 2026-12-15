@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hyperlink",
+  "version": "0.1.0",
+  "identifier": "dev.hyperlink.desktop",
+  "build": {
+    "frontendDist": "../ui/dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "pnpm --filter hyperlink-ui dev",
+    "beforeBuildCommand": "pnpm --filter hyperlink-ui build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Hyperlink",
+        "width": 1024,
+        "height": 720,
+        "minWidth": 480,
+        "minHeight": 360
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": ["icons/icon.ico", "icons/icon.png"]
+  }
+}
