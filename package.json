@@ -1,0 +1,14 @@
+{
+  "name": "hyperlink",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "pnpm --filter hyperlink-ui build",
+    "test": "pnpm --filter hyperlink-ui test",
+    "typecheck": "pnpm --filter hyperlink-ui typecheck",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

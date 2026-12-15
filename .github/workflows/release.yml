@@ -23,8 +23,7 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm add -D -w @tauri-apps/cli@latest
-      - run: pnpm --filter hyperlink-ui exec tauri build
+      - run: pnpm exec tauri build --project apps/desktop/src-tauri
       - name: Compute checksums
         shell: pwsh
         run: |
