@@ -25,11 +25,14 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        # The desktop shell links GTK/webkit2gtk on Linux; exclude it
+        # from the ubuntu job (the bundle job builds it on Windows,
+        # its native target).
+        run: cargo clippy --workspace --exclude hyperlink-desktop --all-targets -- -D warnings
       - name: Clean-room check
         run: cargo run -p xtask -- cleanroom
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace --exclude hyperlink-desktop
 
   frontend:
     name: Frontend
