@@ -136,7 +136,7 @@ Generated 2026-12-15 — queries against crates.io index and npm registry.
 ## npm (from apps/desktop/ui/package.json via `pnpm add` dist-tags.latest)
 | Package | Version |
 |---|---|
-| react | ^19.3.1 |
+| react | 19.3.1 |
 | react-dom | ^19.3.1 |
 | @eslint/js | ^10.0.1 |
 | @testing-library/react | ^16.3.3 |
