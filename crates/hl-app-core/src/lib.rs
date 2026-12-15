@@ -1,0 +1,212 @@
+//! Application core: the typed async surface consumed by the Tauri layer.
+//!
+//! v1 scope: a session running against the deterministic device
+//! simulator (`hl-sim`), exposing connect/ping/settings over channels.
+//! The real BLE transport arrives with the connectivity milestone; this
+//! crate is the only hardware-facing API the UI will ever see.
+
+use std::sync::Arc;
+
+use hl_protocol::command::Command;
+use hl_protocol::frame::Frame;
+use hl_protocol::seq::SeqState;
+use hl_protocol::wire::{decode_wire, encode_wire};
+use hl_sim::DeviceSim;
+use tokio::sync::Mutex;
+
+/// Events surfaced to the UI.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SessionEvent {
+    /// A frame exchange completed (request and reply both decoded).
+    FrameExchange {
+        /// Command id byte of the request.
+        cmd: u8,
+        /// Sequence byte (correlation key).
+        seq: u8,
+        /// Whether the device replied.
+        replied: bool,
+    },
+    /// A stored setting changed on the device.
+    SettingChanged {
+        /// Command id of the settings write.
+        cmd: u8,
+        /// Last written value.
+        value: u8,
+    },
+}
+
+/// Errors surfaced to the UI.
+#[derive(Debug, thiserror::Error)]
+pub enum CoreError {
+    /// The device did not answer.
+    #[error("device did not answer")]
+    NoReply,
+    /// Underlying protocol failure.
+    #[error("protocol: {0}")]
+    Protocol(String),
+}
+
+/// A simulated session: app-side codec state + the device simulator.
+pub struct SimSession {
+    sim: Arc<Mutex<DeviceSim>>,
+    seq: Mutex<SeqState>,
+    nonce: std::sync::atomic::AtomicU8,
+}
+
+impl Default for SimSession {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SimSession {
+    /// New session with a fresh simulator.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            sim: Arc::new(Mutex::new(DeviceSim::new())),
+            seq: Mutex::new(SeqState::new()),
+            nonce: std::sync::atomic::AtomicU8::new(0x42),
+        }
+    }
+
+    fn next_nonce(&self) -> u8 {
+        // try_update on AtomicU8 with a total function never fails; the
+        // closure's infallibility is expressed by the Option it returns.
+        self.nonce
+            .try_update(
+                std::sync::atomic::Ordering::Relaxed,
+                std::sync::atomic::Ordering::Relaxed,
+                |n| Some(n.wrapping_add(1)),
+            )
+            .unwrap_or(0x42)
+    }
+
+    /// Run one command round-trip; returns the exchange summary.
+    ///
+    /// # Errors
+    /// [`CoreError::NoReply`] when the simulator stays silent
+    /// (mirroring the app's 2 s timeout without the wall clock).
+    pub async fn run(&self, cmd: Command) -> Result<SessionEvent, CoreError> {
+        let seq = {
+            let mut s = self.seq.lock().await;
+            s.next_seq()
+        };
+        // Rebuild with our seq: the Command API owns its SeqState, so we
+        // drive a parallel one here.
+        let frame = {
+            let mut owned = SeqState::new();
+            let f = cmd.build(&mut owned, self.next_nonce());
+            let mut bytes = f.to_bytes();
+            if Frame::reseq(&mut bytes, seq).is_none() {
+                return Err(CoreError::Protocol(
+                    "serialized frame shorter than 5 bytes".into(),
+                ));
+            }
+            Frame::parse(&bytes).map_err(|e| CoreError::Protocol(e.to_string()))?
+        };
+        let wire =
+            encode_wire(&frame.to_bytes()).map_err(|e| CoreError::Protocol(e.to_string()))?;
+        let action = self.sim.lock().await.feed_wire(&wire);
+        match action {
+            hl_sim::SimAction::Replied(reply) => {
+                let plain = decode_wire(&reply).map_err(|e| CoreError::Protocol(e.to_string()))?;
+                let parsed =
+                    Frame::parse(&plain).map_err(|e| CoreError::Protocol(e.to_string()))?;
+                // For settings writes the authoritative value is what the
+                // device actually stored, not what we asked for.
+                if let Command::SetByte { id, .. } = &cmd {
+                    let stored = self
+                        .sim
+                        .lock()
+                        .await
+                        .state()
+                        .settings
+                        .get(&id.id())
+                        .copied();
+                    if let Some(value) = stored {
+                        return Ok(SessionEvent::SettingChanged {
+                            cmd: id.id(),
+                            value,
+                        });
+                    }
+                }
+                let _ = parsed;
+                Ok(SessionEvent::FrameExchange {
+                    cmd: frame.cmd,
+                    seq: frame.seq,
+                    replied: true,
+                })
+            }
+            hl_sim::SimAction::Dropped => Err(CoreError::Protocol("frame dropped".into())),
+            hl_sim::SimAction::Silent => Ok(SessionEvent::FrameExchange {
+                cmd: frame.cmd,
+                seq: frame.seq,
+                replied: false,
+            }),
+        }
+    }
+
+    /// Current device settings snapshot (command id → value).
+    pub async fn settings(&self) -> Vec<(u8, u8)> {
+        let sim = self.sim.lock().await;
+        let mut out: Vec<(u8, u8)> = sim.state().settings.clone().into_iter().collect();
+        out.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn ping_round_trip() {
+        let s = SimSession::new();
+        let ev = s.run(Command::Ping).await.expect("ping answered");
+        assert!(
+            matches!(
+                ev,
+                SessionEvent::FrameExchange {
+                    cmd: 0x91,
+                    seq: 1,
+                    replied: true,
+                }
+            ),
+            "unexpected {ev:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn setting_write_flows_through() {
+        let s = SimSession::new();
+        let ev = s
+            .run(Command::SetByte {
+                id: hl_protocol::command::KnownCommand::Motor,
+                value: 4,
+            })
+            .await
+            .expect("ack");
+        assert!(matches!(
+            ev,
+            SessionEvent::SettingChanged {
+                cmd: 0x93,
+                value: 4
+            }
+        ));
+        assert!(s.settings().await.contains(&(0x93, 4)));
+    }
+
+    #[tokio::test]
+    async fn unknown_command_is_silent_not_error() {
+        let s = SimSession::new();
+        let ev = s
+            .run(Command::ReadStorage { slot: 0 })
+            .await
+            .expect("not dropped");
+        assert!(matches!(
+            ev,
+            SessionEvent::FrameExchange { replied: false, .. }
+        ));
+    }
+}

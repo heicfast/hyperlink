@@ -1,0 +1,5 @@
+# MSRV-aware lints
+msrv = "1.100.0"
+# Tests are allowed to unwrap/expect on fixtures.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

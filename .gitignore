@@ -1,0 +1,11 @@
+/target
+**/target
+**/node_modules
+dist
+dist-ssr
+coverage
+*.local
+.DS_Store
+apps/desktop/src-tauri/gen
+.turbo
+*.tsbuildinfo

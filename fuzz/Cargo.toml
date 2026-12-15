@@ -1,0 +1,27 @@
+[package]
+name = "hl-fuzz"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+hl-protocol = { path = "../crates/hl-protocol" }
+hl-firmware = { path = "../crates/hl-firmware" }
+
+[[bin]]
+name = "frame_decode"
+path = "fuzz_targets/frame_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ota_packet"
+path = "fuzz_targets/ota_packet.rs"
+test = false
+doc = false
+bench = false
