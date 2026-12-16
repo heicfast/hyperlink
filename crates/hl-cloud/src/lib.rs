@@ -384,8 +384,10 @@ pub struct AppVersion {
     /// File name.
     #[serde(default)]
     pub file_name: String,
-    /// File size.
-    #[serde(default)]
+    /// File size. The live service sends an integer for the Android
+    /// entry but the STRING `"20M"` for iOS (verified 2026-12-16) —
+    /// a non-numeric form decodes to `-1` rather than failing.
+    #[serde(default, deserialize_with = "flexible_i64")]
     pub file_size: i64,
     /// Force-update flag.
     #[serde(default)]
@@ -402,6 +404,25 @@ pub struct AppVersion {
     /// Version code.
     #[serde(default)]
     pub version_code: String,
+}
+
+/// Deserialize an i64 that the live service may also send as a string
+/// (the iOS app-version entry carries `"20M"`); non-numeric forms
+/// decode to `-1`.
+fn flexible_i64<'de, D>(deserializer: D) -> Result<i64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::Error as _;
+    let raw = serde_json::Value::deserialize(deserializer)?;
+    match raw {
+        serde_json::Value::Null => Ok(0),
+        serde_json::Value::Number(n) => n
+            .as_i64()
+            .ok_or_else(|| D::Error::custom("number is not an i64")),
+        serde_json::Value::String(s) => Ok(s.parse().unwrap_or(-1)),
+        other => Err(D::Error::custom(format!("not a size: {other:?}"))),
+    }
 }
 
 /// The layout-share JSON document the reference serialises for cloud
@@ -1035,6 +1056,21 @@ mod tests {
         let v: AppVersion = serde_json::from_str(json).expect("decodes");
         assert_eq!(v.version, "2.0.0");
         assert_eq!(v.file_size, 12345);
+    }
+
+    #[test]
+    fn app_version_ios_entry_size_is_a_string() {
+        // Live capture (2026-12-16): t=ios returns file_size "20M" —
+        // a display string, not a number.
+        let json = r#"{
+            "description": "Bug repair and function optimization",
+            "download_url": "", "file_name": "", "file_size": "20M",
+            "is_force": 0, "product_name": "iPhone", "update_time": "2",
+            "v": "0", "version_code": "1"
+        }"#;
+        let v: AppVersion = serde_json::from_str(json).expect("decodes");
+        assert_eq!(v.product_name, "iPhone");
+        assert_eq!(v.file_size, -1, "non-numeric size decodes to -1");
     }
 
     #[test]
