@@ -5,9 +5,14 @@
 //! and the numeric kernels (dead zones, response curves) used both by the
 //! editor UI and by the output layer. Pure and property-tested.
 
+pub mod ck_layout;
 pub mod curve;
 pub mod profile;
 
+pub use ck_layout::{
+    Button3DRecord, ButtonRecord, LayoutError, MacroCount, MacroHeader, MacroPoint,
+    MacroPointFlags, PressGunRecord, SlideScreenRecord, TurboRecord,
+};
 pub use curve::{CurvePoint, apply_curve, deadzone};
 pub use profile::{ControlId, MappingProfile, ProfileVersion, TouchControl};
 
