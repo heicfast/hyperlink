@@ -25,3 +25,5 @@ path = "fuzz_targets/ota_packet.rs"
 test = false
 doc = false
 bench = false
+
+[workspace]
