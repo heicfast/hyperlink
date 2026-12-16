@@ -117,8 +117,10 @@ impl Link for SimLink {
                 .map_err(|_| TransportError::Backend("poisoned".into()))?;
             sim.feed_wire(bytes)
         };
-        if let SimAction::Replied(wire) = action {
-            self.deliver(&wire)?;
+        if let SimAction::Replied(wires) = action {
+            for wire in &wires {
+                self.deliver(wire)?;
+            }
         }
         Ok(())
     }

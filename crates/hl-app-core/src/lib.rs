@@ -9,8 +9,10 @@ use std::sync::Arc;
 
 // Re-exported so the Tauri layer depends on this crate only (project
 // §6.2: app-core is the single API surface above the protocol).
-pub use hl_protocol::command::{Command, KnownCommand};
+pub use hl_protocol::command::{Command, OpCommand};
 use hl_protocol::frame::Frame;
+use hl_protocol::reassemble::{FeedOutcome, ReplyAssembler};
+use hl_protocol::response::Reply;
 use hl_protocol::seq::SeqState;
 use hl_protocol::wire::{decode_wire, encode_wire};
 use hl_sim::DeviceSim;
@@ -131,31 +133,44 @@ impl SimSession {
             encode_wire(&frame.to_bytes()).map_err(|e| CoreError::Protocol(e.to_string()))?;
         let action = self.sim.lock().await.feed_wire(&wire);
         match action {
-            hl_sim::SimAction::Replied(reply) => {
-                let plain = decode_wire(&reply).map_err(|e| CoreError::Protocol(e.to_string()))?;
-                let parsed =
-                    Frame::parse(&plain).map_err(|e| CoreError::Protocol(e.to_string()))?;
-                // For settings writes the authoritative value is what the
+            hl_sim::SimAction::Replied(wires) => {
+                // Accumulate the reply frames through the same assembler
+                // rules the session actor uses (reference `b1.j`/`b1.o`).
+                let mut assembler = ReplyAssembler::new();
+                let mut completed: Option<Vec<u8>> = None;
+                for w in &wires {
+                    let plain = decode_wire(w).map_err(|e| CoreError::Protocol(e.to_string()))?;
+                    let parsed =
+                        Frame::parse(&plain).map_err(|e| CoreError::Protocol(e.to_string()))?;
+                    if parsed.cmd == u8::from(hl_protocol::CommandId::Response)
+                        && parsed.seq == frame.seq
+                    {
+                        match assembler.feed(frame.cmd, &parsed.payload) {
+                            FeedOutcome::Dropped | FeedOutcome::Pending => {}
+                            FeedOutcome::Complete(done) => {
+                                completed = Some(done);
+                                break;
+                            }
+                        }
+                    }
+                }
+                // For op writes the authoritative value is what the
                 // device actually stored, not what we asked for.
-                if let Command::SetByte { id, .. } = &cmd {
-                    let stored = self
-                        .sim
-                        .lock()
-                        .await
-                        .state()
-                        .settings
-                        .get(&id.id())
-                        .copied();
+                if let Command::EditorOp { param, .. } = &cmd {
+                    let stored = self.sim.lock().await.state().settings.get(param).copied();
                     if let Some(value) = stored {
                         return Ok(SessionEvent::SettingChanged {
-                            cmd: id.id(),
+                            cmd: frame.cmd,
                             value,
                         });
                     }
                 }
-                let _ = parsed;
-                let reply = hl_protocol::response::Reply::parse(frame.cmd, &frame.payload)
-                    .map_err(|e| CoreError::Protocol(e.to_string()))?;
+                let reply = match completed {
+                    Some(cache) => Reply::parse_assembled(frame.cmd, &cache)
+                        .map_err(|e| CoreError::Protocol(e.to_string()))?,
+                    None => Reply::parse(frame.cmd, &[])
+                        .map_err(|e| CoreError::Protocol(e.to_string()))?,
+                };
                 Ok(SessionEvent::FrameExchange {
                     cmd: frame.cmd,
                     seq: frame.seq,
@@ -175,7 +190,7 @@ impl SimSession {
         }
     }
 
-    /// Current device settings snapshot (command id → value).
+    /// Current device settings snapshot (op param → value).
     pub async fn settings(&self) -> Vec<(u8, u8)> {
         let sim = self.sim.lock().await;
         let mut out: Vec<(u8, u8)> = sim.state().settings.clone().into_iter().collect();
@@ -207,23 +222,37 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn setting_write_flows_through() {
+    async fn editor_op_write_flows_through() {
         let s = SimSession::new();
         let ev = s
-            .run(Command::SetByte {
-                id: hl_protocol::command::KnownCommand::Motor,
-                value: 4,
-            })
+            .run(Command::EditorOp { param: 3, mode: 4 })
             .await
             .expect("ack");
         assert!(matches!(
             ev,
             SessionEvent::SettingChanged {
-                cmd: 0x93,
+                cmd: 0xB0,
                 value: 4
             }
         ));
-        assert!(s.settings().await.contains(&(0x93, 4)));
+        assert!(s.settings().await.contains(&(3, 4)));
+    }
+
+    #[tokio::test]
+    async fn name_query_round_trips() {
+        let s = SimSession::new();
+        let ev = s
+            .run(Command::ReadName { expect_len: 13 })
+            .await
+            .expect("name");
+        assert!(matches!(
+            ev,
+            SessionEvent::FrameExchange {
+                replied: true,
+                reply: hl_protocol::response::Reply::DeviceName { .. },
+                ..
+            }
+        ));
     }
 
     #[tokio::test]

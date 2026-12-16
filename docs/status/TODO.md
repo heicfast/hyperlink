@@ -53,7 +53,18 @@
   still needs a physical rig.
 - T-30 (settings UI): command catalog is now complete — the P-100
   rows can move to Implemented as the pages land.
-- New: T-38 reply parsers for 26/29/30/144/154 (4/9 missing);
-  T-39 dependabot PR triage (rust-cache bump currently red);
-  T-40 CK layout editor over the verified ExtCommand surface;
+- T-38 ✅ (session 4): full typed reply surface — 14 kinds (name,
+  setting, button-map, layout/3D, turbo, slide-screen, macro header,
+  op acks, config, slot/leave acks, ping, negotiation, chunk
+  progress) + `ReplyAssembler` implementing the reference's
+  multi-frame cache rules (`b1.j` normal/stream forms, `b1.o`
+  completeness); command catalog renamed to evidenced semantics
+  (0x90 NameQuery, 0x93 SettingQuery, 0xB0 EditorOp with mode byte,
+  0xB1-0xB7 op family); sim answers every query with realistic
+  normal/stream-form payloads; 119 tests green.
+- T-39 dependabot PR triage (rust-cache bump currently red);
+  T-40 CK layout editor: read-flow phases mapped (0x98 buttons →
+  0x9A layouts/3D → 0xA5 turbo → 0xA6 slide-screen → 0xA7 macros,
+  each opened by the 192 phase trigger) over the verified typed
+  command/reply surface;
   T-41 macros/skins paths; T-42 cloud client behind privacy review.

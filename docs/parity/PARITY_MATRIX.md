@@ -95,10 +95,10 @@ every wire command from the reference `e.java`, reply dispatch from
 | Surface | Reference | Ported | % |
 |---|---|---|---|
 | App→device request command bytes | 35 | 35 (typed builders, byte-verified vs golden vectors) | **100%** |
-| Reply payload parsers (b1.e1 dispatch) | 9 kinds | 5 (negotiation, ping/setting acks, chunk progress) | 56% |
+| Reply payload parsers (b1.e1 dispatch) | 9 kinds + the multi-frame accumulation rule | 14 typed kinds incl. name/setting/button-map/layout/turbo/slide-screen/macro/op + `ReplyAssembler` (b1.j/b1.o) with stream/normal forms | **100%** |
 | Feature activities (manifest) | 20 | 4 panels (device, inspector, key-test, connect) | 20% |
 | Cloud API (gpcloud.smart-one.cn) | 11 endpoints | 0 (privacy-gated, U-7) | 0% |
-| Extended data paths (CK layouts, macros, skins) | 17 builders | 6 typed variants (byte-verified) | 35% |
+| Extended data paths (CK layouts, macros, skins) | 17 builders | 6 typed variants (byte-verified) + read-flow orchestration mapped (0x98→0x9A→0xA5→0xA6→0xA7 phases, trigger 192) | 35% |
 | Hardware verification (H-rigs) | — | none yet | 0% |
 
 Row statuses below are unchanged except where this session landed

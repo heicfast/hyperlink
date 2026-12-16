@@ -15,6 +15,7 @@ use std::time::Duration;
 
 use hl_protocol::command::Command;
 use hl_protocol::frame::Frame;
+use hl_protocol::reassemble::{FeedOutcome, ReplyAssembler};
 use hl_protocol::response::Reply;
 use hl_protocol::seq::SeqState;
 use hl_protocol::wire::{decode_wire, encode_wire};
@@ -204,6 +205,12 @@ async fn run_one(
 
     // Wait for the matching 0x19 response; other notifications go to the
     // frame log as telemetry. The timeout is cumulative across frames.
+    //
+    // Data-family commands reply over one or more frames accumulated by
+    // the assembler (reference `b1.j`/`b1.o`); ack-family commands are
+    // answered by the first matching frame (their handlers run
+    // per-frame unconditionally).
+    let mut assembler = ReplyAssembler::new();
     let started = tokio::time::Instant::now();
     loop {
         let remaining = request_timeout.saturating_sub(started.elapsed());
@@ -224,6 +231,23 @@ async fn run_one(
         };
         log_frame(log_tx, Direction::Rx, &plain);
         if frame.cmd == RESPONSE_CMD && frame.seq == corr {
+            if is_data_family(request_cmd) {
+                match assembler.feed(request_cmd, &frame.payload) {
+                    // Overflow append: dropped by the reference's
+                    // bounded cache; keep waiting.
+                    FeedOutcome::Dropped | FeedOutcome::Pending => continue,
+                    FeedOutcome::Complete(cache) => {
+                        let reply = Reply::parse_assembled(request_cmd, &cache)
+                            .map_err(|e| CoreError::Protocol(e.to_string()))?;
+                        return Ok(SessionEvent::FrameExchange {
+                            cmd: request_cmd,
+                            seq: corr,
+                            replied: true,
+                            reply,
+                        });
+                    }
+                }
+            }
             let reply = Reply::parse(request_cmd, &frame.payload)
                 .map_err(|e| CoreError::Protocol(e.to_string()))?;
             return Ok(SessionEvent::FrameExchange {
@@ -235,6 +259,20 @@ async fn run_one(
         }
         // Async notification (button data, readiness): logged, not a reply.
     }
+}
+
+/// Data-family request codes: the reference's reply handler first
+/// checks cache completeness (`b1.o`) before consuming, so replies
+/// accumulate across `0x19` frames until the cache is complete
+/// (evidence: `F0` 0x90, `s0` 0x1D, `k0` 0x93, `H0` 0x98, `G0` 0x9A,
+/// `y0` 0xA5, `J0` 0xA6, `I0` 0xA7, the `0xB0`–`0xB7` handlers).
+/// Every other code's handler runs per-frame (`T0`/`L0`/`z0`/`A0`…).
+#[must_use]
+pub fn is_data_family(request_cmd: u8) -> bool {
+    matches!(
+        request_cmd,
+        0x1D | 0x90 | 0x93 | 0x98 | 0x9A | 0xA5 | 0xA6 | 0xA7 | 0xB0..=0xB7
+    )
 }
 
 // Indexing below is bounds-proven: the length check returns early.
@@ -258,7 +296,8 @@ fn log_frame(log_tx: &mpsc::Sender<FrameLogEntry>, dir: Direction, plain: &[u8])
 mod tests {
     use super::*;
     use crate::simlink::SimLink;
-    use hl_protocol::command::KnownCommand;
+    use hl_protocol::wire::encode_wire;
+    use hl_transport::TransportError;
 
     #[tokio::test]
     async fn ping_round_trips_through_actor() {
@@ -278,26 +317,70 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn setting_write_is_acked() {
+    async fn setting_query_returns_its_value() {
         let session = Session::spawn(Box::new(SimLink::new()))
             .await
             .expect("spawn");
         let ev = session
-            .request(Command::SetByte {
-                id: KnownCommand::Motor,
-                value: 4,
-            })
+            .request(Command::ReadSetting { address: 7 })
             .await
-            .expect("ack");
+            .expect("value");
         assert!(matches!(
             ev,
             SessionEvent::FrameExchange {
                 cmd: 0x93,
                 seq: 1,
                 replied: true,
-                reply: hl_protocol::response::Reply::SettingAck,
+                reply: hl_protocol::response::Reply::SettingValue { .. },
             }
         ));
+    }
+
+    #[tokio::test]
+    async fn name_query_assembles_through_the_session() {
+        let session = Session::spawn(Box::new(SimLink::new()))
+            .await
+            .expect("spawn");
+        let ev = session
+            .request(Command::ReadName { expect_len: 13 })
+            .await
+            .expect("name");
+        match ev {
+            SessionEvent::FrameExchange { reply, .. } => match reply {
+                hl_protocol::response::Reply::DeviceName { name } => {
+                    assert_eq!(name, "Hyperlink Sim");
+                }
+                other => panic!("unexpected reply: {other:?}"),
+            },
+            other @ SessionEvent::SettingChanged { .. } => {
+                panic!("unexpected event: {other:?}")
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn multi_frame_reply_assembles_before_returning() {
+        // A link that splits a name reply across two frames: the session
+        // must accumulate (reference `b1.j` normal form) and only then
+        // surface the typed reply.
+        let session = Session::spawn(Box::new(SplitNameLink::new()))
+            .await
+            .expect("spawn");
+        let ev = session
+            .request(Command::ReadName { expect_len: 6 })
+            .await
+            .expect("name");
+        match ev {
+            SessionEvent::FrameExchange { reply, .. } => match reply {
+                hl_protocol::response::Reply::DeviceName { name } => {
+                    assert_eq!(name, "SplitLn");
+                }
+                other => panic!("unexpected reply: {other:?}"),
+            },
+            other @ SessionEvent::SettingChanged { .. } => {
+                panic!("unexpected event: {other:?}")
+            }
+        }
     }
 
     #[tokio::test]
@@ -363,5 +446,63 @@ mod tests {
         link.inject_button_state(0b101).expect("inject");
         let ev = session.request(Command::Ping).await.expect("ping ok");
         assert!(matches!(ev, SessionEvent::FrameExchange { .. }));
+    }
+
+    /// A link that answers every write with a name reply split across
+    /// two `0x19` frames (normal form: first payload announces the
+    /// total size, the second carries the rest) — exercising the
+    /// session's assembler path with a device that fragments replies.
+    struct SplitNameLink {
+        tx: std::sync::Arc<tokio::sync::Mutex<Option<tokio::sync::mpsc::Sender<Vec<u8>>>>>,
+    }
+
+    impl SplitNameLink {
+        fn new() -> Self {
+            Self {
+                tx: std::sync::Arc::new(tokio::sync::Mutex::new(None)),
+            }
+        }
+    }
+
+    #[async_trait::async_trait]
+    impl Link for SplitNameLink {
+        async fn write_command(&self, bytes: &[u8]) -> Result<(), TransportError> {
+            let guard = self.tx.lock().await;
+            let Some(tx) = guard.as_ref() else {
+                return Ok(());
+            };
+            // `bytes` is the wire-encoded form; decode to reach the seq
+            // byte at plain offset 2 (Spec: PROTO-0002).
+            let Ok(plain) = decode_wire(bytes) else {
+                return Ok(());
+            };
+            if plain.len() < 5 {
+                return Ok(());
+            }
+            // Echo the request's seq; split "SplitLn" (7 data bytes)
+            // as [7, 'S', 'p', 'l'] + ['i', 't', 'L', 'n'].
+            #[allow(clippy::indexing_slicing)]
+            let seq = plain[2];
+            let parts: [&[u8]; 2] = [b"\x07Spl", b"itLn"];
+            for part in parts {
+                let frame = Frame::new(RESPONSE_CMD, seq, 0x07, part);
+                let wire = encode_wire(&frame.to_bytes())
+                    .map_err(|e| TransportError::Backend(e.to_string()))?;
+                let _ = tx.try_send(wire);
+            }
+            Ok(())
+        }
+
+        async fn subscribe_notifications(
+            &mut self,
+        ) -> Result<mpsc::Receiver<Vec<u8>>, TransportError> {
+            let (tx, rx) = mpsc::channel(32);
+            *self.tx.lock().await = Some(tx);
+            Ok(rx)
+        }
+
+        async fn is_connected(&self) -> bool {
+            true
+        }
     }
 }

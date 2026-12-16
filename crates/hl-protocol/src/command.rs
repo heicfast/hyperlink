@@ -53,44 +53,52 @@ pub enum CommandId {
     Chunk55 = 0x37,
     /// Cast-calibration block.
     CastCalibration = 0x29,
-    /// Set 1-byte setting (page: general). Unverified page mapping.
-    SetByteGeneral = 0x90,
+    /// Device-name query (builder `C(i5)`; reply handler `F0` decodes
+    /// the name with `d.f`). Param = expected name length.
+    NameQuery = 0x90,
     /// Handshake ping (empty payload).
     Ping = 0x91,
-    /// Set 1-byte setting (page: motor). Unverified.
-    SetByteMotor = 0x93,
+    /// Setting read by address (builder `o(i5)`; reply `k0` delivers
+    /// the value to the UI).
+    SettingQuery = 0x93,
     /// Send mode (发送模式) — storage switch with model negotiation.
     SendMode = 0x97,
-    /// Set 1-byte setting. Unverified.
-    SetBytePage98 = 0x98,
-    /// Set 1-byte setting (page: trigger). Unverified.
-    SetByteTrigger = 0x9A,
-    /// Set 1-byte setting. Unverified.
-    SetByteA4 = 0xA4,
-    /// Set 1-byte setting. Unverified.
-    SetByteA5 = 0xA5,
-    /// Set 1-byte setting. Unverified.
-    SetByteA6 = 0xA6,
-    /// Set 1–2 byte settings (lighting/motors). Unverified.
-    SetBytesLighting = 0xA7,
-    /// Apply/commit (payload `01 01`).
-    Apply = 0xA8,
-    /// Settings write pair. Unverified.
-    SetPairB0 = 0xB0,
-    /// Set 1-byte setting. Unverified.
-    SetByteB1 = 0xB1,
-    /// Set 1-byte setting. Unverified.
-    SetByteB2 = 0xB2,
-    /// Set 1-byte setting. Unverified.
-    SetByteB3 = 0xB3,
-    /// Set 1-byte setting. Unverified.
-    SetByteB4 = 0xB4,
-    /// Settings write pair. Unverified.
-    SetPairB5 = 0xB5,
-    /// Set 1-byte setting. Unverified.
-    SetByteB6 = 0xB6,
-    /// Set 1-byte setting. Unverified.
-    SetByteB7 = 0xB7,
+    /// Button-map record query (builder `M(offset)`; the reference
+    /// reads three records per request; replies `H0`/`E0`).
+    ButtonMapQuery = 0x98,
+    /// Layout/3D data query (builder `P(index)`, index 192 = phase
+    /// trigger; replies `G0`/`C0`).
+    LayoutQuery = 0x9A,
+    /// Query with param (builder e.java L207; the reference reply
+    /// handler is a no-op — semantics `Unverified`).
+    QueryA4 = 0xA4,
+    /// Turbo data query (builder L215; replies `y0`/`R0`).
+    TurboQuery = 0xA5,
+    /// Slide-screen data query (builder `T(index)`; replies `J0`/`Q0`).
+    SlideScreenQuery = 0xA6,
+    /// Macro slot query (builders `Q(i5)`/`Q(i5, i6)`; replies
+    /// `I0`/`K0`).
+    MacroQuery = 0xA7,
+    /// Bluetooth-state query (payload `01 01`).
+    BluetoothStateQuery = 0xA8,
+    /// Editor operation selector (builders `m`/`n`/`s`/`t`/`y`;
+    /// `b1.A(param, mode)` stores the second byte as the operation
+    /// mode `f2694g`, and replies dispatch on it, `e1` case 176).
+    EditorOp = 0xB0,
+    /// Editor op with param (builder `v`; reply `l0`).
+    OpB1 = 0xB1,
+    /// Editor op with param (builder `z`).
+    OpB2 = 0xB2,
+    /// Editor op with param (builder `u`).
+    OpB3 = 0xB3,
+    /// Editor op with param (builder `w`).
+    OpB4 = 0xB4,
+    /// Editor op with two params (builder `x`).
+    OpPairB5 = 0xB5,
+    /// Editor op with param (builder `l`).
+    OpB6 = 0xB6,
+    /// Editor op with param (builder `q`; reply `m0`).
+    OpB7 = 0xB7,
     /// Response container (device→app, cmd 0x19).
     Response = 0x19,
     /// Button-state / layout data (device→app).
@@ -157,20 +165,80 @@ pub enum Command {
         /// Six payload bytes after the `06` head.
         values: [u8; 6],
     },
-    /// Generic 1-byte setting write (0x90 family).
-    SetByte {
-        /// Target command ID of the 0x90 family.
-        id: KnownCommand,
-        /// Setting value.
-        value: u8,
+    /// Device-name query (cmd `0x90`, builder `C`; the reply handler
+    /// `F0` decodes the name with `d.f` — ints truncated to bytes,
+    /// UTF-8).
+    ReadName {
+        /// Expected name length (the request param).
+        expect_len: u8,
     },
-    /// Generic 2-byte setting write (0xA7/0xB0/0xB5 family).
-    SetBytes {
-        /// Target command ID.
-        id: KnownCommand,
-        /// First value.
+    /// Setting read by address (cmd `0x93`, builder `o`; the reply
+    /// `k0` delivers the value).
+    ReadSetting {
+        /// Setting address.
+        address: u8,
+    },
+    /// Button-map record query (cmd `0x98`, builder `M`; the reference
+    /// reads three records per offset request — `H0`/`E0`).
+    ReadButtonMap {
+        /// Record offset.
+        offset: u8,
+    },
+    /// Layout/3D data query (cmd `0x9A`, builder `P`; the value 192
+    /// acts as the phase trigger between read phases — `G0`/`C0`).
+    ReadLayout {
+        /// Layout index (or the phase trigger 192).
+        index: u8,
+    },
+    /// Cmd `0xA4` query (builder e.java L207; the reference reply
+    /// handler is a no-op — semantics `Unverified`).
+    QueryA4 {
+        /// Query param.
+        param: u8,
+    },
+    /// Turbo data query (cmd `0xA5`; replies `y0`/`R0`, per-button
+    /// turbo records indexed from 128).
+    ReadTurbo {
+        /// Turbo record index.
+        index: u8,
+    },
+    /// Slide-screen data query (cmd `0xA6`, builder `T`; replies
+    /// `J0`/`Q0`).
+    ReadSlideScreen {
+        /// Slide-screen record index.
+        index: u8,
+    },
+    /// Macro slot query (cmd `0xA7`, builders `Q(i5)`/`Q(i5, i6)`;
+    /// replies `I0` (9-byte header) / `K0` (slot data)).
+    ReadMacro {
+        /// Macro slot.
+        slot: u8,
+        /// Second param of the two-arg builder form, if used.
+        second: Option<u8>,
+    },
+    /// Editor operation selector (cmd `0xB0`, builders `m`/`n`/`s`/
+    /// `t`/`y`). `b1.A(param, mode)` stores the second byte as the
+    /// operation mode (`f2694g`), and the reply dispatches on it
+    /// (`e1` case 176: 1→`p0`, 2→`f0`, 3→`i0`, 4→`u0`, 5→`o0`,
+    /// 6→`r0`, 7→`g0`).
+    EditorOp {
+        /// Operation parameter.
+        param: u8,
+        /// Operation mode (the reference's `f2694g`).
+        mode: u8,
+    },
+    /// Single-param editor op (cmds `0xB1`–`0xB4`, `0xB6`, `0xB7`).
+    OpByte {
+        /// Target command.
+        cmd: OpCommand,
+        /// Op parameter.
+        param: u8,
+    },
+    /// Two-param editor op (cmd `0xB5`, builder `x(i5, i6)`).
+    OpPair {
+        /// First op parameter.
         a: u8,
-        /// Second value.
+        /// Second op parameter.
         b: u8,
     },
     /// Bluetooth/connection state query (cmd 0xA8, payload `01 01`;
@@ -261,63 +329,33 @@ pub enum OemBrand {
     Other,
 }
 
-/// The subset of [`CommandId`] usable as a *builder target* for generic
-/// setting writes.
+/// The single-param editor op commands (cmds `0xB1`–`0xB4`, `0xB6`,
+/// `0xB7`; builders `v`/`z`/`u`/`w`/`l`/`q`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum KnownCommand {
-    /// cmd 0x90 family.
-    General,
-    /// cmd 0x93 family.
-    Motor,
-    /// cmd 0x98 family.
-    Page98,
-    /// cmd 0x9A family.
-    Trigger,
-    /// cmd 0xA4 family.
-    A4,
-    /// cmd 0xA5 family.
-    A5,
-    /// cmd 0xA6 family.
-    A6,
-    /// cmd 0xA7 family (1–2 bytes).
-    Lighting,
-    /// cmd 0xB0 family (pair).
-    PairB0,
-    /// cmd 0xB1 family.
+pub enum OpCommand {
+    /// cmd `0xB1` (builder `v`).
     B1,
-    /// cmd 0xB2 family.
+    /// cmd `0xB2` (builder `z`).
     B2,
-    /// cmd 0xB3 family.
+    /// cmd `0xB3` (builder `u`).
     B3,
-    /// cmd 0xB4 family.
+    /// cmd `0xB4` (builder `w`).
     B4,
-    /// cmd 0xB5 family (pair).
-    PairB5,
-    /// cmd 0xB6 family.
+    /// cmd `0xB6` (builder `l`).
     B6,
-    /// cmd 0xB7 family.
+    /// cmd `0xB7` (builder `q`; reply `m0`).
     B7,
 }
 
-impl KnownCommand {
+impl OpCommand {
     /// Wire command ID.
     #[must_use]
     pub fn id(self) -> u8 {
         match self {
-            Self::General => 0x90,
-            Self::Motor => 0x93,
-            Self::Page98 => 0x98,
-            Self::Trigger => 0x9A,
-            Self::A4 => 0xA4,
-            Self::A5 => 0xA5,
-            Self::A6 => 0xA6,
-            Self::Lighting => 0xA7,
-            Self::PairB0 => 0xB0,
             Self::B1 => 0xB1,
             Self::B2 => 0xB2,
             Self::B3 => 0xB3,
             Self::B4 => 0xB4,
-            Self::PairB5 => 0xB5,
             Self::B6 => 0xB6,
             Self::B7 => 0xB7,
         }
@@ -370,8 +408,25 @@ impl Command {
                 payload.extend_from_slice(values);
                 Frame::new(0x17, seq.next_seq(), nonce, &payload)
             }
-            Self::SetByte { id, value } => Frame::new(id.id(), seq.next_seq(), nonce, &[*value]),
-            Self::SetBytes { id, a, b } => Frame::new(id.id(), seq.next_seq(), nonce, &[*a, *b]),
+            Self::ReadName { expect_len } => {
+                Frame::new(0x90, seq.next_seq(), nonce, &[*expect_len])
+            }
+            Self::ReadSetting { address } => Frame::new(0x93, seq.next_seq(), nonce, &[*address]),
+            Self::ReadButtonMap { offset } => Frame::new(0x98, seq.next_seq(), nonce, &[*offset]),
+            Self::ReadLayout { index } => Frame::new(0x9A, seq.next_seq(), nonce, &[*index]),
+            Self::QueryA4 { param } => Frame::new(0xA4, seq.next_seq(), nonce, &[*param]),
+            Self::ReadTurbo { index } => Frame::new(0xA5, seq.next_seq(), nonce, &[*index]),
+            Self::ReadSlideScreen { index } => Frame::new(0xA6, seq.next_seq(), nonce, &[*index]),
+            Self::ReadMacro { slot, second } => {
+                let mut payload = vec![*slot];
+                payload.extend(second);
+                Frame::new(0xA7, seq.next_seq(), nonce, &payload)
+            }
+            Self::EditorOp { param, mode } => {
+                Frame::new(0xB0, seq.next_seq(), nonce, &[*param, *mode])
+            }
+            Self::OpByte { cmd, param } => Frame::new(cmd.id(), seq.next_seq(), nonce, &[*param]),
+            Self::OpPair { a, b } => Frame::new(0xB5, seq.next_seq(), nonce, &[*a, *b]),
             Self::BluetoothState => Frame::new(0xA8, seq.next_seq(), nonce, &[0x01, 0x01]),
             Self::Leave => {
                 // Note (EV-D-03): the reference computes the length from
@@ -642,21 +697,29 @@ mod tests {
                 0x97,
             ),
             (Command::ModeSwitch6 { values: [1; 6] }, 0x17),
+            (Command::ReadName { expect_len: 13 }, 0x90),
+            (Command::ReadSetting { address: 7 }, 0x93),
+            (Command::ReadButtonMap { offset: 3 }, 0x98),
+            (Command::ReadLayout { index: 192 }, 0x9A),
+            (Command::QueryA4 { param: 5 }, 0xA4),
+            (Command::ReadTurbo { index: 2 }, 0xA5),
+            (Command::ReadSlideScreen { index: 1 }, 0xA6),
             (
-                Command::SetByte {
-                    id: KnownCommand::Motor,
-                    value: 2,
+                Command::ReadMacro {
+                    slot: 4,
+                    second: Some(9),
                 },
-                0x93,
+                0xA7,
             ),
+            (Command::EditorOp { param: 1, mode: 2 }, 0xB0),
             (
-                Command::SetBytes {
-                    id: KnownCommand::PairB0,
-                    a: 1,
-                    b: 2,
+                Command::OpByte {
+                    cmd: OpCommand::B7,
+                    param: 9,
                 },
-                0xB0,
+                0xB7,
             ),
+            (Command::OpPair { a: 1, b: 2 }, 0xB5),
             (Command::BluetoothState, 0xA8),
             (Command::Leave, 0x1E),
             (Command::TestMode, 0x1C),
