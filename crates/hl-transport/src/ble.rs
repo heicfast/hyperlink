@@ -66,7 +66,7 @@ impl Transport for BleCentral {
                 .ok()
                 .flatten()
                 .and_then(|props| props.local_name);
-            let rssi = p.read_rssi().await.ok();
+            let rssi = p.read_rssi().await.ok().and_then(|r| i8::try_from(r).ok());
             let has_command_service = p.services().contains(&service(&COMMAND_SERVICE));
             out.push(Advertisement {
                 id: p.id().to_string(),
