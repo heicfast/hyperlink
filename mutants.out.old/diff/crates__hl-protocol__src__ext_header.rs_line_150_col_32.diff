@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace > with == in build_ext
+@@ -142,17 +142,17 @@
+                 return Err(ExtHeaderError::IdOutOfRange { id });
+             }
+             let len = checked_len(payload.len())?;
+             let c = seq.next();
+             let d = seq.next_down();
+             (pack_p(d, len), pack_i(c, id))
+         }
+         ExtForm::ChunkRot { id, i6 } => {
+-            if id > 0x7F || i6 > 0x07 {
++            if id > 0x7F || i6 == /* ~ changed by cargo-mutants ~ */ 0x07 {
+                 return Err(ExtHeaderError::IdOutOfRange { id });
+             }
+             let len = checked_len(payload.len())?;
+             let c = seq.next();
+             (pack_r(i6, len), pack_d(c, id))
+         }
+     };
+     let mut frame = Vec::with_capacity(payload.len() + 5);

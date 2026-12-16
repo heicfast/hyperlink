@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace ExtSeqState::current -> u32 with 1
+@@ -102,17 +102,17 @@
+         }
+         self.down -= 1;
+         self.down
+     }
+ 
+     /// Current counter value (for tests).
+     #[must_use]
+     pub fn current(&self) -> u32 {
+-        self.counter
++        1 /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ /// Build an extended frame: `[cmd][byte1][byte2][nonce][payload…][ck]`.
+ ///
+ /// `len` counts `payload.len() + 5` like the reference's `B/H/p/r`
+ /// helpers. Errors when the total length exceeds the codec limit or the
+ /// id does not fit its packing form.

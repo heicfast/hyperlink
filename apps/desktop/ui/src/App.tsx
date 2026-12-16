@@ -8,6 +8,9 @@ import {
   fetchFrameLog,
   listDevices,
   pingDevice,
+  readDeviceName,
+  readSetting,
+  writeSetting,
   type DeviceDto,
   type FrameLogDto,
 } from "./bridge";
@@ -31,7 +34,25 @@ export function App() {
   const [selected, setSelected] = useState("");
   const [demoActive, setDemoActive] = useState(false);
   const [connMsg, setConnMsg] = useState<string | null>(null);
+  const [deviceName, setDeviceName] = useState("");
+  const [settingAddr, setSettingAddr] = useState(3);
+  const [settingValue, setSettingValue] = useState(4);
+  const [settingResult, setSettingResult] = useState<string | null>(null);
   const t = strings[lang];
+
+  const refreshName = useCallback(async () => {
+    setDeviceName(await readDeviceName());
+  }, []);
+
+  const doReadSetting = useCallback(async () => {
+    const v = await readSetting(settingAddr);
+    setSettingResult(v >= 0 ? `0x${settingAddr.toString(16)} = ${v}` : t.noDevice);
+  }, [settingAddr, t.noDevice]);
+
+  const doWriteSetting = useCallback(async () => {
+    const v = await writeSetting(settingAddr, settingValue);
+    setSettingResult(v >= 0 ? t.written.replace("{v}", String(v)) : t.noDevice);
+  }, [settingAddr, settingValue, t.noDevice, t.written]);
 
   const ping = useCallback(async () => {
     setPingResult(await pingDevice());
@@ -116,6 +137,46 @@ export function App() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="panel" aria-label={t.settings}>
+        <h1 className="panel-title">{t.settings}</h1>
+        <p className="muted">{t.settingsNote}</p>
+        <div className="settings-row">
+          <button type="button" onClick={() => void refreshName()}>
+            {t.readName}
+          </button>
+          <span className="mono">{deviceName || t.unnamed}</span>
+        </div>
+        <div className="settings-row">
+          <label>
+            {t.address}
+            <input
+              type="number"
+              min={0}
+              max={255}
+              value={settingAddr}
+              onChange={(e) => setSettingAddr(Number(e.target.value) & 0xff)}
+            />
+          </label>
+          <label>
+            {t.value}
+            <input
+              type="number"
+              min={0}
+              max={255}
+              value={settingValue}
+              onChange={(e) => setSettingValue(Number(e.target.value) & 0xff)}
+            />
+          </label>
+          <button type="button" onClick={() => void doReadSetting()}>
+            {t.readSetting}
+          </button>
+          <button type="button" onClick={() => void doWriteSetting()}>
+            {t.writeSetting}
+          </button>
+        </div>
+        {settingResult ? <p className="mono">{settingResult}</p> : null}
       </section>
 
       <section className="panel" aria-label={t.keyTest}>

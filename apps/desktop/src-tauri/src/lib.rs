@@ -116,6 +116,64 @@ async fn ping_device(state: tauri::State<'_, AppState>) -> Result<String, String
     })
 }
 
+/// Read one setting by address (cmd 0x93 SettingQuery; evidence k0).
+#[tauri::command]
+async fn read_setting(state: tauri::State<'_, AppState>, address: u8) -> Result<u8, String> {
+    let session = state.session.read().await.clone();
+    let event = session
+        .request(hl_app_core::Command::ReadSetting { address })
+        .await
+        .map_err(|e| e.to_string())?;
+    match event {
+        SessionEvent::FrameExchange {
+            reply: hl_protocol::response::Reply::SettingValue { value },
+            ..
+        } => value.first().copied().ok_or_else(|| "empty setting".into()),
+        // Other reply forms carry no setting payload.
+        SessionEvent::FrameExchange { .. } | SessionEvent::SettingChanged { .. } => Ok(0),
+    }
+}
+
+/// Write one setting (cmd 0xB0 EditorOp, the evidenced write form:
+/// the pair (address, value); the reference's b1.A stores the second
+/// byte as the op mode).
+#[tauri::command]
+async fn write_setting(
+    state: tauri::State<'_, AppState>,
+    address: u8,
+    value: u8,
+) -> Result<u8, String> {
+    let session = state.session.read().await.clone();
+    let event = session
+        .request(hl_app_core::Command::EditorOp {
+            param: address,
+            mode: value,
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+    match event {
+        SessionEvent::SettingChanged { value, .. } => Ok(value),
+        SessionEvent::FrameExchange { .. } => Ok(value),
+    }
+}
+
+/// Read the device name (cmd 0x90 NameQuery; evidence F0).
+#[tauri::command]
+async fn read_device_name(state: tauri::State<'_, AppState>) -> Result<String, String> {
+    let session = state.session.read().await.clone();
+    let event = session
+        .request(hl_app_core::Command::ReadName { expect_len: 13 })
+        .await
+        .map_err(|e| e.to_string())?;
+    match event {
+        SessionEvent::FrameExchange {
+            reply: hl_protocol::response::Reply::DeviceName { name },
+            ..
+        } => Ok(name),
+        _ => Ok(String::new()),
+    }
+}
+
 #[tauri::command]
 fn frame_log(state: tauri::State<'_, AppState>) -> Vec<FrameLogDto> {
     // A poisoned lock means the drain task panicked; show what we have.
@@ -236,7 +294,10 @@ pub fn run() {
         app_version,
         enable_demo,
         list_devices,
-        connect_device
+        connect_device,
+        read_setting,
+        write_setting,
+        read_device_name
     ]);
     #[cfg(not(feature = "ble"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
@@ -244,7 +305,10 @@ pub fn run() {
         frame_log,
         button_state,
         app_version,
-        enable_demo
+        enable_demo,
+        read_setting,
+        write_setting,
+        read_device_name
     ]);
     builder
         .run(tauri::generate_context!())

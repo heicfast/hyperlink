@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace | with & in pack_d
+@@ -197,17 +197,17 @@
+ }
+ 
+ /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;
+ /// parity comes from the already-advanced shared counter.
+ fn pack_d(counter: u32, id: u8) -> u8 {
+     let parity = (counter % 2) as u8;
+     let low4 = id & 0x0F;
+     let high3 = (id >> 4) & 0x07;
+-    (parity << 7) | (low4 << 3) | high3
++    (parity << 7) & /* ~ changed by cargo-mutants ~ */ (low4 << 3) | high3
+ }
+ 
+ #[cfg(test)]
+ #[allow(clippy::indexing_slicing)]
+ mod tests {
+     use super::*;
+ 
+     #[test]

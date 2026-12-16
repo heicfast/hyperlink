@@ -1,0 +1,63 @@
+crates/hl-protocol/src/ext_header.rs:94:9: replace ExtSeqState::next -> u32 with 0
+crates/hl-protocol/src/ext_header.rs:94:9: replace ExtSeqState::next -> u32 with 1
+crates/hl-protocol/src/ext_header.rs:94:22: replace += with -= in ExtSeqState::next
+crates/hl-protocol/src/ext_header.rs:94:22: replace += with *= in ExtSeqState::next
+crates/hl-protocol/src/ext_header.rs:100:9: replace ExtSeqState::next_down -> u32 with 0
+crates/hl-protocol/src/ext_header.rs:100:9: replace ExtSeqState::next_down -> u32 with 1
+crates/hl-protocol/src/ext_header.rs:100:22: replace == with != in ExtSeqState::next_down
+crates/hl-protocol/src/ext_header.rs:103:19: replace -= with += in ExtSeqState::next_down
+crates/hl-protocol/src/ext_header.rs:103:19: replace -= with /= in ExtSeqState::next_down
+crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![])
+crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![0])
+crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![1])
+crates/hl-protocol/src/ext_header.rs:131:19: replace > with == in build_ext
+crates/hl-protocol/src/ext_header.rs:131:19: replace > with < in build_ext
+crates/hl-protocol/src/ext_header.rs:137:51: replace | with & in build_ext
+crates/hl-protocol/src/ext_header.rs:137:30: replace | with & in build_ext
+crates/hl-protocol/src/ext_header.rs:137:45: replace << with >> in build_ext
+crates/hl-protocol/src/ext_header.rs:137:37: replace & with | in build_ext
+crates/hl-protocol/src/ext_header.rs:137:37: replace & with ^ in build_ext
+crates/hl-protocol/src/ext_header.rs:138:41: replace & with | in build_ext
+crates/hl-protocol/src/ext_header.rs:138:41: replace & with ^ in build_ext
+crates/hl-protocol/src/ext_header.rs:138:35: replace >> with << in build_ext
+crates/hl-protocol/src/ext_header.rs:141:19: replace > with == in build_ext
+crates/hl-protocol/src/ext_header.rs:141:19: replace > with < in build_ext
+crates/hl-protocol/src/ext_header.rs:150:19: replace > with < in build_ext
+crates/hl-protocol/src/ext_header.rs:150:32: replace > with < in build_ext
+crates/hl-protocol/src/ext_header.rs:172:5: replace checked_len -> Result<u8, ExtHeaderError> with Ok(0)
+crates/hl-protocol/src/ext_header.rs:172:5: replace checked_len -> Result<u8, ExtHeaderError> with Ok(1)
+crates/hl-protocol/src/ext_header.rs:172:29: replace + with - in checked_len
+crates/hl-protocol/src/ext_header.rs:172:29: replace + with * in checked_len
+crates/hl-protocol/src/ext_header.rs:173:14: replace > with == in checked_len
+crates/hl-protocol/src/ext_header.rs:173:14: replace > with < in checked_len
+crates/hl-protocol/src/ext_header.rs:184:5: replace pack_i -> u8 with 0
+crates/hl-protocol/src/ext_header.rs:184:5: replace pack_i -> u8 with 1
+crates/hl-protocol/src/ext_header.rs:184:45: replace | with & in pack_i
+crates/hl-protocol/src/ext_header.rs:184:32: replace | with & in pack_i
+crates/hl-protocol/src/ext_header.rs:184:20: replace << with >> in pack_i
+crates/hl-protocol/src/ext_header.rs:184:15: replace % with / in pack_i
+crates/hl-protocol/src/ext_header.rs:184:39: replace << with >> in pack_i
+crates/hl-protocol/src/ext_header.rs:184:68: replace & with | in pack_i
+crates/hl-protocol/src/ext_header.rs:184:68: replace & with ^ in pack_i
+crates/hl-protocol/src/ext_header.rs:184:57: replace % with / in pack_i
+crates/hl-protocol/src/ext_header.rs:191:5: replace pack_p -> u8 with 0
+crates/hl-protocol/src/ext_header.rs:191:5: replace pack_p -> u8 with 1
+crates/hl-protocol/src/ext_header.rs:191:28: replace | with & in pack_p
+crates/hl-protocol/src/ext_header.rs:191:22: replace << with >> in pack_p
+crates/hl-protocol/src/ext_header.rs:191:10: replace % with / in pack_p
+crates/hl-protocol/src/ext_header.rs:196:5: replace pack_r -> u8 with 0
+crates/hl-protocol/src/ext_header.rs:196:5: replace pack_r -> u8 with 1
+crates/hl-protocol/src/ext_header.rs:196:15: replace | with & in pack_r
+crates/hl-protocol/src/ext_header.rs:196:9: replace << with >> in pack_r
+crates/hl-protocol/src/ext_header.rs:202:5: replace pack_d -> u8 with 0
+crates/hl-protocol/src/ext_header.rs:202:5: replace pack_d -> u8 with 1
+crates/hl-protocol/src/ext_header.rs:202:27: replace % with / in pack_d
+crates/hl-protocol/src/ext_header.rs:203:19: replace & with | in pack_d
+crates/hl-protocol/src/ext_header.rs:203:19: replace & with ^ in pack_d
+crates/hl-protocol/src/ext_header.rs:204:27: replace & with | in pack_d
+crates/hl-protocol/src/ext_header.rs:204:27: replace & with ^ in pack_d
+crates/hl-protocol/src/ext_header.rs:204:21: replace >> with << in pack_d
+crates/hl-protocol/src/ext_header.rs:205:33: replace | with & in pack_d
+crates/hl-protocol/src/ext_header.rs:205:19: replace | with & in pack_d
+crates/hl-protocol/src/ext_header.rs:205:13: replace << with >> in pack_d
+crates/hl-protocol/src/ext_header.rs:205:27: replace << with >> in pack_d

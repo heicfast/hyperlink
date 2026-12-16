@@ -364,6 +364,45 @@ mod exhaustive_tests {
         }
     }
 
+    /// Exhaustive `d` (rotated-id) packing: parity × 7-bit id sweep.
+    /// The reference `D`: `parity<<7 | id[0:4]<<3 | id[6:4]`.
+    #[test]
+    #[allow(clippy::cast_possible_truncation)] // <= 0xFF by construction
+    fn exhaustive_pack_d_vectors() {
+        for counter in 0..16u32 {
+            for id in 0..=0x7Fu8 {
+                let packed = pack_d(counter, id);
+                let expect = (((counter % 2) << 7)
+                    | (u32::from(id & 0x0F) << 3)
+                    | (u32::from(id >> 4) & 0x07)) as u8;
+                assert_eq!(packed, expect, "counter={counter} id={id}");
+                assert_eq!(packed >> 7, (counter % 2) as u8, "parity");
+                assert_eq!((packed >> 3) & 0x0F, id & 0x0F, "id low nibble");
+                assert_eq!(packed & 0x07, (id >> 4) & 0x07, "id high bits");
+            }
+        }
+    }
+
+    /// Exhaustive `r` (chunk-rot) packing: i6 × length sweep. Note the
+    /// `|` vs `^` mutants on the disjoint bit fields (i6 occupies
+    /// bits 5-7, len bits 0-4) are provably equivalent — no input can
+    /// distinguish them; this sweep pins every other mutation.
+    #[test]
+    fn exhaustive_pack_r_vectors() {
+        for i6 in 0..=0x07u8 {
+            for len in 5..=19u8 {
+                let packed = pack_r(i6, len);
+                assert_eq!(packed >> 5, i6, "i6 field");
+                assert_eq!(packed & 0x1F, len, "len field");
+                assert_eq!(
+                    packed,
+                    (i6 << 5) + len,
+                    "disjoint fields: addition equals or"
+                );
+            }
+        }
+    }
+
     /// Chunk form: byte1 packs the down-counter, byte2 the up-counter
     /// — both counters must cycle independently.
     #[test]

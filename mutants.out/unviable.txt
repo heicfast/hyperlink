@@ -1,4 +1,0 @@
-crates/hl-protocol/src/command.rs:336:9: replace Command::build -> Frame with Default::default()
-crates/hl-protocol/src/frame.rs:130:9: replace Frame::parse -> Result<Self, FrameError> with Ok(Default::default())
-crates/hl-protocol/src/response.rs:49:9: replace ModeNegotiation::parse -> Result<Self, ResponseError> with Ok(Default::default())
-crates/hl-protocol/src/response.rs:111:9: replace Reply::parse -> Result<Self, ResponseError> with Ok(Default::default())

@@ -21,6 +21,17 @@ const en = {
   noDevices: "No devices found (scanning requires the desktop build with BLE).",
   demoNote:
     "Demo mode: running against the deterministic built-in device simulator.",
+  settings: "Settings",
+  settingsNote:
+    "Read/write the device settings store (cmd 0x93 read, 0xB0 write — the evidenced round-trip) and the device name (cmd 0x90).",
+  readName: "Read name",
+  unnamed: "(unnamed)",
+  address: "Address",
+  value: "Value",
+  readSetting: "Read",
+  writeSetting: "Write",
+  written: "device stored {v}",
+  noDevice: "no device connected",
   builtOn: "Built on the KeyLinker Protocol.",
   nonAffiliation:
     "Hyperlink is an independent project and is not affiliated with, endorsed by, or sponsored by ShenZhen ZhiXu Technology Co., Ltd. KeyLinker is a trademark of its respective owner.",
@@ -45,6 +56,17 @@ const zh: typeof en = {
   demoActive: "演示模拟器已启用 — 未连接任何硬件。",
   noDevices: "未发现设备（扫描需要桌面版 BLE 构建）。",
   demoNote: "演示模式：当前连接内置的确定性设备模拟器。",
+  settings: "设置",
+  settingsNote:
+    "读写设备设置存储（0x93 读取、0xB0 写入 — 证据完备的往返）与设备名称（0x90）。",
+  readName: "读取名称",
+  unnamed: "（未命名）",
+  address: "地址",
+  value: "数值",
+  readSetting: "读取",
+  writeSetting: "写入",
+  written: "设备已存储 {v}",
+  noDevice: "未连接设备",
   builtOn: "基于 KeyLinker 协议构建。",
   nonAffiliation:
     "Hyperlink 是独立项目，与深圳市智旭科技有限公司无隶属、合作或赞助关系。KeyLinker 是其各自所有者的商标。",

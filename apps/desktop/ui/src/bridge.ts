@@ -75,3 +75,27 @@ export async function connectDevice(id: string): Promise<string> {
     return `connect failed: ${String(e)}`;
   }
 }
+
+export async function readSetting(address: number): Promise<number> {
+  try {
+    return await invoke<number>("read_setting", { address });
+  } catch {
+    return -1;
+  }
+}
+
+export async function writeSetting(address: number, value: number): Promise<number> {
+  try {
+    return await invoke<number>("write_setting", { address, value });
+  } catch {
+    return -1;
+  }
+}
+
+export async function readDeviceName(): Promise<string> {
+  try {
+    return await invoke<string>("read_device_name");
+  } catch {
+    return "";
+  }
+}

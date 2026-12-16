@@ -1,0 +1,5525 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 15.625225695,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301178255,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:94:9: replace ExtSeqState::next -> u32 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 93,
+                "column": 5
+              },
+              "end": {
+                "line": 96,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 94,
+              "column": 9
+            },
+            "end": {
+              "line": 95,
+              "column": 21
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_94_col_9.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_94_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.853971032,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150831013,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:94:9: replace ExtSeqState::next -> u32 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 93,
+                "column": 5
+              },
+              "end": {
+                "line": 96,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 94,
+              "column": 9
+            },
+            "end": {
+              "line": 95,
+              "column": 21
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_94_col_9_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_94_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551431519,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100833326,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:94:22: replace += with -= in ExtSeqState::next",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 93,
+                "column": 5
+              },
+              "end": {
+                "line": 96,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 94,
+              "column": 22
+            },
+            "end": {
+              "line": 94,
+              "column": 24
+            }
+          },
+          "replacement": "-=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_94_col_22.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_94_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.652931995,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150951578,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:94:22: replace += with *= in ExtSeqState::next",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 93,
+                "column": 5
+              },
+              "end": {
+                "line": 96,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 94,
+              "column": 22
+            },
+            "end": {
+              "line": 94,
+              "column": 24
+            }
+          },
+          "replacement": "*=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_94_col_22_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_94_col_22_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.602462992,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150863348,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:100:9: replace ExtSeqState::next_down -> u32 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next_down",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 98,
+                "column": 5
+              },
+              "end": {
+                "line": 105,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 100,
+              "column": 9
+            },
+            "end": {
+              "line": 104,
+              "column": 18
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_100_col_9.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_100_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.652723705,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.15089071,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:100:9: replace ExtSeqState::next_down -> u32 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next_down",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 98,
+                "column": 5
+              },
+              "end": {
+                "line": 105,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 100,
+              "column": 9
+            },
+            "end": {
+              "line": 104,
+              "column": 18
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_100_col_9_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_100_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.575366183,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100779492,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:100:22: replace == with != in ExtSeqState::next_down",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next_down",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 98,
+                "column": 5
+              },
+              "end": {
+                "line": 105,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 100,
+              "column": 22
+            },
+            "end": {
+              "line": 100,
+              "column": 24
+            }
+          },
+          "replacement": "!=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_100_col_22.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_100_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604840199,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100705615,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:103:19: replace -= with += in ExtSeqState::next_down",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next_down",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 98,
+                "column": 5
+              },
+              "end": {
+                "line": 105,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 103,
+              "column": 19
+            },
+            "end": {
+              "line": 103,
+              "column": 21
+            }
+          },
+          "replacement": "+=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_103_col_19.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_103_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551289095,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.15078687,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:103:19: replace -= with /= in ExtSeqState::next_down",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::next_down",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 98,
+                "column": 5
+              },
+              "end": {
+                "line": 105,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 103,
+              "column": 19
+            },
+            "end": {
+              "line": 103,
+              "column": 21
+            }
+          },
+          "replacement": "/=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_103_col_19_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_103_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551913589,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150792642,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:110:9: replace ExtSeqState::current -> u32 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::current",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 107,
+                "column": 5
+              },
+              "end": {
+                "line": 111,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 110,
+              "column": 9
+            },
+            "end": {
+              "line": 110,
+              "column": 21
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_110_col_9.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_110_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.585499822,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.300940153,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:110:9: replace ExtSeqState::current -> u32 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "ExtSeqState::current",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 107,
+                "column": 5
+              },
+              "end": {
+                "line": 111,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 110,
+              "column": 9
+            },
+            "end": {
+              "line": 110,
+              "column": 21
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_110_col_9_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_110_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551304847,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301048605,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![])",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 129,
+              "column": 5
+            },
+            "end": {
+              "line": 166,
+              "column": 14
+            }
+          },
+          "replacement": "Ok(vec![])",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_129_col_5.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_129_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.802848981,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150938112,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![0])",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 129,
+              "column": 5
+            },
+            "end": {
+              "line": 166,
+              "column": 14
+            }
+          },
+          "replacement": "Ok(vec![0])",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_129_col_5_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_129_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601473883,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151336425,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![1])",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 129,
+              "column": 5
+            },
+            "end": {
+              "line": 166,
+              "column": 14
+            }
+          },
+          "replacement": "Ok(vec![1])",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_129_col_5_002.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_129_col_5_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.703115423,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100711749,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:131:19: replace > with == in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 131,
+              "column": 19
+            },
+            "end": {
+              "line": 131,
+              "column": 20
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_131_col_19.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_131_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.803311307,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150904086,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:131:19: replace > with < in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 131,
+              "column": 19
+            },
+            "end": {
+              "line": 131,
+              "column": 20
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_131_col_19_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_131_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.60150274,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150906182,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:131:19: replace > with >= in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 131,
+              "column": 19
+            },
+            "end": {
+              "line": 131,
+              "column": 20
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_131_col_19_002.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_131_col_19_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.624094128,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301158133,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:51: replace | with & in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 51
+            },
+            "end": {
+              "line": 137,
+              "column": 52
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_51.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_51.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.603174874,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100750621,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:51: replace | with ^ in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 51
+            },
+            "end": {
+              "line": 137,
+              "column": 52
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_51_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_51_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551302607,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.300996502,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:30: replace | with & in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 30
+            },
+            "end": {
+              "line": 137,
+              "column": 31
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_30.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_30.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551861256,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150756135,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:30: replace | with ^ in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 30
+            },
+            "end": {
+              "line": 137,
+              "column": 31
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_30_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_30_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551300955,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.300960656,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:45: replace << with >> in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 45
+            },
+            "end": {
+              "line": 137,
+              "column": 47
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_45.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_45.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551405741,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100742242,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:37: replace & with | in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 37
+            },
+            "end": {
+              "line": 137,
+              "column": 38
+            }
+          },
+          "replacement": "|",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_37.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_37.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551309001,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100675825,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:137:37: replace & with ^ in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 37
+            },
+            "end": {
+              "line": 137,
+              "column": 38
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_137_col_37_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_137_col_37_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.55153075,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.10074568,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:138:41: replace & with | in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 138,
+              "column": 41
+            },
+            "end": {
+              "line": 138,
+              "column": 42
+            }
+          },
+          "replacement": "|",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_138_col_41.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_138_col_41.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.624982053,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100681593,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:138:41: replace & with ^ in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 138,
+              "column": 41
+            },
+            "end": {
+              "line": 138,
+              "column": 42
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_138_col_41_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_138_col_41_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551339402,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100716227,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:138:35: replace >> with << in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 138,
+              "column": 35
+            },
+            "end": {
+              "line": 138,
+              "column": 37
+            }
+          },
+          "replacement": "<<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_138_col_35.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_138_col_35.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.553753801,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150855817,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:141:19: replace > with == in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 141,
+              "column": 19
+            },
+            "end": {
+              "line": 141,
+              "column": 20
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_141_col_19.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_141_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.603367605,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150880272,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:141:19: replace > with < in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 141,
+              "column": 19
+            },
+            "end": {
+              "line": 141,
+              "column": 20
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_141_col_19_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_141_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601807407,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100739011,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:141:19: replace > with >= in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 141,
+              "column": 19
+            },
+            "end": {
+              "line": 141,
+              "column": 20
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_141_col_19_002.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_141_col_19_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601409755,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.351254091,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:26: replace || with && in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 26
+            },
+            "end": {
+              "line": 150,
+              "column": 28
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_26.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_26.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551610306,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.300970342,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:19: replace > with == in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 19
+            },
+            "end": {
+              "line": 150,
+              "column": 20
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_19.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.523543804,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.300971859,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:19: replace > with < in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 19
+            },
+            "end": {
+              "line": 150,
+              "column": 20
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_19_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551307486,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100717982,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:19: replace > with >= in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 19
+            },
+            "end": {
+              "line": 150,
+              "column": 20
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_19_002.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_19_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.55212805,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301038393,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:32: replace > with == in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 32
+            },
+            "end": {
+              "line": 150,
+              "column": 33
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_32.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_32.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601441365,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.45127236,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:32: replace > with < in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 32
+            },
+            "end": {
+              "line": 150,
+              "column": 33
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_32_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_32_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.554088768,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100697112,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:150:32: replace > with >= in build_ext",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "build_ext",
+            "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 114,
+                "column": 1
+              },
+              "end": {
+                "line": 167,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 150,
+              "column": 32
+            },
+            "end": {
+              "line": 150,
+              "column": 33
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_150_col_32_002.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_150_col_32_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551493837,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301025786,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:172:5: replace checked_len -> Result<u8, ExtHeaderError> with Ok(0)",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 172,
+              "column": 5
+            },
+            "end": {
+              "line": 177,
+              "column": 20
+            }
+          },
+          "replacement": "Ok(0)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_172_col_5.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_172_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.627331054,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100752395,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:172:5: replace checked_len -> Result<u8, ExtHeaderError> with Ok(1)",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 172,
+              "column": 5
+            },
+            "end": {
+              "line": 177,
+              "column": 20
+            }
+          },
+          "replacement": "Ok(1)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_172_col_5_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_172_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.652896328,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151351193,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:172:29: replace + with - in checked_len",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 172,
+              "column": 29
+            },
+            "end": {
+              "line": 172,
+              "column": 30
+            }
+          },
+          "replacement": "-",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_172_col_29.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_172_col_29.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601444729,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150852565,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:172:29: replace + with * in checked_len",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 172,
+              "column": 29
+            },
+            "end": {
+              "line": 172,
+              "column": 30
+            }
+          },
+          "replacement": "*",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_172_col_29_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_172_col_29_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.603080418,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150835022,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:173:14: replace > with == in checked_len",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 173,
+              "column": 14
+            },
+            "end": {
+              "line": 173,
+              "column": 15
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_173_col_14.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_173_col_14.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.701578224,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150923041,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:173:14: replace > with < in checked_len",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 173,
+              "column": 14
+            },
+            "end": {
+              "line": 173,
+              "column": 15
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_173_col_14_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_173_col_14_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.603231179,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150912505,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:173:14: replace > with >= in checked_len",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "checked_len",
+            "return_type": "-> Result<u8, ExtHeaderError>",
+            "span": {
+              "start": {
+                "line": 170,
+                "column": 1
+              },
+              "end": {
+                "line": 178,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 173,
+              "column": 14
+            },
+            "end": {
+              "line": 173,
+              "column": 15
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_173_col_14_002.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_173_col_14_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.574391766,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.30118593,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:5: replace pack_i -> u8 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 5
+            },
+            "end": {
+              "line": 184,
+              "column": 75
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_5.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604446116,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150935595,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:5: replace pack_i -> u8 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 5
+            },
+            "end": {
+              "line": 184,
+              "column": 75
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_5_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551979079,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150788672,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:45: replace | with & in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 45
+            },
+            "end": {
+              "line": 184,
+              "column": 46
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_45.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_45.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.602573536,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150804052,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:45: replace | with ^ in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 45
+            },
+            "end": {
+              "line": 184,
+              "column": 46
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_45_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_45_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551369608,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301008726,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:32: replace | with & in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 32
+            },
+            "end": {
+              "line": 184,
+              "column": 33
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_32.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_32.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.579014123,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150781392,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:32: replace | with ^ in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 32
+            },
+            "end": {
+              "line": 184,
+              "column": 33
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_32_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_32_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551545025,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301001399,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:20: replace << with >> in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 20
+            },
+            "end": {
+              "line": 184,
+              "column": 22
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_20.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_20.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.552210548,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150880746,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:15: replace % with / in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 15
+            },
+            "end": {
+              "line": 184,
+              "column": 16
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_15.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_15.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.604680069,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151159879,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:15: replace % with + in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 15
+            },
+            "end": {
+              "line": 184,
+              "column": 16
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_15_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_15_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.552468771,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301092635,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:39: replace << with >> in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 39
+            },
+            "end": {
+              "line": 184,
+              "column": 41
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_39.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_39.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.777401784,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151088515,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:68: replace & with | in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 68
+            },
+            "end": {
+              "line": 184,
+              "column": 69
+            }
+          },
+          "replacement": "|",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_68.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_68.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601713428,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151254877,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:68: replace & with ^ in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 68
+            },
+            "end": {
+              "line": 184,
+              "column": 69
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_68_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_68_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.60164636,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150964981,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:57: replace % with / in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 57
+            },
+            "end": {
+              "line": 184,
+              "column": 58
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_57.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_57.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.552527441,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150882987,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:184:57: replace % with + in pack_i",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_i",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 180,
+                "column": 1
+              },
+              "end": {
+                "line": 185,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 57
+            },
+            "end": {
+              "line": 184,
+              "column": 58
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_184_col_57_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_184_col_57_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551542088,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301059032,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:5: replace pack_p -> u8 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 5
+            },
+            "end": {
+              "line": 191,
+              "column": 33
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_5.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.651575392,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150874058,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:5: replace pack_p -> u8 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 5
+            },
+            "end": {
+              "line": 191,
+              "column": 33
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_5_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.55230151,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.15194732,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:28: replace | with & in pack_p",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 28
+            },
+            "end": {
+              "line": 191,
+              "column": 29
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_28.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_28.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.622753128,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150999429,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:28: replace | with ^ in pack_p",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 28
+            },
+            "end": {
+              "line": 191,
+              "column": 29
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_28_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_28_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.603616727,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.35285625,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:22: replace << with >> in pack_p",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 22
+            },
+            "end": {
+              "line": 191,
+              "column": 24
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_22.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551359159,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150976102,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:10: replace % with / in pack_p",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 10
+            },
+            "end": {
+              "line": 191,
+              "column": 11
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_10.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_10.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601616289,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150901419,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:191:10: replace % with + in pack_p",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_p",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 187,
+                "column": 1
+              },
+              "end": {
+                "line": 192,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 191,
+              "column": 10
+            },
+            "end": {
+              "line": 191,
+              "column": 11
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_191_col_10_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_191_col_10_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551452953,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301083185,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:196:5: replace pack_r -> u8 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_r",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 194,
+                "column": 1
+              },
+              "end": {
+                "line": 197,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 196,
+              "column": 5
+            },
+            "end": {
+              "line": 196,
+              "column": 20
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_196_col_5.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_196_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551834487,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150757235,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:196:5: replace pack_r -> u8 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_r",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 194,
+                "column": 1
+              },
+              "end": {
+                "line": 197,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 196,
+              "column": 5
+            },
+            "end": {
+              "line": 196,
+              "column": 20
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_196_col_5_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_196_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.576173064,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150801507,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:196:15: replace | with & in pack_r",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_r",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 194,
+                "column": 1
+              },
+              "end": {
+                "line": 197,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 196,
+              "column": 15
+            },
+            "end": {
+              "line": 196,
+              "column": 16
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_196_col_15.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_196_col_15.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.601969827,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150824282,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:196:15: replace | with ^ in pack_r",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_r",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 194,
+                "column": 1
+              },
+              "end": {
+                "line": 197,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 196,
+              "column": 15
+            },
+            "end": {
+              "line": 196,
+              "column": 16
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_196_col_15_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_196_col_15_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.55134028,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301162642,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:196:9: replace << with >> in pack_r",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_r",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 194,
+                "column": 1
+              },
+              "end": {
+                "line": 197,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 196,
+              "column": 9
+            },
+            "end": {
+              "line": 196,
+              "column": 11
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_196_col_9.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_196_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551347459,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100731268,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:202:5: replace pack_d -> u8 with 0",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 202,
+              "column": 5
+            },
+            "end": {
+              "line": 205,
+              "column": 40
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_202_col_5.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_202_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.602512466,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150798283,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:202:5: replace pack_d -> u8 with 1",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 202,
+              "column": 5
+            },
+            "end": {
+              "line": 205,
+              "column": 40
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_202_col_5_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_202_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551585269,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151491637,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:202:27: replace % with / in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 202,
+              "column": 27
+            },
+            "end": {
+              "line": 202,
+              "column": 28
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_202_col_27.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_202_col_27.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.828148038,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.201905834,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:202:27: replace % with + in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 202,
+              "column": 27
+            },
+            "end": {
+              "line": 202,
+              "column": 28
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_202_col_27_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_202_col_27_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.80196191,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.300946618,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:203:19: replace & with | in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 203,
+              "column": 19
+            },
+            "end": {
+              "line": 203,
+              "column": 20
+            }
+          },
+          "replacement": "|",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_203_col_19.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_203_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.501270728,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100725511,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:203:19: replace & with ^ in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 203,
+              "column": 19
+            },
+            "end": {
+              "line": 203,
+              "column": 20
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_203_col_19_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_203_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.501196442,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100683678,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:204:27: replace & with | in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 204,
+              "column": 27
+            },
+            "end": {
+              "line": 204,
+              "column": 28
+            }
+          },
+          "replacement": "|",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_204_col_27.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_204_col_27.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.555101553,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150897807,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:204:27: replace & with ^ in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 204,
+              "column": 27
+            },
+            "end": {
+              "line": 204,
+              "column": 28
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_204_col_27_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_204_col_27_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.602248392,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.150944986,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:204:21: replace >> with << in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 204,
+              "column": 21
+            },
+            "end": {
+              "line": 204,
+              "column": 23
+            }
+          },
+          "replacement": "<<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_204_col_21.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_204_col_21.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.623844729,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151145265,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:205:33: replace | with & in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 33
+            },
+            "end": {
+              "line": 205,
+              "column": 34
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_205_col_33.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_205_col_33.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.655486197,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151031398,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:205:33: replace | with ^ in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 33
+            },
+            "end": {
+              "line": 205,
+              "column": 34
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_205_col_33_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_205_col_33_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.553165951,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301081365,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:205:19: replace | with & in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 19
+            },
+            "end": {
+              "line": 205,
+              "column": 20
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_205_col_19.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_205_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.553930778,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100765213,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:205:19: replace | with ^ in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 19
+            },
+            "end": {
+              "line": 205,
+              "column": 20
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_205_col_19_001.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_205_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.551867859,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.301029973,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:205:13: replace << with >> in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 13
+            },
+            "end": {
+              "line": 205,
+              "column": 15
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_205_col_13.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_205_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.572464461,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100730907,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/hl-protocol/src/ext_header.rs:205:27: replace << with >> in pack_d",
+          "package": "hl-protocol",
+          "file": "crates/hl-protocol/src/ext_header.rs",
+          "function": {
+            "function_name": "pack_d",
+            "return_type": "-> u8",
+            "span": {
+              "start": {
+                "line": 199,
+                "column": 1
+              },
+              "end": {
+                "line": 206,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 205,
+              "column": 27
+            },
+            "end": {
+              "line": 205,
+              "column": 29
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__hl-protocol__src__ext_header.rs_line_205_col_27.log",
+      "diff_path": "diff/crates__hl-protocol__src__ext_header.rs_line_205_col_27.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.55133793,
+          "process_status": "Success",
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.100729374,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=hl-protocol@0.1.0"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 85,
+  "missed": 22,
+  "caught": 63,
+  "timeout": 0,
+  "unviable": 0,
+  "success": 0,
+  "start_time": "2026-12-16T05:20:34.699052269Z",
+  "end_time": "2026-12-16T05:21:57.085628308Z",
+  "cargo_mutants_version": "27.1.0"
+}

@@ -1,0 +1,2722 @@
+[
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace ExtSeqState::next -> u32 with 0\n@@ -86,18 +86,17 @@\n     pub fn new() -> Self {\n         Self {\n             counter: 0,\n             down: 0,\n         }\n     }\n \n     fn next(&mut self) -> u32 {\n-        self.counter += 1;\n-        self.counter\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n         if self.down == 0 {\n             self.down = 8;\n         }\n         self.down -= 1;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 96
+        },
+        "start": {
+          "column": 5,
+          "line": 93
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:94:9: replace ExtSeqState::next -> u32 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 95
+      },
+      "start": {
+        "column": 9,
+        "line": 94
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace ExtSeqState::next -> u32 with 1\n@@ -86,18 +86,17 @@\n     pub fn new() -> Self {\n         Self {\n             counter: 0,\n             down: 0,\n         }\n     }\n \n     fn next(&mut self) -> u32 {\n-        self.counter += 1;\n-        self.counter\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n         if self.down == 0 {\n             self.down = 8;\n         }\n         self.down -= 1;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 96
+        },
+        "start": {
+          "column": 5,
+          "line": 93
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:94:9: replace ExtSeqState::next -> u32 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 95
+      },
+      "start": {
+        "column": 9,
+        "line": 94
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace += with -= in ExtSeqState::next\n@@ -86,17 +86,17 @@\n     pub fn new() -> Self {\n         Self {\n             counter: 0,\n             down: 0,\n         }\n     }\n \n     fn next(&mut self) -> u32 {\n-        self.counter += 1;\n+        self.counter -= /* ~ changed by cargo-mutants ~ */ 1;\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n         if self.down == 0 {\n             self.down = 8;\n         }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 96
+        },
+        "start": {
+          "column": 5,
+          "line": 93
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:94:22: replace += with -= in ExtSeqState::next",
+    "package": "hl-protocol",
+    "replacement": "-=",
+    "span": {
+      "end": {
+        "column": 24,
+        "line": 94
+      },
+      "start": {
+        "column": 22,
+        "line": 94
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace += with *= in ExtSeqState::next\n@@ -86,17 +86,17 @@\n     pub fn new() -> Self {\n         Self {\n             counter: 0,\n             down: 0,\n         }\n     }\n \n     fn next(&mut self) -> u32 {\n-        self.counter += 1;\n+        self.counter *= /* ~ changed by cargo-mutants ~ */ 1;\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n         if self.down == 0 {\n             self.down = 8;\n         }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 96
+        },
+        "start": {
+          "column": 5,
+          "line": 93
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:94:22: replace += with *= in ExtSeqState::next",
+    "package": "hl-protocol",
+    "replacement": "*=",
+    "span": {
+      "end": {
+        "column": 24,
+        "line": 94
+      },
+      "start": {
+        "column": 22,
+        "line": 94
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace ExtSeqState::next_down -> u32 with 0\n@@ -92,21 +92,17 @@\n \n     fn next(&mut self) -> u32 {\n         self.counter += 1;\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n-        if self.down == 0 {\n-            self.down = 8;\n-        }\n-        self.down -= 1;\n-        self.down\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n     pub fn current(&self) -> u32 {\n         self.counter\n     }\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next_down",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 105
+        },
+        "start": {
+          "column": 5,
+          "line": 98
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:100:9: replace ExtSeqState::next_down -> u32 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 104
+      },
+      "start": {
+        "column": 9,
+        "line": 100
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace ExtSeqState::next_down -> u32 with 1\n@@ -92,21 +92,17 @@\n \n     fn next(&mut self) -> u32 {\n         self.counter += 1;\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n-        if self.down == 0 {\n-            self.down = 8;\n-        }\n-        self.down -= 1;\n-        self.down\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n     pub fn current(&self) -> u32 {\n         self.counter\n     }\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next_down",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 105
+        },
+        "start": {
+          "column": 5,
+          "line": 98
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:100:9: replace ExtSeqState::next_down -> u32 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 18,
+        "line": 104
+      },
+      "start": {
+        "column": 9,
+        "line": 100
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace == with != in ExtSeqState::next_down\n@@ -92,17 +92,17 @@\n \n     fn next(&mut self) -> u32 {\n         self.counter += 1;\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n-        if self.down == 0 {\n+        if self.down != /* ~ changed by cargo-mutants ~ */ 0 {\n             self.down = 8;\n         }\n         self.down -= 1;\n         self.down\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next_down",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 105
+        },
+        "start": {
+          "column": 5,
+          "line": 98
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:100:22: replace == with != in ExtSeqState::next_down",
+    "package": "hl-protocol",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 24,
+        "line": 100
+      },
+      "start": {
+        "column": 22,
+        "line": 100
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace -= with += in ExtSeqState::next_down\n@@ -95,17 +95,17 @@\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n         if self.down == 0 {\n             self.down = 8;\n         }\n-        self.down -= 1;\n+        self.down += /* ~ changed by cargo-mutants ~ */ 1;\n         self.down\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n     pub fn current(&self) -> u32 {\n         self.counter\n     }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next_down",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 105
+        },
+        "start": {
+          "column": 5,
+          "line": 98
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:103:19: replace -= with += in ExtSeqState::next_down",
+    "package": "hl-protocol",
+    "replacement": "+=",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 103
+      },
+      "start": {
+        "column": 19,
+        "line": 103
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace -= with /= in ExtSeqState::next_down\n@@ -95,17 +95,17 @@\n         self.counter\n     }\n \n     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.\n     fn next_down(&mut self) -> u32 {\n         if self.down == 0 {\n             self.down = 8;\n         }\n-        self.down -= 1;\n+        self.down /= /* ~ changed by cargo-mutants ~ */ 1;\n         self.down\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n     pub fn current(&self) -> u32 {\n         self.counter\n     }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::next_down",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 105
+        },
+        "start": {
+          "column": 5,
+          "line": 98
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:103:19: replace -= with /= in ExtSeqState::next_down",
+    "package": "hl-protocol",
+    "replacement": "/=",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 103
+      },
+      "start": {
+        "column": 19,
+        "line": 103
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace ExtSeqState::current -> u32 with 0\n@@ -102,17 +102,17 @@\n         }\n         self.down -= 1;\n         self.down\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n     pub fn current(&self) -> u32 {\n-        self.counter\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Build an extended frame: `[cmd][byte1][byte2][nonce][payload…][ck]`.\n ///\n /// `len` counts `payload.len() + 5` like the reference's `B/H/p/r`\n /// helpers. Errors when the total length exceeds the codec limit or the\n /// id does not fit its packing form.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::current",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 111
+        },
+        "start": {
+          "column": 5,
+          "line": 107
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:110:9: replace ExtSeqState::current -> u32 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 110
+      },
+      "start": {
+        "column": 9,
+        "line": 110
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace ExtSeqState::current -> u32 with 1\n@@ -102,17 +102,17 @@\n         }\n         self.down -= 1;\n         self.down\n     }\n \n     /// Current counter value (for tests).\n     #[must_use]\n     pub fn current(&self) -> u32 {\n-        self.counter\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Build an extended frame: `[cmd][byte1][byte2][nonce][payload…][ck]`.\n ///\n /// `len` counts `payload.len() + 5` like the reference's `B/H/p/r`\n /// helpers. Errors when the total length exceeds the codec limit or the\n /// id does not fit its packing form.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "ExtSeqState::current",
+      "return_type": "-> u32",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 111
+        },
+        "start": {
+          "column": 5,
+          "line": 107
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:110:9: replace ExtSeqState::current -> u32 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 110
+      },
+      "start": {
+        "column": 9,
+        "line": 110
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![])\n@@ -121,54 +121,17 @@\n /// See [`ExtHeaderError`].\n pub fn build_ext(\n     cmd: u8,\n     form: ExtForm,\n     seq: &mut ExtSeqState,\n     nonce: u8,\n     payload: &[u8],\n ) -> Result<Vec<u8>, ExtHeaderError> {\n-    let (byte1, byte2) = match form {\n-        ExtForm::BulkId6 { id } => {\n-            if id > 0x3F {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n-            (byte1, pack_i(c, (id >> 2) & 0x0F))\n-        }\n-        ExtForm::Chunk { id } => {\n-            if id > 0x0F {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            let d = seq.next_down();\n-            (pack_p(d, len), pack_i(c, id))\n-        }\n-        ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            (pack_r(i6, len), pack_d(c, id))\n-        }\n-    };\n-    let mut frame = Vec::with_capacity(payload.len() + 5);\n-    frame.push(cmd);\n-    frame.push(byte1);\n-    frame.push(byte2);\n-    frame.push(nonce);\n-    frame.extend_from_slice(payload);\n-    let ck = frame_checksum(&frame);\n-    frame.push(ck);\n-    Ok(frame)\n+    Ok(vec![]) /* ~ changed by cargo-mutants ~ */\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n     let total = payload_len + 5;\n     if total > MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![])",
+    "package": "hl-protocol",
+    "replacement": "Ok(vec![])",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 166
+      },
+      "start": {
+        "column": 5,
+        "line": 129
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![0])\n@@ -121,54 +121,17 @@\n /// See [`ExtHeaderError`].\n pub fn build_ext(\n     cmd: u8,\n     form: ExtForm,\n     seq: &mut ExtSeqState,\n     nonce: u8,\n     payload: &[u8],\n ) -> Result<Vec<u8>, ExtHeaderError> {\n-    let (byte1, byte2) = match form {\n-        ExtForm::BulkId6 { id } => {\n-            if id > 0x3F {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n-            (byte1, pack_i(c, (id >> 2) & 0x0F))\n-        }\n-        ExtForm::Chunk { id } => {\n-            if id > 0x0F {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            let d = seq.next_down();\n-            (pack_p(d, len), pack_i(c, id))\n-        }\n-        ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            (pack_r(i6, len), pack_d(c, id))\n-        }\n-    };\n-    let mut frame = Vec::with_capacity(payload.len() + 5);\n-    frame.push(cmd);\n-    frame.push(byte1);\n-    frame.push(byte2);\n-    frame.push(nonce);\n-    frame.extend_from_slice(payload);\n-    let ck = frame_checksum(&frame);\n-    frame.push(ck);\n-    Ok(frame)\n+    Ok(vec![0]) /* ~ changed by cargo-mutants ~ */\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n     let total = payload_len + 5;\n     if total > MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![0])",
+    "package": "hl-protocol",
+    "replacement": "Ok(vec![0])",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 166
+      },
+      "start": {
+        "column": 5,
+        "line": 129
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![1])\n@@ -121,54 +121,17 @@\n /// See [`ExtHeaderError`].\n pub fn build_ext(\n     cmd: u8,\n     form: ExtForm,\n     seq: &mut ExtSeqState,\n     nonce: u8,\n     payload: &[u8],\n ) -> Result<Vec<u8>, ExtHeaderError> {\n-    let (byte1, byte2) = match form {\n-        ExtForm::BulkId6 { id } => {\n-            if id > 0x3F {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n-            (byte1, pack_i(c, (id >> 2) & 0x0F))\n-        }\n-        ExtForm::Chunk { id } => {\n-            if id > 0x0F {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            let d = seq.next_down();\n-            (pack_p(d, len), pack_i(c, id))\n-        }\n-        ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n-                return Err(ExtHeaderError::IdOutOfRange { id });\n-            }\n-            let len = checked_len(payload.len())?;\n-            let c = seq.next();\n-            (pack_r(i6, len), pack_d(c, id))\n-        }\n-    };\n-    let mut frame = Vec::with_capacity(payload.len() + 5);\n-    frame.push(cmd);\n-    frame.push(byte1);\n-    frame.push(byte2);\n-    frame.push(nonce);\n-    frame.extend_from_slice(payload);\n-    let ck = frame_checksum(&frame);\n-    frame.push(ck);\n-    Ok(frame)\n+    Ok(vec![1]) /* ~ changed by cargo-mutants ~ */\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n     let total = payload_len + 5;\n     if total > MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:129:5: replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![1])",
+    "package": "hl-protocol",
+    "replacement": "Ok(vec![1])",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 166
+      },
+      "start": {
+        "column": 5,
+        "line": 129
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with == in build_ext\n@@ -123,17 +123,17 @@\n     cmd: u8,\n     form: ExtForm,\n     seq: &mut ExtSeqState,\n     nonce: u8,\n     payload: &[u8],\n ) -> Result<Vec<u8>, ExtHeaderError> {\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n-            if id > 0x3F {\n+            if id == /* ~ changed by cargo-mutants ~ */ 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:131:19: replace > with == in build_ext",
+    "package": "hl-protocol",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 131
+      },
+      "start": {
+        "column": 19,
+        "line": 131
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with < in build_ext\n@@ -123,17 +123,17 @@\n     cmd: u8,\n     form: ExtForm,\n     seq: &mut ExtSeqState,\n     nonce: u8,\n     payload: &[u8],\n ) -> Result<Vec<u8>, ExtHeaderError> {\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n-            if id > 0x3F {\n+            if id < /* ~ changed by cargo-mutants ~ */ 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:131:19: replace > with < in build_ext",
+    "package": "hl-protocol",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 131
+      },
+      "start": {
+        "column": 19,
+        "line": 131
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with >= in build_ext\n@@ -123,17 +123,17 @@\n     cmd: u8,\n     form: ExtForm,\n     seq: &mut ExtSeqState,\n     nonce: u8,\n     payload: &[u8],\n ) -> Result<Vec<u8>, ExtHeaderError> {\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n-            if id > 0x3F {\n+            if id >= /* ~ changed by cargo-mutants ~ */ 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:131:19: replace > with >= in build_ext",
+    "package": "hl-protocol",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 131
+      },
+      "start": {
+        "column": 19,
+        "line": 131
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 | ((id & 0x03) << 5) & /* ~ changed by cargo-mutants ~ */ len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:51: replace | with & in build_ext",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 52,
+        "line": 137
+      },
+      "start": {
+        "column": 51,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 | ((id & 0x03) << 5) ^ /* ~ changed by cargo-mutants ~ */ len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:51: replace | with ^ in build_ext",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 52,
+        "line": 137
+      },
+      "start": {
+        "column": 51,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 & /* ~ changed by cargo-mutants ~ */ ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:30: replace | with & in build_ext",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 137
+      },
+      "start": {
+        "column": 30,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 ^ /* ~ changed by cargo-mutants ~ */ ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:30: replace | with ^ in build_ext",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 137
+      },
+      "start": {
+        "column": 30,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 | ((id & 0x03) >> /* ~ changed by cargo-mutants ~ */ 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:45: replace << with >> in build_ext",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 47,
+        "line": 137
+      },
+      "start": {
+        "column": 45,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with | in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 | ((id | /* ~ changed by cargo-mutants ~ */ 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:37: replace & with | in build_ext",
+    "package": "hl-protocol",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 38,
+        "line": 137
+      },
+      "start": {
+        "column": 37,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with ^ in build_ext\n@@ -129,17 +129,17 @@\n     let (byte1, byte2) = match form {\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n+            let byte1 = 0x80 | ((id ^ /* ~ changed by cargo-mutants ~ */ 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:137:37: replace & with ^ in build_ext",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 38,
+        "line": 137
+      },
+      "start": {
+        "column": 37,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with | in build_ext\n@@ -130,17 +130,17 @@\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n-            (byte1, pack_i(c, (id >> 2) & 0x0F))\n+            (byte1, pack_i(c, (id >> 2) | /* ~ changed by cargo-mutants ~ */ 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:138:41: replace & with | in build_ext",
+    "package": "hl-protocol",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 138
+      },
+      "start": {
+        "column": 41,
+        "line": 138
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with ^ in build_ext\n@@ -130,17 +130,17 @@\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n-            (byte1, pack_i(c, (id >> 2) & 0x0F))\n+            (byte1, pack_i(c, (id >> 2) ^ /* ~ changed by cargo-mutants ~ */ 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:138:41: replace & with ^ in build_ext",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 138
+      },
+      "start": {
+        "column": 41,
+        "line": 138
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace >> with << in build_ext\n@@ -130,17 +130,17 @@\n         ExtForm::BulkId6 { id } => {\n             if id > 0x3F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n-            (byte1, pack_i(c, (id >> 2) & 0x0F))\n+            (byte1, pack_i(c, (id << /* ~ changed by cargo-mutants ~ */ 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n             if id > 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:138:35: replace >> with << in build_ext",
+    "package": "hl-protocol",
+    "replacement": "<<",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 138
+      },
+      "start": {
+        "column": 35,
+        "line": 138
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with == in build_ext\n@@ -133,17 +133,17 @@\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n-            if id > 0x0F {\n+            if id == /* ~ changed by cargo-mutants ~ */ 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:141:19: replace > with == in build_ext",
+    "package": "hl-protocol",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 141
+      },
+      "start": {
+        "column": 19,
+        "line": 141
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with < in build_ext\n@@ -133,17 +133,17 @@\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n-            if id > 0x0F {\n+            if id < /* ~ changed by cargo-mutants ~ */ 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:141:19: replace > with < in build_ext",
+    "package": "hl-protocol",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 141
+      },
+      "start": {
+        "column": 19,
+        "line": 141
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with >= in build_ext\n@@ -133,17 +133,17 @@\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.\n             let byte1 = 0x80 | ((id & 0x03) << 5) | len;\n             (byte1, pack_i(c, (id >> 2) & 0x0F))\n         }\n         ExtForm::Chunk { id } => {\n-            if id > 0x0F {\n+            if id >= /* ~ changed by cargo-mutants ~ */ 0x0F {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:141:19: replace > with >= in build_ext",
+    "package": "hl-protocol",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 141
+      },
+      "start": {
+        "column": 19,
+        "line": 141
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace || with && in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id > 0x7F && /* ~ changed by cargo-mutants ~ */ i6 > 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:26: replace || with && in build_ext",
+    "package": "hl-protocol",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 150
+      },
+      "start": {
+        "column": 26,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with == in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id == /* ~ changed by cargo-mutants ~ */ 0x7F || i6 > 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:19: replace > with == in build_ext",
+    "package": "hl-protocol",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 150
+      },
+      "start": {
+        "column": 19,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with < in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id < /* ~ changed by cargo-mutants ~ */ 0x7F || i6 > 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:19: replace > with < in build_ext",
+    "package": "hl-protocol",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 150
+      },
+      "start": {
+        "column": 19,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with >= in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id >= /* ~ changed by cargo-mutants ~ */ 0x7F || i6 > 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:19: replace > with >= in build_ext",
+    "package": "hl-protocol",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 150
+      },
+      "start": {
+        "column": 19,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with == in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id > 0x7F || i6 == /* ~ changed by cargo-mutants ~ */ 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:32: replace > with == in build_ext",
+    "package": "hl-protocol",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 150
+      },
+      "start": {
+        "column": 32,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with < in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id > 0x7F || i6 < /* ~ changed by cargo-mutants ~ */ 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:32: replace > with < in build_ext",
+    "package": "hl-protocol",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 150
+      },
+      "start": {
+        "column": 32,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with >= in build_ext\n@@ -142,17 +142,17 @@\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             let d = seq.next_down();\n             (pack_p(d, len), pack_i(c, id))\n         }\n         ExtForm::ChunkRot { id, i6 } => {\n-            if id > 0x7F || i6 > 0x07 {\n+            if id > 0x7F || i6 >= /* ~ changed by cargo-mutants ~ */ 0x07 {\n                 return Err(ExtHeaderError::IdOutOfRange { id });\n             }\n             let len = checked_len(payload.len())?;\n             let c = seq.next();\n             (pack_r(i6, len), pack_d(c, id))\n         }\n     };\n     let mut frame = Vec::with_capacity(payload.len() + 5);\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "build_ext",
+      "return_type": "-> Result<Vec<u8>, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 167
+        },
+        "start": {
+          "column": 1,
+          "line": 114
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:150:32: replace > with >= in build_ext",
+    "package": "hl-protocol",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 150
+      },
+      "start": {
+        "column": 32,
+        "line": 150
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace checked_len -> Result<u8, ExtHeaderError> with Ok(0)\n@@ -164,22 +164,17 @@\n     let ck = frame_checksum(&frame);\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n-    let total = payload_len + 5;\n-    if total > MAX_EXT_FRAME_LEN {\n-        return Err(ExtHeaderError::TooLong { len: total });\n-    }\n-    // total <= 20 here: the cast cannot truncate.\n-    Ok(total as u8)\n+    Ok(0) /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:172:5: replace checked_len -> Result<u8, ExtHeaderError> with Ok(0)",
+    "package": "hl-protocol",
+    "replacement": "Ok(0)",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 177
+      },
+      "start": {
+        "column": 5,
+        "line": 172
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace checked_len -> Result<u8, ExtHeaderError> with Ok(1)\n@@ -164,22 +164,17 @@\n     let ck = frame_checksum(&frame);\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n-    let total = payload_len + 5;\n-    if total > MAX_EXT_FRAME_LEN {\n-        return Err(ExtHeaderError::TooLong { len: total });\n-    }\n-    // total <= 20 here: the cast cannot truncate.\n-    Ok(total as u8)\n+    Ok(1) /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:172:5: replace checked_len -> Result<u8, ExtHeaderError> with Ok(1)",
+    "package": "hl-protocol",
+    "replacement": "Ok(1)",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 177
+      },
+      "start": {
+        "column": 5,
+        "line": 172
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace + with - in checked_len\n@@ -164,17 +164,17 @@\n     let ck = frame_checksum(&frame);\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n-    let total = payload_len + 5;\n+    let total = payload_len - /* ~ changed by cargo-mutants ~ */ 5;\n     if total > MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n     }\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:172:29: replace + with - in checked_len",
+    "package": "hl-protocol",
+    "replacement": "-",
+    "span": {
+      "end": {
+        "column": 30,
+        "line": 172
+      },
+      "start": {
+        "column": 29,
+        "line": 172
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace + with * in checked_len\n@@ -164,17 +164,17 @@\n     let ck = frame_checksum(&frame);\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n-    let total = payload_len + 5;\n+    let total = payload_len * /* ~ changed by cargo-mutants ~ */ 5;\n     if total > MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n     }\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:172:29: replace + with * in checked_len",
+    "package": "hl-protocol",
+    "replacement": "*",
+    "span": {
+      "end": {
+        "column": 30,
+        "line": 172
+      },
+      "start": {
+        "column": 29,
+        "line": 172
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with == in checked_len\n@@ -165,17 +165,17 @@\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n     let total = payload_len + 5;\n-    if total > MAX_EXT_FRAME_LEN {\n+    if total == /* ~ changed by cargo-mutants ~ */ MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n     }\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:173:14: replace > with == in checked_len",
+    "package": "hl-protocol",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 173
+      },
+      "start": {
+        "column": 14,
+        "line": 173
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with < in checked_len\n@@ -165,17 +165,17 @@\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n     let total = payload_len + 5;\n-    if total > MAX_EXT_FRAME_LEN {\n+    if total < /* ~ changed by cargo-mutants ~ */ MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n     }\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:173:14: replace > with < in checked_len",
+    "package": "hl-protocol",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 173
+      },
+      "start": {
+        "column": 14,
+        "line": 173
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace > with >= in checked_len\n@@ -165,17 +165,17 @@\n     frame.push(ck);\n     Ok(frame)\n }\n \n // total <= 20 is enforced below before the cast: no truncation.\n #[allow(clippy::cast_possible_truncation)]\n fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {\n     let total = payload_len + 5;\n-    if total > MAX_EXT_FRAME_LEN {\n+    if total >= /* ~ changed by cargo-mutants ~ */ MAX_EXT_FRAME_LEN {\n         return Err(ExtHeaderError::TooLong { len: total });\n     }\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "checked_len",
+      "return_type": "-> Result<u8, ExtHeaderError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 178
+        },
+        "start": {
+          "column": 1,
+          "line": 170
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:173:14: replace > with >= in checked_len",
+    "package": "hl-protocol",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 173
+      },
+      "start": {
+        "column": 14,
+        "line": 173
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_i -> u8 with 0\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:5: replace pack_i -> u8 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 75,
+        "line": 184
+      },
+      "start": {
+        "column": 5,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_i -> u8 with 1\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:5: replace pack_i -> u8 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 75,
+        "line": 184
+      },
+      "start": {
+        "column": 5,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 << 3) & /* ~ changed by cargo-mutants ~ */ ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:45: replace | with & in pack_i",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 46,
+        "line": 184
+      },
+      "start": {
+        "column": 45,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 << 3) ^ /* ~ changed by cargo-mutants ~ */ ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:45: replace | with ^ in pack_i",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 46,
+        "line": 184
+      },
+      "start": {
+        "column": 45,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 & /* ~ changed by cargo-mutants ~ */ (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:32: replace | with & in pack_i",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 184
+      },
+      "start": {
+        "column": 32,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 ^ /* ~ changed by cargo-mutants ~ */ (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:32: replace | with ^ in pack_i",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 184
+      },
+      "start": {
+        "column": 32,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) >> /* ~ changed by cargo-mutants ~ */ 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:20: replace << with >> in pack_i",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 22,
+        "line": 184
+      },
+      "start": {
+        "column": 20,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with / in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter / /* ~ changed by cargo-mutants ~ */ 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:15: replace % with / in pack_i",
+    "package": "hl-protocol",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 184
+      },
+      "start": {
+        "column": 15,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with + in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter + /* ~ changed by cargo-mutants ~ */ 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:15: replace % with + in pack_i",
+    "package": "hl-protocol",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 184
+      },
+      "start": {
+        "column": 15,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 >> /* ~ changed by cargo-mutants ~ */ 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:39: replace << with >> in pack_i",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 41,
+        "line": 184
+      },
+      "start": {
+        "column": 39,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with | in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 | /* ~ changed by cargo-mutants ~ */ 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:68: replace & with | in pack_i",
+    "package": "hl-protocol",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 69,
+        "line": 184
+      },
+      "start": {
+        "column": 68,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with ^ in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 ^ /* ~ changed by cargo-mutants ~ */ 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:68: replace & with ^ in pack_i",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 69,
+        "line": 184
+      },
+      "start": {
+        "column": 68,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with / in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter / /* ~ changed by cargo-mutants ~ */ 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:57: replace % with / in pack_i",
+    "package": "hl-protocol",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 58,
+        "line": 184
+      },
+      "start": {
+        "column": 57,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with + in pack_i\n@@ -176,17 +176,17 @@\n     // total <= 20 here: the cast cannot truncate.\n     Ok(total as u8)\n }\n \n /// Reference `I`: `parity | id4 << 3 | counter % 8`.\n // counter % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_i(counter: u32, id4: u8) -> u8 {\n-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n+    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter + /* ~ changed by cargo-mutants ~ */ 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_i",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 185
+        },
+        "start": {
+          "column": 1,
+          "line": 180
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:184:57: replace % with + in pack_i",
+    "package": "hl-protocol",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 58,
+        "line": 184
+      },
+      "start": {
+        "column": 57,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_p -> u8 with 0\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:5: replace pack_p -> u8 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 191
+      },
+      "start": {
+        "column": 5,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_p -> u8 with 1\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:5: replace pack_p -> u8 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 33,
+        "line": 191
+      },
+      "start": {
+        "column": 5,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in pack_p\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    (((d % 8) as u8) << 5) & /* ~ changed by cargo-mutants ~ */ len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:28: replace | with & in pack_p",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 191
+      },
+      "start": {
+        "column": 28,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in pack_p\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    (((d % 8) as u8) << 5) ^ /* ~ changed by cargo-mutants ~ */ len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:28: replace | with ^ in pack_p",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 191
+      },
+      "start": {
+        "column": 28,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in pack_p\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    (((d % 8) as u8) >> /* ~ changed by cargo-mutants ~ */ 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:22: replace << with >> in pack_p",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 24,
+        "line": 191
+      },
+      "start": {
+        "column": 22,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with / in pack_p\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    (((d / /* ~ changed by cargo-mutants ~ */ 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:10: replace % with / in pack_p",
+    "package": "hl-protocol",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 191
+      },
+      "start": {
+        "column": 10,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with + in pack_p\n@@ -183,17 +183,17 @@\n fn pack_i(counter: u32, id4: u8) -> u8 {\n     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)\n }\n \n /// Reference `p`: `(down % 8) << 5 | len+5`.\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n-    (((d % 8) as u8) << 5) | len\n+    (((d + /* ~ changed by cargo-mutants ~ */ 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_p",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 192
+        },
+        "start": {
+          "column": 1,
+          "line": 187
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:191:10: replace % with + in pack_p",
+    "package": "hl-protocol",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 191
+      },
+      "start": {
+        "column": 10,
+        "line": 191
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_r -> u8 with 0\n@@ -188,17 +188,17 @@\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n-    (i6 << 5) | len\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_r",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 197
+        },
+        "start": {
+          "column": 1,
+          "line": 194
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:196:5: replace pack_r -> u8 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 196
+      },
+      "start": {
+        "column": 5,
+        "line": 196
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_r -> u8 with 1\n@@ -188,17 +188,17 @@\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n-    (i6 << 5) | len\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_r",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 197
+        },
+        "start": {
+          "column": 1,
+          "line": 194
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:196:5: replace pack_r -> u8 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 196
+      },
+      "start": {
+        "column": 5,
+        "line": 196
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in pack_r\n@@ -188,17 +188,17 @@\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n-    (i6 << 5) | len\n+    (i6 << 5) & /* ~ changed by cargo-mutants ~ */ len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_r",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 197
+        },
+        "start": {
+          "column": 1,
+          "line": 194
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:196:15: replace | with & in pack_r",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 196
+      },
+      "start": {
+        "column": 15,
+        "line": 196
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in pack_r\n@@ -188,17 +188,17 @@\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n-    (i6 << 5) | len\n+    (i6 << 5) ^ /* ~ changed by cargo-mutants ~ */ len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_r",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 197
+        },
+        "start": {
+          "column": 1,
+          "line": 194
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:196:15: replace | with ^ in pack_r",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 196
+      },
+      "start": {
+        "column": 15,
+        "line": 196
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in pack_r\n@@ -188,17 +188,17 @@\n // down % 8 < 8: the truncation cannot drop bits.\n #[allow(clippy::cast_possible_truncation)]\n fn pack_p(d: u32, len: u8) -> u8 {\n     (((d % 8) as u8) << 5) | len\n }\n \n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n-    (i6 << 5) | len\n+    (i6 >> /* ~ changed by cargo-mutants ~ */ 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_r",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 197
+        },
+        "start": {
+          "column": 1,
+          "line": 194
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:196:9: replace << with >> in pack_r",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 196
+      },
+      "start": {
+        "column": 9,
+        "line": 196
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_d -> u8 with 0\n@@ -194,20 +194,17 @@\n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n-    let parity = (counter % 2) as u8;\n-    let low4 = id & 0x0F;\n-    let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:202:5: replace pack_d -> u8 with 0",
+    "package": "hl-protocol",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 40,
+        "line": 205
+      },
+      "start": {
+        "column": 5,
+        "line": 202
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace pack_d -> u8 with 1\n@@ -194,20 +194,17 @@\n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n-    let parity = (counter % 2) as u8;\n-    let low4 = id & 0x0F;\n-    let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/hl-protocol/src/ext_header.rs:202:5: replace pack_d -> u8 with 1",
+    "package": "hl-protocol",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 40,
+        "line": 205
+      },
+      "start": {
+        "column": 5,
+        "line": 202
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with / in pack_d\n@@ -194,17 +194,17 @@\n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n-    let parity = (counter % 2) as u8;\n+    let parity = (counter / /* ~ changed by cargo-mutants ~ */ 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:202:27: replace % with / in pack_d",
+    "package": "hl-protocol",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 202
+      },
+      "start": {
+        "column": 27,
+        "line": 202
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace % with + in pack_d\n@@ -194,17 +194,17 @@\n /// Reference `r`: `i6 << 5 | len+5`.\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n-    let parity = (counter % 2) as u8;\n+    let parity = (counter + /* ~ changed by cargo-mutants ~ */ 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:202:27: replace % with + in pack_d",
+    "package": "hl-protocol",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 202
+      },
+      "start": {
+        "column": 27,
+        "line": 202
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with | in pack_d\n@@ -195,17 +195,17 @@\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n-    let low4 = id & 0x0F;\n+    let low4 = id | /* ~ changed by cargo-mutants ~ */ 0x0F;\n     let high3 = (id >> 4) & 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:203:19: replace & with | in pack_d",
+    "package": "hl-protocol",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 203
+      },
+      "start": {
+        "column": 19,
+        "line": 203
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with ^ in pack_d\n@@ -195,17 +195,17 @@\n fn pack_r(i6: u8, len: u8) -> u8 {\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n-    let low4 = id & 0x0F;\n+    let low4 = id ^ /* ~ changed by cargo-mutants ~ */ 0x0F;\n     let high3 = (id >> 4) & 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:203:19: replace & with ^ in pack_d",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 203
+      },
+      "start": {
+        "column": 19,
+        "line": 203
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with | in pack_d\n@@ -196,17 +196,17 @@\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n-    let high3 = (id >> 4) & 0x07;\n+    let high3 = (id >> 4) | /* ~ changed by cargo-mutants ~ */ 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:204:27: replace & with | in pack_d",
+    "package": "hl-protocol",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 204
+      },
+      "start": {
+        "column": 27,
+        "line": 204
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace & with ^ in pack_d\n@@ -196,17 +196,17 @@\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n-    let high3 = (id >> 4) & 0x07;\n+    let high3 = (id >> 4) ^ /* ~ changed by cargo-mutants ~ */ 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:204:27: replace & with ^ in pack_d",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 204
+      },
+      "start": {
+        "column": 27,
+        "line": 204
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace >> with << in pack_d\n@@ -196,17 +196,17 @@\n     (i6 << 5) | len\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n-    let high3 = (id >> 4) & 0x07;\n+    let high3 = (id << /* ~ changed by cargo-mutants ~ */ 4) & 0x07;\n     (parity << 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:204:21: replace >> with << in pack_d",
+    "package": "hl-protocol",
+    "replacement": "<<",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 204
+      },
+      "start": {
+        "column": 21,
+        "line": 204
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in pack_d\n@@ -197,17 +197,17 @@\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    (parity << 7) | (low4 << 3) & /* ~ changed by cargo-mutants ~ */ high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:205:33: replace | with & in pack_d",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 34,
+        "line": 205
+      },
+      "start": {
+        "column": 33,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in pack_d\n@@ -197,17 +197,17 @@\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    (parity << 7) | (low4 << 3) ^ /* ~ changed by cargo-mutants ~ */ high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:205:33: replace | with ^ in pack_d",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 34,
+        "line": 205
+      },
+      "start": {
+        "column": 33,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with & in pack_d\n@@ -197,17 +197,17 @@\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    (parity << 7) & /* ~ changed by cargo-mutants ~ */ (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:205:19: replace | with & in pack_d",
+    "package": "hl-protocol",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 205
+      },
+      "start": {
+        "column": 19,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace | with ^ in pack_d\n@@ -197,17 +197,17 @@\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    (parity << 7) ^ /* ~ changed by cargo-mutants ~ */ (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:205:19: replace | with ^ in pack_d",
+    "package": "hl-protocol",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 205
+      },
+      "start": {
+        "column": 19,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in pack_d\n@@ -197,17 +197,17 @@\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    (parity >> /* ~ changed by cargo-mutants ~ */ 7) | (low4 << 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:205:13: replace << with >> in pack_d",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 205
+      },
+      "start": {
+        "column": 13,
+        "line": 205
+      }
+    }
+  },
+  {
+    "diff": "--- crates/hl-protocol/src/ext_header.rs\n+++ replace << with >> in pack_d\n@@ -197,17 +197,17 @@\n }\n \n /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;\n /// parity comes from the already-advanced shared counter.\n fn pack_d(counter: u32, id: u8) -> u8 {\n     let parity = (counter % 2) as u8;\n     let low4 = id & 0x0F;\n     let high3 = (id >> 4) & 0x07;\n-    (parity << 7) | (low4 << 3) | high3\n+    (parity << 7) | (low4 >> /* ~ changed by cargo-mutants ~ */ 3) | high3\n }\n \n #[cfg(test)]\n #[allow(clippy::indexing_slicing)]\n mod tests {\n     use super::*;\n \n     #[test]\n",
+    "file": "crates/hl-protocol/src/ext_header.rs",
+    "function": {
+      "function_name": "pack_d",
+      "return_type": "-> u8",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 206
+        },
+        "start": {
+          "column": 1,
+          "line": 199
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/hl-protocol/src/ext_header.rs:205:27: replace << with >> in pack_d",
+    "package": "hl-protocol",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 205
+      },
+      "start": {
+        "column": 27,
+        "line": 205
+      }
+    }
+  }
+]
