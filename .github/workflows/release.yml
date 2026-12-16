@@ -23,17 +23,19 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec tauri build --project apps/desktop/src-tauri
+      - name: Build installers
+        working-directory: apps/desktop
+        run: pnpm exec tauri build
       - name: Compute checksums
         shell: pwsh
         run: |
-          Get-ChildItem "apps/desktop/src-tauri/target/release/bundle/nsis/*.exe", "apps/desktop/src-tauri/target/release/bundle/msi/*.msi" |
+          Get-ChildItem "target/release/bundle/nsis/*.exe", "target/release/bundle/msi/*.msi" |
             ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash + "  " + $_.Name } |
             Out-File -Encoding ascii checksums.txt
       - uses: softprops/action-gh-release@ceb6a26d4ab1ac6773a072d0c1d6130913baae18 # v3.0.6
         with:
           files: |
-            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
-            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            target/release/bundle/nsis/*.exe
+            target/release/bundle/msi/*.msi
             checksums.txt
           draft: true

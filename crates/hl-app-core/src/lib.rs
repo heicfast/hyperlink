@@ -7,7 +7,9 @@
 
 use std::sync::Arc;
 
-use hl_protocol::command::Command;
+// Re-exported so the Tauri layer depends on this crate only (project
+// §6.2: app-core is the single API surface above the protocol).
+pub use hl_protocol::command::{Command, KnownCommand};
 use hl_protocol::frame::Frame;
 use hl_protocol::seq::SeqState;
 use hl_protocol::wire::{decode_wire, encode_wire};

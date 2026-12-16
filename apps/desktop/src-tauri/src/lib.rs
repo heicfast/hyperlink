@@ -24,6 +24,7 @@ fn app_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
 
+/// Run the desktop app (window, state, command handlers).
 pub fn run() {
     tauri::Builder::default()
         .manage(std::sync::Mutex::new(SimSession::new()))

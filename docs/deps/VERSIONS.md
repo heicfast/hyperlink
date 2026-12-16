@@ -146,7 +146,7 @@ Generated 2026-12-15 — queries against crates.io index and npm registry.
 | eslint | ^10.17.0 |
 | globals | ^17.15.0 |
 | jsdom | ^31.3.0 |
-| typescript | ^7.0.2 |
+| typescript | 6.0.3 (see EXCEPTIONS.md) |
 | typescript-eslint | ^8.76.0 |
 | vite | ^8.4.3 |
 | vitest | ^5.1.2 |
