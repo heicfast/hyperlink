@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 use hl_app_core::{Command, FrameLogEntry, Session, SessionEvent, SimLink};
 use serde::Serialize;
+use tauri::Manager;
 use tokio::sync::RwLock;
 
 /// One inspector entry, serialized to the UI.
@@ -74,7 +75,7 @@ impl AppState {
     }
 
     /// Spawn the inspector drain task for a session's frame log.
-    fn spawn_drain(&self, log_rx: tokio::sync::mpsc::Receiver<FrameLogEntry>) {
+    fn spawn_drain(&self, mut log_rx: tokio::sync::mpsc::Receiver<FrameLogEntry>) {
         let frames = Arc::clone(&self.frames);
         let buttons = Arc::clone(&self.buttons);
         tokio::spawn(async move {
