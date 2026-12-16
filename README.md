@@ -14,13 +14,16 @@ React + TypeScript. Primary target: Windows 10/11 x64.
 
 | Layer | State |
 |---|---|
-| `hl-protocol` (frame/checksum/wire codec, commands) | Implemented, vector-tested, property-tested |
-| `hl-firmware` (OTA packets + state machine) | Implemented (sim-level); **not yet hardware-verified** |
-| `hl-sim` deterministic device simulator | Implemented |
-| `hl-mapping` profile schema + curve math | Implemented |
-| Desktop app shell (Tauri 2 + React) | Scaffold, demo simulator session |
-| Real BLE transport (Windows) | Not started (ADR-0003) |
-| Virtual output backends | Not started (ADR-0004) |
+| `hl-protocol` (frame/checksum/wire codec, 100+ commands/replies) | Complete, golden-vector verified |
+| `hl-mapping` (CK layouts, macros, curves, skins) | Complete wire record formats |
+| `hl-app-core` (load orchestration + full upload orchestration) | Complete — the `b1.f1` port, end-to-end ack-tested |
+| `hl-firmware` (the `s1` DFU protocol) | Protocol port complete; **not yet hardware-verified** |
+| `hl-cloud` (vendor cloud API, OTA + share) | Live-verified against the vendor service |
+| `hl-sim` deterministic device simulator | Complete |
+| `hl-store`/`hl-output`/`hl-device`/`hl-transport` | Implemented |
+| Desktop app (Tauri 2 + React) | Editor + settings + OTA panels, simulator session |
+| Real BLE transport (Windows) | Scaffolded (ADR-0003) |
+| Virtual output backends | Scaffolded (ADR-0004) |
 
 Full detail: `docs/parity/PARITY_MATRIX.md`, `docs/status/PROGRESS.md`,
 `docs/status/UNKNOWNS.md`.
