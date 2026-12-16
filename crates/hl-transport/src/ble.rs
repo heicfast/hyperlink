@@ -150,6 +150,7 @@ impl Link for BleLink {
 fn service(u: &Uuid) -> btleplug::api::Service {
     btleplug::api::Service {
         uuid: *u,
+        primary: true,
         characteristics: BTreeSet::new(),
     }
 }
