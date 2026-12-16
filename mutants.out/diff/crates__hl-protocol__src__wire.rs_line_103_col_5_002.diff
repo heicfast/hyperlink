@@ -1,0 +1,54 @@
+--- crates/hl-protocol/src/wire.rs
++++ replace decode_wire -> Result<Vec<u8>, WireDecodeError> with Ok(vec![1])
+@@ -95,50 +95,17 @@
+ /// Spec: PROTO-0003 "Decode". Input length must be 5..=16.
+ ///
+ /// # Errors
+ /// Returns [`WireDecodeError`] when the input length is outside 5..=16.
+ // Same bounds proof as `encode_wire`: n in 5..=16 keeps every pad index
+ // inside its table.
+ #[allow(clippy::indexing_slicing)]
+ pub fn decode_wire(wire: &[u8]) -> Result<Vec<u8>, WireDecodeError> {
+-    let n = wire.len();
+-    if n < 5 {
+-        return Err(WireDecodeError::TooShort { len: n });
+-    }
+-    if n > MAX_PLAIN_FRAME_LEN {
+-        return Err(WireDecodeError::PlainFrameTooLong { len: n });
+-    }
+-    let half = if (wire[3] ^ FRAME_PAD[3]) & 0x02 != 0 {
+-        0x14
+-    } else {
+-        0x00
+-    };
+-
+-    let mut plain = vec![0u8; n];
+-    for (i, p) in plain.iter_mut().enumerate() {
+-        *p = wire[i] ^ FRAME_PAD[half + i];
+-    }
+-    let rand = plain[3] ^ 0xDB;
+-    let rand = rand.wrapping_sub(191);
+-    plain[3] = rand;
+-    let seq = plain[2] ^ rand;
+-    let seq = seq.wrapping_add(173);
+-    plain[2] = seq;
+-    plain[1] ^= seq.wrapping_add(rand).wrapping_add(155);
+-    plain[0] ^= seq.wrapping_add(rand).wrapping_sub(154);
+-    // The arithmetic layer covers bytes 4..=n-2; the checksum byte
+-    // (n-1) is copied unchanged by the encoder, so the decoder must not
+-    // apply the payload pad to it (Spec: PROTO-0003; the reference
+-    // loops stop before the last byte).
+-    for i in 4..n - 1 {
+-        // MAX_PLAIN_FRAME_LEN == 16 keeps i-4 within 0..=11 < 15.
+-        plain[i] ^= seq.wrapping_add(rand).wrapping_sub(PAYLOAD_PAD[i - 4]);
+-    }
+-    Ok(plain)
++    Ok(vec![1]) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+     use crate::frame::Frame;
+ 
+     #[test]

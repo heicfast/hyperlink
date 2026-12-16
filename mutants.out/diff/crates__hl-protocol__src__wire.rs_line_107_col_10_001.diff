@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/wire.rs
++++ replace > with < in decode_wire
+@@ -99,17 +99,17 @@
+ // Same bounds proof as `encode_wire`: n in 5..=16 keeps every pad index
+ // inside its table.
+ #[allow(clippy::indexing_slicing)]
+ pub fn decode_wire(wire: &[u8]) -> Result<Vec<u8>, WireDecodeError> {
+     let n = wire.len();
+     if n < 5 {
+         return Err(WireDecodeError::TooShort { len: n });
+     }
+-    if n > MAX_PLAIN_FRAME_LEN {
++    if n < /* ~ changed by cargo-mutants ~ */ MAX_PLAIN_FRAME_LEN {
+         return Err(WireDecodeError::PlainFrameTooLong { len: n });
+     }
+     let half = if (wire[3] ^ FRAME_PAD[3]) & 0x02 != 0 {
+         0x14
+     } else {
+         0x00
+     };
+ 

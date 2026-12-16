@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace > with >= in checked_len
+@@ -165,17 +165,17 @@
+     frame.push(ck);
+     Ok(frame)
+ }
+ 
+ // total <= 20 is enforced below before the cast: no truncation.
+ #[allow(clippy::cast_possible_truncation)]
+ fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {
+     let total = payload_len + 5;
+-    if total > MAX_EXT_FRAME_LEN {
++    if total >= /* ~ changed by cargo-mutants ~ */ MAX_EXT_FRAME_LEN {
+         return Err(ExtHeaderError::TooLong { len: total });
+     }
+     // total <= 20 here: the cast cannot truncate.
+     Ok(total as u8)
+ }
+ 
+ /// Reference `I`: `parity | id4 << 3 | counter % 8`.
+ // counter % 8 < 8: the truncation cannot drop bits.

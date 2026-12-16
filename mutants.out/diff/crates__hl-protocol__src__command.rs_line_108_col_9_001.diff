@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/command.rs
++++ replace <impl From<CommandId> for u8>::from -> u8 with 1
+@@ -100,17 +100,17 @@
+     /// Readiness ack (device→app).
+     Ready = 0x21,
+     /// Readiness ack, new firmwares (device→app).
+     ReadyNew = 0x23,
+ }
+ 
+ impl From<CommandId> for u8 {
+     fn from(c: CommandId) -> u8 {
+-        c as u8
++        1 /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ /// A typed command with its builder inputs, ready to serialize.
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub enum Command {
+     /// Handshake ping (Spec: PROTO-0004, cmd 0x91).
+     Ping,

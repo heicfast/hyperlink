@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/wire.rs
++++ replace - with / in decode_wire
+@@ -126,17 +126,17 @@
+     plain[1] ^= seq.wrapping_add(rand).wrapping_add(155);
+     plain[0] ^= seq.wrapping_add(rand).wrapping_sub(154);
+     // The arithmetic layer covers bytes 4..=n-2; the checksum byte
+     // (n-1) is copied unchanged by the encoder, so the decoder must not
+     // apply the payload pad to it (Spec: PROTO-0003; the reference
+     // loops stop before the last byte).
+     for i in 4..n - 1 {
+         // MAX_PLAIN_FRAME_LEN == 16 keeps i-4 within 0..=11 < 15.
+-        plain[i] ^= seq.wrapping_add(rand).wrapping_sub(PAYLOAD_PAD[i - 4]);
++        plain[i] ^= seq.wrapping_add(rand).wrapping_sub(PAYLOAD_PAD[i / /* ~ changed by cargo-mutants ~ */ 4]);
+     }
+     Ok(plain)
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+     use crate::frame::Frame;

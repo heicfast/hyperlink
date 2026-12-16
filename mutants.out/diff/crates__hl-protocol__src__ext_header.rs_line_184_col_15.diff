@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace % with / in pack_i
+@@ -176,17 +176,17 @@
+     // total <= 20 here: the cast cannot truncate.
+     Ok(total as u8)
+ }
+ 
+ /// Reference `I`: `parity | id4 << 3 | counter % 8`.
+ // counter % 8 < 8: the truncation cannot drop bits.
+ #[allow(clippy::cast_possible_truncation)]
+ fn pack_i(counter: u32, id4: u8) -> u8 {
+-    ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)
++    ((counter / /* ~ changed by cargo-mutants ~ */ 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)
+ }
+ 
+ /// Reference `p`: `(down % 8) << 5 | len+5`.
+ // down % 8 < 8: the truncation cannot drop bits.
+ #[allow(clippy::cast_possible_truncation)]
+ fn pack_p(d: u32, len: u8) -> u8 {
+     (((d % 8) as u8) << 5) | len
+ }

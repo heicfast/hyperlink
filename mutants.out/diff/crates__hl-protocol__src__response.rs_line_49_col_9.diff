@@ -1,0 +1,49 @@
+--- crates/hl-protocol/src/response.rs
++++ replace ModeNegotiation::parse -> Result<Self, ResponseError> with Ok(Default::default())
+@@ -41,45 +41,17 @@
+     /// Parse from the reply payload (evidence `b1.e1` case 151).
+     ///
+     /// # Errors
+     /// [`ResponseError::TooShort`] when the payload lacks byte 2.
+     // Names mirror the reference accessors (setCastType / XRatio /
+     // YRatio); indexing below is bounds-proven by the length checks.
+     #[allow(clippy::similar_names, clippy::indexing_slicing)]
+     pub fn parse(payload: &[u8]) -> Result<Self, ResponseError> {
+-        if payload.len() < 3 {
+-            return Err(ResponseError::TooShort {
+-                len: payload.len(),
+-                min: 3,
+-            });
+-        }
+-        let short_form = payload.len() == 3;
+-        let capability = if short_form {
+-            None
+-        } else {
+-            Some(payload[3] & 1)
+-        };
+-        let (cast_type, cast_x_ratio, cast_y_ratio) = if payload.len() >= 7 {
+-            (
+-                Some((payload[4] >> 7) & 1),
+-                Some(payload[5]),
+-                Some(payload[6]),
+-            )
+-        } else {
+-            (None, None, None)
+-        };
+-        Ok(Self {
+-            storage_model: payload[2],
+-            short_form,
+-            capability,
+-            cast_type,
+-            cast_x_ratio,
+-            cast_y_ratio,
+-        })
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ /// A parsed device reply, dispatched on the original request's command.
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub enum Reply {
+     /// Ping acknowledged (request `0x91`).
+     PingAck,

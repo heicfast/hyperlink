@@ -1,0 +1,44 @@
+--- crates/hl-protocol/src/frame.rs
++++ replace Frame::parse -> Result<Self, FrameError> with Ok(Default::default())
+@@ -122,40 +122,17 @@
+     ///
+     /// # Errors
+     /// Returns [`FrameError`] variants for short frames, length-byte
+     /// mismatches and checksum failures.
+     // Indexing below is bounds-proven: `n >= 5` is checked on entry, so
+     // byte accesses 0..=4 and the `n-1` split are always in range.
+     #[allow(clippy::indexing_slicing)]
+     pub fn parse(bytes: &[u8]) -> Result<Self, FrameError> {
+-        let n = bytes.len();
+-        if n < 5 {
+-            return Err(FrameError::TooShort { len: n });
+-        }
+-        let len_byte = bytes[1];
+-        if usize::from(len_byte) != n {
+-            return Err(FrameError::LengthMismatch {
+-                len_byte,
+-                actual: n,
+-            });
+-        }
+-        if !verify_frame_checksum(bytes) {
+-            let (rest, got) = bytes.split_at(n - 1);
+-            return Err(FrameError::BadChecksum {
+-                expected: crate::checksum::frame_checksum(rest),
+-                got: got[0],
+-            });
+-        }
+-        Ok(Self {
+-            cmd: bytes[0],
+-            seq: bytes[2],
+-            rand: bytes[3],
+-            payload: bytes[4..n - 1].to_vec(),
+-        })
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ #[cfg(test)]
+ #[allow(clippy::indexing_slicing)]
+ mod tests {
+     use super::*;
+ 

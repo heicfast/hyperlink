@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace & with ^ in build_ext
+@@ -130,17 +130,17 @@
+         ExtForm::BulkId6 { id } => {
+             if id > 0x3F {
+                 return Err(ExtHeaderError::IdOutOfRange { id });
+             }
+             let len = checked_len(payload.len())?;
+             let c = seq.next();
+             // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.
+             let byte1 = 0x80 | ((id & 0x03) << 5) | len;
+-            (byte1, pack_i(c, (id >> 2) & 0x0F))
++            (byte1, pack_i(c, (id >> 2) ^ /* ~ changed by cargo-mutants ~ */ 0x0F))
+         }
+         ExtForm::Chunk { id } => {
+             if id > 0x0F {
+                 return Err(ExtHeaderError::IdOutOfRange { id });
+             }
+             let len = checked_len(payload.len())?;
+             let c = seq.next();
+             let d = seq.next_down();

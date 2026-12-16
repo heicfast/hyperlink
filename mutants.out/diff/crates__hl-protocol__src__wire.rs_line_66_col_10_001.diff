@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/wire.rs
++++ replace < with > in encode_wire
+@@ -58,17 +58,17 @@
+ /// Returns [`WireDecodeError`] when the input length is outside 5..=16.
+ // Indexing below is bounds-proven: `n` is checked to be 5..=16 on entry,
+ // table indices are u8-widened into 256-entry (resp. 15/40-entry, with
+ // n-5 <= 11 < 15 and n <= 16 < 20) tables. The parser lint is therefore
+ // silenced for this hot path with the invariant documented here.
+ #[allow(clippy::indexing_slicing)]
+ pub fn encode_wire(plain: &[u8]) -> Result<Vec<u8>, WireDecodeError> {
+     let n = plain.len();
+-    if n < 5 {
++    if n > /* ~ changed by cargo-mutants ~ */ 5 {
+         return Err(WireDecodeError::TooShort { len: n });
+     }
+     if n > MAX_PLAIN_FRAME_LEN {
+         return Err(WireDecodeError::PlainFrameTooLong { len: n });
+     }
+     let cmd = plain[0];
+     let len_b = plain[1];
+     let seq = plain[2];

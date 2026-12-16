@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace | with ^ in pack_p
+@@ -183,17 +183,17 @@
+ fn pack_i(counter: u32, id4: u8) -> u8 {
+     ((counter % 2) << 7) as u8 | (id4 << 3) | ((counter % 8) as u8 & 0x07)
+ }
+ 
+ /// Reference `p`: `(down % 8) << 5 | len+5`.
+ // down % 8 < 8: the truncation cannot drop bits.
+ #[allow(clippy::cast_possible_truncation)]
+ fn pack_p(d: u32, len: u8) -> u8 {
+-    (((d % 8) as u8) << 5) | len
++    (((d % 8) as u8) << 5) ^ /* ~ changed by cargo-mutants ~ */ len
+ }
+ 
+ /// Reference `r`: `i6 << 5 | len+5`.
+ fn pack_r(i6: u8, len: u8) -> u8 {
+     (i6 << 5) | len
+ }
+ 
+ /// Reference `D`: `parity | id[3:7] | id[6:4]` over the low 7 id bits;

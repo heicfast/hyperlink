@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace -= with /= in ExtSeqState::next_down
+@@ -95,17 +95,17 @@
+         self.counter
+     }
+ 
+     /// Reference `p` down-counter step: `if 0 { 8 } ; -1`.
+     fn next_down(&mut self) -> u32 {
+         if self.down == 0 {
+             self.down = 8;
+         }
+-        self.down -= 1;
++        self.down /= /* ~ changed by cargo-mutants ~ */ 1;
+         self.down
+     }
+ 
+     /// Current counter value (for tests).
+     #[must_use]
+     pub fn current(&self) -> u32 {
+         self.counter
+     }

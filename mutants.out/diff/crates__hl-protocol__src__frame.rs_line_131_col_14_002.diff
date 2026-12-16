@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/frame.rs
++++ replace < with <= in Frame::parse
+@@ -123,17 +123,17 @@
+     /// # Errors
+     /// Returns [`FrameError`] variants for short frames, length-byte
+     /// mismatches and checksum failures.
+     // Indexing below is bounds-proven: `n >= 5` is checked on entry, so
+     // byte accesses 0..=4 and the `n-1` split are always in range.
+     #[allow(clippy::indexing_slicing)]
+     pub fn parse(bytes: &[u8]) -> Result<Self, FrameError> {
+         let n = bytes.len();
+-        if n < 5 {
++        if n <= /* ~ changed by cargo-mutants ~ */ 5 {
+             return Err(FrameError::TooShort { len: n });
+         }
+         let len_byte = bytes[1];
+         if usize::from(len_byte) != n {
+             return Err(FrameError::LengthMismatch {
+                 len_byte,
+                 actual: n,
+             });

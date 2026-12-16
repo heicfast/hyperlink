@@ -1,0 +1,29 @@
+--- crates/hl-protocol/src/frame.rs
++++ replace Frame::to_bytes -> Vec<u8> with vec![]
+@@ -70,25 +70,17 @@
+             payload: payload.to_vec(),
+         }
+     }
+ 
+     /// Serialize to bytes (the plain form; apply `wire::encode_wire`
+     /// before writing to GATT).
+     #[must_use]
+     pub fn to_bytes(&self) -> Vec<u8> {
+-        let mut bytes = Vec::with_capacity(self.payload.len() + 5);
+-        bytes.push(self.cmd);
+-        bytes.push(self.len_byte());
+-        bytes.push(self.seq);
+-        bytes.push(self.rand);
+-        bytes.extend_from_slice(&self.payload);
+-        let ck = crate::checksum::frame_checksum(&bytes);
+-        bytes.push(ck);
+-        bytes
++        vec![] /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// The length byte: total frame length (`payload + 5`).
+     #[must_use]
+     pub fn len_byte(&self) -> u8 {
+         u8::try_from(self.payload.len() + 5).unwrap_or(u8::MAX)
+     }
+ 

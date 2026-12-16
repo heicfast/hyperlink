@@ -617,6 +617,76 @@ mod tests {
     }
 
     #[test]
+    fn every_catalog_variant_builds_with_its_command_byte() {
+        // Completeness: every Command variant must build; the wire cmd
+        // bytes pinned per-family (Spec: PROTO-0004).
+        let mut seq = SeqState::new();
+        let cases: Vec<(Command, u8)> = vec![
+            (Command::Ping, 0x91),
+            (Command::DeviceInfo { variant: 1 }, 0x16),
+            (Command::ReadStorage { slot: 0 }, 0x18),
+            (Command::ConfigQuery { selector: 4 }, 0x1D),
+            (Command::SetModel { packed: 5 }, 0x1D),
+            (
+                Command::ModeSwitch {
+                    slot: 1,
+                    model: None,
+                },
+                0x17,
+            ),
+            (
+                Command::SendMode {
+                    slot: 1,
+                    model: None,
+                },
+                0x97,
+            ),
+            (Command::ModeSwitch6 { values: [1; 6] }, 0x17),
+            (
+                Command::SetByte {
+                    id: KnownCommand::Motor,
+                    value: 2,
+                },
+                0x93,
+            ),
+            (
+                Command::SetBytes {
+                    id: KnownCommand::PairB0,
+                    a: 1,
+                    b: 2,
+                },
+                0xB0,
+            ),
+            (Command::BluetoothState, 0xA8),
+            (Command::Leave, 0x1E),
+            (Command::TestMode, 0x1C),
+            (Command::ReadSlot26 { slot: 1 }, 0x1A),
+            (Command::ReadSlot37 { slot: 1 }, 0x25),
+            (Command::ReadSlot38 { slot: 1 }, 0x26),
+            (Command::Config27Query, 0x1B),
+            (Command::Config27Set { selector: 9 }, 0x1B),
+            (
+                Command::CastCalibration {
+                    packed: [7, 1, 2, 3, 4, 0, 0, 0],
+                },
+                0x29,
+            ),
+            (
+                Command::Connect {
+                    variant: ConnectVariant::V3,
+                    brand: OemBrand::Other,
+                },
+                0x1D,
+            ),
+        ];
+        for (i, (cmd, want)) in cases.into_iter().enumerate() {
+            let f = cmd.build(&mut seq, 0x11);
+            assert_eq!(f.cmd, want, "case {i}: {cmd:?}");
+            assert_eq!(f.to_bytes().len(), f.wire_len());
+        }
+    }
+
+    #[test]
     fn bluetooth_state_payload() {
         let mut seq = SeqState::new();
         let f = Command::BluetoothState.build(&mut seq, 0);

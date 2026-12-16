@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/response.rs
++++ replace & with ^ in ModeNegotiation::parse
+@@ -55,17 +55,17 @@
+         let short_form = payload.len() == 3;
+         let capability = if short_form {
+             None
+         } else {
+             Some(payload[3] & 1)
+         };
+         let (cast_type, cast_x_ratio, cast_y_ratio) = if payload.len() >= 7 {
+             (
+-                Some((payload[4] >> 7) & 1),
++                Some((payload[4] >> 7) ^ /* ~ changed by cargo-mutants ~ */ 1),
+                 Some(payload[5]),
+                 Some(payload[6]),
+             )
+         } else {
+             (None, None, None)
+         };
+         Ok(Self {
+             storage_model: payload[2],

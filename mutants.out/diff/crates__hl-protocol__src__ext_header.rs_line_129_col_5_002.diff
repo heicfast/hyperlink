@@ -1,0 +1,58 @@
+--- crates/hl-protocol/src/ext_header.rs
++++ replace build_ext -> Result<Vec<u8>, ExtHeaderError> with Ok(vec![1])
+@@ -121,54 +121,17 @@
+ /// See [`ExtHeaderError`].
+ pub fn build_ext(
+     cmd: u8,
+     form: ExtForm,
+     seq: &mut ExtSeqState,
+     nonce: u8,
+     payload: &[u8],
+ ) -> Result<Vec<u8>, ExtHeaderError> {
+-    let (byte1, byte2) = match form {
+-        ExtForm::BulkId6 { id } => {
+-            if id > 0x3F {
+-                return Err(ExtHeaderError::IdOutOfRange { id });
+-            }
+-            let len = checked_len(payload.len())?;
+-            let c = seq.next();
+-            // id <= 0x3F so (id & 3) << 5 <= 0x60: no truncation.
+-            let byte1 = 0x80 | ((id & 0x03) << 5) | len;
+-            (byte1, pack_i(c, (id >> 2) & 0x0F))
+-        }
+-        ExtForm::Chunk { id } => {
+-            if id > 0x0F {
+-                return Err(ExtHeaderError::IdOutOfRange { id });
+-            }
+-            let len = checked_len(payload.len())?;
+-            let c = seq.next();
+-            let d = seq.next_down();
+-            (pack_p(d, len), pack_i(c, id))
+-        }
+-        ExtForm::ChunkRot { id, i6 } => {
+-            if id > 0x7F || i6 > 0x07 {
+-                return Err(ExtHeaderError::IdOutOfRange { id });
+-            }
+-            let len = checked_len(payload.len())?;
+-            let c = seq.next();
+-            (pack_r(i6, len), pack_d(c, id))
+-        }
+-    };
+-    let mut frame = Vec::with_capacity(payload.len() + 5);
+-    frame.push(cmd);
+-    frame.push(byte1);
+-    frame.push(byte2);
+-    frame.push(nonce);
+-    frame.extend_from_slice(payload);
+-    let ck = frame_checksum(&frame);
+-    frame.push(ck);
+-    Ok(frame)
++    Ok(vec![1]) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ // total <= 20 is enforced below before the cast: no truncation.
+ #[allow(clippy::cast_possible_truncation)]
+ fn checked_len(payload_len: usize) -> Result<u8, ExtHeaderError> {
+     let total = payload_len + 5;
+     if total > MAX_EXT_FRAME_LEN {
+         return Err(ExtHeaderError::TooLong { len: total });

@@ -1,0 +1,203 @@
+
+*** crates/hl-protocol/src/wire.rs:78:18: replace ^ with | in encode_wire
+
+*** mutation diff:
+--- crates/hl-protocol/src/wire.rs
++++ replace ^ with | in encode_wire
+@@ -70,17 +70,17 @@
+         return Err(WireDecodeError::PlainFrameTooLong { len: n });
+     }
+     let cmd = plain[0];
+     let len_b = plain[1];
+     let seq = plain[2];
+     let rand = plain[3];
+ 
+     let mut out = vec![0u8; n];
+-    out[0] = cmd ^ mix(seq, rand).wrapping_sub(154);
++    out[0] = cmd | /* ~ changed by cargo-mutants ~ */ mix(seq, rand).wrapping_sub(154);
+     out[1] = len_b ^ mix(seq, rand).wrapping_add(155);
+     out[2] = seq.wrapping_sub(173) ^ rand;
+     out[3] = rand.wrapping_add(191) ^ 0xDB;
+     for (i, out_i) in out.iter_mut().enumerate().take(n - 1).skip(4) {
+         *out_i = plain[i] ^ mix(seq, rand).wrapping_sub(PAYLOAD_PAD[i - 4]);
+     }
+     out[n - 1] = plain[n - 1];
+     let half = if out[3] & 0x02 != 0 { 0x14 } else { 0x00 };
+
+
+*** /home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=hl-protocol@0.1.0
+       Fresh rand_core v0.10.1
+       Fresh libc v0.2.191
+       Fresh cfg-if v1.0.5
+       Fresh unicode-ident v1.0.27
+       Fresh proc-macro2 v1.0.107
+       Fresh quote v1.0.47
+       Fresh getrandom v0.4.4
+       Fresh syn v3.0.10
+       Fresh bitflags v2.13.2
+       Fresh linux-raw-sys v0.12.1
+       Fresh autocfg v1.5.2
+       Fresh rustix v1.1.6
+       Fresh once_cell v1.21.4
+       Fresh fastrand v2.5.0
+       Fresh tempfile v3.27.0
+       Fresh cpufeatures v0.3.2
+       Fresh serde_core v1.0.230
+       Fresh thiserror-impl v2.0.21
+       Fresh wait-timeout v0.2.1
+       Fresh quick-error v1.2.3
+       Fresh bit-vec v0.10.2
+       Fresh fnv v1.0.7
+       Fresh bit-set v0.11.1
+       Fresh rusty-fork v0.3.1
+       Fresh num-traits v0.2.19
+       Fresh thiserror v2.0.21
+       Fresh chacha20 v0.10.2
+       Fresh zmij v1.0.23
+       Fresh serde_derive v1.0.230
+       Fresh rand v0.10.5
+       Fresh uuid v1.29.3
+       Fresh rand_xorshift v0.5.0
+       Fresh regex-syntax v0.8.12
+       Fresh itoa v1.0.19
+       Fresh unarray v0.1.4
+       Fresh core_detect v1.0.0
+       Fresh memchr v2.8.4
+       Fresh serde v1.0.230
+       Fresh serde_json v1.0.157
+       Fresh proptest v1.12.0
+       Dirty hl-protocol v0.1.0 (/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/crates/hl-protocol): the file `crates/hl-protocol/src/wire.rs` has changed (1797384100.678746933s, 570001322ns after last build at 1797384100.108745611s)
+   Compiling hl-protocol v0.1.0 (/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/crates/hl-protocol)
+     Running `/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name hl_protocol --edition=2024 crates/hl-protocol/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --warn=rust_2018_idioms '--warn=clippy::pedantic' '--warn=clippy::all' '--warn=clippy::unwrap_used' --forbid=unsafe_code '--warn=clippy::todo' '--allow=clippy::string_slice' '--warn=clippy::print_stdout' '--warn=clippy::print_stderr' '--warn=clippy::panic' --warn=missing_docs '--warn=clippy::indexing_slicing' '--warn=clippy::expect_used' '--warn=clippy::dbg_macro' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=65659720c1563b3c -C extra-filename=-1b2a71ee978bc527 --out-dir /tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/1b2a71ee978bc527/out -C incremental=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cfg-if/fdb13b20e83ccd50/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/getrandom/311b2bb0f6550273/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/libc/e435725de5327f27/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_core/e484b135f90cf7fa/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror-impl/02e68ac131c5085d/out --extern thiserror=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror/d3ba6bc25ebe41fc/out/libthiserror-d3ba6bc25ebe41fc.rmeta --extern uuid=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/uuid/3ee7e4d003b5432f/out/libuuid-3ee7e4d003b5432f.rmeta --force-warn=unused_crate_dependencies`
+     Running `/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name hl_protocol --edition=2024 crates/hl-protocol/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=rust_2018_idioms '--warn=clippy::pedantic' '--warn=clippy::all' '--warn=clippy::unwrap_used' --forbid=unsafe_code '--warn=clippy::todo' '--allow=clippy::string_slice' '--warn=clippy::print_stdout' '--warn=clippy::print_stderr' '--warn=clippy::panic' --warn=missing_docs '--warn=clippy::indexing_slicing' '--warn=clippy::expect_used' '--warn=clippy::dbg_macro' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=1f7d382130dcf608 -C extra-filename=-994d84ae1af6c597 --out-dir /tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/994d84ae1af6c597/out -C incremental=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bit-set/a0589c3908651291/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bit-vec/6b150c1c619c623c/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bitflags/43949f3feabfb1f4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cfg-if/fdb13b20e83ccd50/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/chacha20/ecedd66651e4ea11/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/core_detect/7d1d8b9bff4e7ecf/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cpufeatures/fc48539c205a6e21/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/fastrand/2e2eca99b0eb01e2/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/fnv/b4f440791d932504/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/getrandom/311b2bb0f6550273/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/itoa/d6748eaf721749b4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/libc/e435725de5327f27/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/linux-raw-sys/b8631001f4ac17f6/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/memchr/37963a1b76145777/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/num-traits/2ae14f6b0647a583/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/once_cell/68aadeb7f553f403/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/quick-error/24e7d71fe698a913/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand/3471490ee34ae8df/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_core/e484b135f90cf7fa/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_xorshift/acc4c639d65536c0/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/regex-syntax/0487cdf7c8d6fbcc/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rustix/fe7503328f228fa4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rusty-fork/bb71e3cf51704435/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_core/7ec237ec890d074f/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_derive/bba0ee35ec75daa3/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/tempfile/3c8723ecc0768cb0/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror-impl/02e68ac131c5085d/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/unarray/b60e5d55a858268b/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/wait-timeout/5fb170123ab36847/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/zmij/8e64979b3470eebe/out --extern proptest=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/proptest/7d202bb99957e544/out/libproptest-7d202bb99957e544.rlib --extern serde=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde/2541b7ff6c3d3278/out/libserde-2541b7ff6c3d3278.rlib --extern serde_json=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_json/8bf94a2c6029c6a1/out/libserde_json-8bf94a2c6029c6a1.rlib --extern thiserror=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror/d3ba6bc25ebe41fc/out/libthiserror-d3ba6bc25ebe41fc.rlib --extern uuid=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/uuid/3ee7e4d003b5432f/out/libuuid-3ee7e4d003b5432f.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name codec --edition=2024 crates/hl-protocol/tests/codec.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=rust_2018_idioms '--warn=clippy::pedantic' '--warn=clippy::all' '--warn=clippy::unwrap_used' --forbid=unsafe_code '--warn=clippy::todo' '--allow=clippy::string_slice' '--warn=clippy::print_stdout' '--warn=clippy::print_stderr' '--warn=clippy::panic' --warn=missing_docs '--warn=clippy::indexing_slicing' '--warn=clippy::expect_used' '--warn=clippy::dbg_macro' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=edbed4d2d83d92e4 -C extra-filename=-7f70f3156eb08948 --out-dir /tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/7f70f3156eb08948/out -C incremental=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bit-set/a0589c3908651291/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bit-vec/6b150c1c619c623c/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bitflags/43949f3feabfb1f4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cfg-if/fdb13b20e83ccd50/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/chacha20/ecedd66651e4ea11/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/core_detect/7d1d8b9bff4e7ecf/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cpufeatures/fc48539c205a6e21/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/fastrand/2e2eca99b0eb01e2/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/fnv/b4f440791d932504/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/getrandom/311b2bb0f6550273/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/itoa/d6748eaf721749b4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/libc/e435725de5327f27/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/linux-raw-sys/b8631001f4ac17f6/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/memchr/37963a1b76145777/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/num-traits/2ae14f6b0647a583/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/once_cell/68aadeb7f553f403/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/quick-error/24e7d71fe698a913/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand/3471490ee34ae8df/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_core/e484b135f90cf7fa/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_xorshift/acc4c639d65536c0/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/regex-syntax/0487cdf7c8d6fbcc/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rustix/fe7503328f228fa4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rusty-fork/bb71e3cf51704435/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_core/7ec237ec890d074f/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_derive/bba0ee35ec75daa3/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/tempfile/3c8723ecc0768cb0/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror-impl/02e68ac131c5085d/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror/d3ba6bc25ebe41fc/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/unarray/b60e5d55a858268b/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/uuid/3ee7e4d003b5432f/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/wait-timeout/5fb170123ab36847/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/zmij/8e64979b3470eebe/out --extern hl_protocol=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/1b2a71ee978bc527/out/libhl_protocol-1b2a71ee978bc527.rlib --extern proptest=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/proptest/7d202bb99957e544/out/libproptest-7d202bb99957e544.rlib --extern serde=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde/2541b7ff6c3d3278/out/libserde-2541b7ff6c3d3278.rlib --extern serde_json=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_json/8bf94a2c6029c6a1/out/libserde_json-8bf94a2c6029c6a1.rlib --extern thiserror=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror/d3ba6bc25ebe41fc/out/libthiserror-d3ba6bc25ebe41fc.rlib --extern uuid=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/uuid/3ee7e4d003b5432f/out/libuuid-3ee7e4d003b5432f.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name catalog_vectors --edition=2024 crates/hl-protocol/tests/catalog_vectors.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --warn=rust_2018_idioms '--warn=clippy::pedantic' '--warn=clippy::all' '--warn=clippy::unwrap_used' --forbid=unsafe_code '--warn=clippy::todo' '--allow=clippy::string_slice' '--warn=clippy::print_stdout' '--warn=clippy::print_stderr' '--warn=clippy::panic' --warn=missing_docs '--warn=clippy::indexing_slicing' '--warn=clippy::expect_used' '--warn=clippy::dbg_macro' --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=1f92c2a3c637e14a -C extra-filename=-b21d10a1d0e533c5 --out-dir /tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/b21d10a1d0e533c5/out -C incremental=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bit-set/a0589c3908651291/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bit-vec/6b150c1c619c623c/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/bitflags/43949f3feabfb1f4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cfg-if/fdb13b20e83ccd50/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/chacha20/ecedd66651e4ea11/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/core_detect/7d1d8b9bff4e7ecf/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/cpufeatures/fc48539c205a6e21/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/fastrand/2e2eca99b0eb01e2/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/fnv/b4f440791d932504/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/getrandom/311b2bb0f6550273/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/itoa/d6748eaf721749b4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/libc/e435725de5327f27/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/linux-raw-sys/b8631001f4ac17f6/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/memchr/37963a1b76145777/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/num-traits/2ae14f6b0647a583/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/once_cell/68aadeb7f553f403/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/quick-error/24e7d71fe698a913/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand/3471490ee34ae8df/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_core/e484b135f90cf7fa/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rand_xorshift/acc4c639d65536c0/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/regex-syntax/0487cdf7c8d6fbcc/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rustix/fe7503328f228fa4/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/rusty-fork/bb71e3cf51704435/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_core/7ec237ec890d074f/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_derive/bba0ee35ec75daa3/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/tempfile/3c8723ecc0768cb0/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror-impl/02e68ac131c5085d/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror/d3ba6bc25ebe41fc/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/unarray/b60e5d55a858268b/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/uuid/3ee7e4d003b5432f/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/wait-timeout/5fb170123ab36847/out -L dependency=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/zmij/8e64979b3470eebe/out --extern hl_protocol=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/1b2a71ee978bc527/out/libhl_protocol-1b2a71ee978bc527.rlib --extern proptest=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/proptest/7d202bb99957e544/out/libproptest-7d202bb99957e544.rlib --extern serde=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde/2541b7ff6c3d3278/out/libserde-2541b7ff6c3d3278.rlib --extern serde_json=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/serde_json/8bf94a2c6029c6a1/out/libserde_json-8bf94a2c6029c6a1.rlib --extern thiserror=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/thiserror/d3ba6bc25ebe41fc/out/libthiserror-d3ba6bc25ebe41fc.rlib --extern uuid=/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/uuid/3ee7e4d003b5432f/out/libuuid-3ee7e4d003b5432f.rlib --force-warn=unused_crate_dependencies`
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+  Executable `/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/994d84ae1af6c597/out/hl_protocol-994d84ae1af6c597`
+  Executable `/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/b21d10a1d0e533c5/out/catalog_vectors-b21d10a1d0e533c5`
+  Executable `/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/7f70f3156eb08948/out/codec-7f70f3156eb08948`
+
+*** result: Success
+
+*** /home/z/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=hl-protocol@0.1.0
+       Fresh rand_core v0.10.1
+       Fresh libc v0.2.191
+       Fresh cfg-if v1.0.5
+       Fresh unicode-ident v1.0.27
+       Fresh proc-macro2 v1.0.107
+       Fresh quote v1.0.47
+       Fresh getrandom v0.4.4
+       Fresh syn v3.0.10
+       Fresh linux-raw-sys v0.12.1
+       Fresh autocfg v1.5.2
+       Fresh bitflags v2.13.2
+       Fresh rustix v1.1.6
+       Fresh once_cell v1.21.4
+       Fresh fastrand v2.5.0
+       Fresh tempfile v3.27.0
+       Fresh serde_core v1.0.230
+       Fresh cpufeatures v0.3.2
+       Fresh thiserror-impl v2.0.21
+       Fresh wait-timeout v0.2.1
+       Fresh quick-error v1.2.3
+       Fresh fnv v1.0.7
+       Fresh bit-vec v0.10.2
+       Fresh bit-set v0.11.1
+       Fresh rusty-fork v0.3.1
+       Fresh chacha20 v0.10.2
+       Fresh thiserror v2.0.21
+       Fresh num-traits v0.2.19
+       Fresh zmij v1.0.23
+       Fresh rand v0.10.5
+       Fresh uuid v1.29.3
+       Fresh serde_derive v1.0.230
+       Fresh rand_xorshift v0.5.0
+       Fresh regex-syntax v0.8.12
+       Fresh itoa v1.0.19
+       Fresh unarray v0.1.4
+       Fresh core_detect v1.0.0
+       Fresh memchr v2.8.4
+       Fresh proptest v1.12.0
+       Fresh serde v1.0.230
+       Fresh serde_json v1.0.157
+       Fresh hl-protocol v0.1.0 (/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/crates/hl-protocol)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running `/tmp/cargo-mutants-hyperlink-rNAKOm.tmp/target/debug/build/hl-protocol/994d84ae1af6c597/out/hl_protocol-994d84ae1af6c597`
+
+running 40 tests
+test checksum::tests::empty_input_is_identity ... ok
+test checksum::tests::checksum_is_not_crc8_smbus ... ok
+test checksum::tests::table_is_permutation ... ok
+test command::tests::bluetooth_state_payload ... ok
+test command::tests::connect_variants_and_oem_quirks ... ok
+test command::tests::device_info_variants ... ok
+test command::tests::every_catalog_variant_builds_with_its_command_byte ... ok
+test command::tests::ext_commands_build_expected_heads ... ok
+test command::tests::leave_and_test_mode_commands ... ok
+test command::tests::mode_switch_legacy_and_new_forms ... ok
+test command::tests::mode_switch_uses_17_and_send_mode_uses_97 ... ok
+test command::tests::model_set_forces_seq_255 ... ok
+test command::tests::ping_is_five_bytes ... ok
+test command::tests::read_storage_offsets_by_192 ... ok
+test command::tests::slot_reads_use_their_command_bytes ... ok
+test ext_header::tests::bulk_id6_packing_matches_reference ... ok
+test ext_header::tests::chunk_down_counter_packing ... ok
+test ext_header::tests::chunk_rotated_packing ... ok
+test ext_header::tests::rejects_oversized_frames ... ok
+test ext_header::tests::rejects_wide_ids ... ok
+test frame::tests::clamps_oversized_payload_length ... ok
+test frame::tests::length_byte_is_payload_plus_five ... ok
+test frame::tests::rejects_bad_checksum ... ok
+test frame::tests::rejects_length_mismatch ... ok
+test frame::tests::rejects_short ... ok
+test frame::tests::round_trip ... ok
+test response::tests::cast_type_uses_msb_only ... ok
+test response::tests::long_negotiation_form_with_cast ... ok
+test response::tests::short_negotiation_form ... ok
+test response::tests::reply_dispatch_by_request_cmd ... ok
+test response::tests::too_short_negotiation_rejected ... ok
+test seq::tests::extended_length_sets_marker_bit ... ok
+test seq::tests::seq_alternates_high_bit ... ok
+test seq::tests::seq_wraps_at_128 ... ok
+test seq::tests::stream_length_packs_counter_and_len ... ok
+test wire::tests::pad_half_is_self_synchronizing ... FAILED
+test wire::tests::rejects_oversized_plain_form ... ok
+test wire::tests::rejects_short_input ... ok
+test wire::tests::round_trip_empty_payload ... FAILED
+test wire::tests::twenty_byte_button_frames_round_trip ... FAILED
+
+failures:
+
+---- wire::tests::pad_half_is_self_synchronizing stdout ----
+
+thread 'wire::tests::pad_half_is_self_synchronizing' (3903) panicked at crates/hl-protocol/src/wire.rs:167:13:
+assertion `left == right` failed
+  left: [20, 8, 3, 1, 3, 223, 169, 2]
+ right: [22, 8, 3, 1, 3, 223, 169, 2]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wire::tests::round_trip_empty_payload stdout ----
+
+thread 'wire::tests::round_trip_empty_payload' (3906) panicked at crates/hl-protocol/src/wire.rs:148:9:
+assertion `left == right` failed
+  left: [1, 5, 1, 55, 0]
+ right: [145, 5, 1, 55, 0]
+
+---- wire::tests::twenty_byte_button_frames_round_trip stdout ----
+
+thread 'wire::tests::twenty_byte_button_frames_round_trip' (3907) panicked at crates/hl-protocol/src/wire.rs:185:9:
+assertion `left == right` failed
+  left: [1, 20, 1, 55, 92, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 24]
+ right: [31, 20, 1, 55, 92, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 24]
+
+
+failures:
+    wire::tests::pad_half_is_self_synchronizing
+    wire::tests::round_trip_empty_payload
+    wire::tests::twenty_byte_button_frames_round_trip
+
+test result: FAILED. 37 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p hl-protocol --lib`
+
+*** result: Failure(101)

@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/response.rs
++++ replace < with <= in ModeNegotiation::parse
+@@ -41,17 +41,17 @@
+     /// Parse from the reply payload (evidence `b1.e1` case 151).
+     ///
+     /// # Errors
+     /// [`ResponseError::TooShort`] when the payload lacks byte 2.
+     // Names mirror the reference accessors (setCastType / XRatio /
+     // YRatio); indexing below is bounds-proven by the length checks.
+     #[allow(clippy::similar_names, clippy::indexing_slicing)]
+     pub fn parse(payload: &[u8]) -> Result<Self, ResponseError> {
+-        if payload.len() < 3 {
++        if payload.len() <= /* ~ changed by cargo-mutants ~ */ 3 {
+             return Err(ResponseError::TooShort {
+                 len: payload.len(),
+                 min: 3,
+             });
+         }
+         let short_form = payload.len() == 3;
+         let capability = if short_form {
+             None

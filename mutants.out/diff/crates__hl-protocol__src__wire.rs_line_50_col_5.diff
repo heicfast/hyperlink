@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/wire.rs
++++ replace mix -> u8 with 0
+@@ -42,17 +42,17 @@
+         len: usize,
+         /// Maximum supported length (20).
+         max: usize,
+     },
+ }
+ 
+ #[inline]
+ fn mix(seq: u8, rand: u8) -> u8 {
+-    seq.wrapping_add(rand)
++    0 /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Encode a plain frame to its wire form (app→device).
+ ///
+ /// Spec: PROTO-0003 "Encode". Input length must be 5..=16.
+ ///
+ /// # Errors
+ /// Returns [`WireDecodeError`] when the input length is outside 5..=16.

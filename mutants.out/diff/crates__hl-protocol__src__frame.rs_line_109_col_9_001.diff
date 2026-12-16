@@ -1,0 +1,27 @@
+--- crates/hl-protocol/src/frame.rs
++++ replace Frame::reseq -> Option<()> with Some(())
+@@ -101,23 +101,17 @@
+     /// Rewrite the sequence byte of an already-serialized frame and
+     /// refresh the trailing checksum.
+     ///
+     /// Returns `None` (untouched buffer) when `bytes` is shorter than a
+     /// minimal 5-byte frame.
+     #[allow(clippy::indexing_slicing)]
+     #[must_use]
+     pub fn reseq(bytes: &mut [u8], seq: u8) -> Option<()> {
+-        if bytes.len() < 5 {
+-            return None;
+-        }
+-        bytes[2] = seq;
+-        let last = bytes.len() - 1;
+-        bytes[last] = crate::checksum::frame_checksum(&bytes[..last]);
+-        Some(())
++        Some(()) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Parse and validate a plain-form frame buffer.
+     ///
+     /// Verifies minimum length, the length byte and the checksum
+     /// (Spec: PROTO-0002 error cases).
+     ///
+     /// # Errors

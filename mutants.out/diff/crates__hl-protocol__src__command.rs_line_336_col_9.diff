@@ -1,0 +1,87 @@
+--- crates/hl-protocol/src/command.rs
++++ replace Command::build -> Frame with Default::default()
+@@ -328,83 +328,17 @@
+     /// Serialize to a plain [`Frame`], consuming a sequence number and a
+     /// nonce.
+     ///
+     /// # Panics
+     /// Never: payload lengths are protocol-bounded and validated by
+     /// construction.
+     #[must_use]
+     pub fn build(&self, seq: &mut SeqState, nonce: u8) -> Frame {
+-        match self {
+-            Self::Ping => Frame::new(0x91, seq.next_seq(), nonce, &[]),
+-            Self::DeviceInfo { variant } => {
+-                let v = u8::from(*variant >= 2);
+-                Frame::new(0x16, seq.next_seq(), nonce, &[0x03, 0xDF, 0xA9, v + 1])
+-            }
+-            Self::ReadStorage { slot } => {
+-                Frame::new(0x18, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+-            }
+-            Self::ConfigQuery { selector } => {
+-                Frame::new(0x1D, seq.next_seq(), nonce, &[0x03, 0xDF, 0xAB, *selector])
+-            }
+-            Self::SetModel { packed } => {
+-                // The reference forces seq 255 for model-set frames
+-                // (EV-C-05); the SeqState still advances for parity.
+-                let _ignored = seq.next_seq();
+-                Frame::new(0x1D, 255, nonce, &[0x03, 0xDF, 0xAB, *packed])
+-            }
+-            Self::ModeSwitch { slot, model } => {
+-                let payload = match model {
+-                    Some(m) => vec![0x03, 0x04, *slot, *m],
+-                    None => vec![0x02, 0x04, *slot],
+-                };
+-                Frame::new(0x17, seq.next_seq(), nonce, &payload)
+-            }
+-            Self::SendMode { slot, model } => {
+-                let payload = match model {
+-                    Some(m) => vec![0x03, 0x04, *slot, *m],
+-                    None => vec![0x02, 0x04, *slot],
+-                };
+-                Frame::new(0x97, seq.next_seq(), nonce, &payload)
+-            }
+-            Self::ModeSwitch6 { values } => {
+-                let mut payload = vec![0x06];
+-                payload.extend_from_slice(values);
+-                Frame::new(0x17, seq.next_seq(), nonce, &payload)
+-            }
+-            Self::SetByte { id, value } => Frame::new(id.id(), seq.next_seq(), nonce, &[*value]),
+-            Self::SetBytes { id, a, b } => Frame::new(id.id(), seq.next_seq(), nonce, &[*a, *b]),
+-            Self::BluetoothState => Frame::new(0xA8, seq.next_seq(), nonce, &[0x01, 0x01]),
+-            Self::Leave => {
+-                // Note (EV-D-03): the reference computes the length from
+-                // a template array whose third value is 0xAC, but the
+-                // payload sent is `02 DF AB` — same length, no wire
+-                // difference; recorded so nobody re-derives a quirk.
+-                Frame::new(0x1E, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB])
+-            }
+-            Self::TestMode => Frame::new(0x1C, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB]),
+-            Self::ReadSlot26 { slot } => {
+-                Frame::new(0x1A, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+-            }
+-            Self::ReadSlot37 { slot } => {
+-                Frame::new(0x25, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+-            }
+-            Self::ReadSlot38 { slot } => {
+-                Frame::new(0x26, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+-            }
+-            Self::Config27Query => Frame::new(0x1B, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB]),
+-            Self::Config27Set { selector } => {
+-                Frame::new(0x1B, seq.next_seq(), nonce, &[0x03, 0xDF, 0xAB, *selector])
+-            }
+-            Self::CastCalibration { packed } => Frame::new(0x29, seq.next_seq(), nonce, packed),
+-            Self::Connect { variant, brand } => {
+-                let payload = connect_payload(*variant, *brand);
+-                Frame::new(0x1D, seq.next_seq(), nonce, &payload)
+-            }
+-        }
++        Default::default() /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ /// Handshake payload table (reference `c0`/`f0`, EV-D-05). The OEM
+ /// quirk bytes substitute positions 4 and 5 on variants 3/4/8 per
+ /// `a()`/`b()`.
+ #[must_use]
+ pub fn connect_payload(variant: ConnectVariant, brand: OemBrand) -> Vec<u8> {

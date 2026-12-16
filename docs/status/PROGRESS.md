@@ -127,5 +127,16 @@ Cloud 0% (privacy-gated). Hardware 0%.
 **Honest gaps to 100%**: reply parsers 4/9 missing; CK layout editor,
 macros, skins, NFC, cloud — all spec'd but unimplemented; feature UIs
 20%; zero hardware verification (the `Implemented` statuses are
-typed + unit-verified only); coverage/mutation runs land this session
-or next.
+typed + unit-verified only); coverage/mutation runs landed late this session (below).
+
+## Session-3 QA numbers
+
+- Coverage (cargo-llvm-cov, pure workspace): **89.5% lines / 89.4%
+  regions**; lowest: command.rs catalog arms (now exercised by the
+  completeness test), hl-store 85%.
+- Mutation (cargo-mutants, hl-protocol, 254 mutants): **206 caught /
+  44 missed / 4 unviable — 81% score**. Misses concentrate in the
+  packing bit-math (ext_header 22, seq 12, frame 7): the golden vectors
+  pin specific counter positions, so bit-level mutations at other
+  positions survive. Follow-up: exhaustive counter-position vectors
+  (0..16) for the extended header + K() seq (tracked as T-43).

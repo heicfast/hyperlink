@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/command.rs
++++ replace + with * in Command::build
+@@ -332,17 +332,17 @@
+     /// Never: payload lengths are protocol-bounded and validated by
+     /// construction.
+     #[must_use]
+     pub fn build(&self, seq: &mut SeqState, nonce: u8) -> Frame {
+         match self {
+             Self::Ping => Frame::new(0x91, seq.next_seq(), nonce, &[]),
+             Self::DeviceInfo { variant } => {
+                 let v = u8::from(*variant >= 2);
+-                Frame::new(0x16, seq.next_seq(), nonce, &[0x03, 0xDF, 0xA9, v + 1])
++                Frame::new(0x16, seq.next_seq(), nonce, &[0x03, 0xDF, 0xA9, v * /* ~ changed by cargo-mutants ~ */ 1])
+             }
+             Self::ReadStorage { slot } => {
+                 Frame::new(0x18, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+             }
+             Self::ConfigQuery { selector } => {
+                 Frame::new(0x1D, seq.next_seq(), nonce, &[0x03, 0xDF, 0xAB, *selector])
+             }
+             Self::SetModel { packed } => {

@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/seq.rs
++++ replace | with ^ in ExtendedHeader::length_byte
+@@ -72,17 +72,17 @@
+     #[must_use]
+     pub fn length_byte(&self, payload_len: usize) -> u8 {
+         let total = payload_len + 5;
+         debug_assert!(
+             total <= 0x1F,
+             "extended length byte carries only 5 bits of length"
+         );
+         let total = u8::try_from(total).unwrap_or(0x1F) & 0x1F;
+-        0x80 | (self.model_bits << 5) | total
++        0x80 | (self.model_bits << 5) ^ /* ~ changed by cargo-mutants ~ */ total
+     }
+ 
+     /// Extended sequence byte (function `I`): `toggle<<7 | model_bits<<3 |`
+     /// (counter % 8).
+     #[must_use]
+     pub fn seq_byte(&self, toggle: bool, counter: u8) -> u8 {
+         (u8::from(toggle) << 7) | (self.model_bits << 3) | (counter & 0x07)
+     }

@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/frame.rs
++++ replace - with + in Frame::parse
+@@ -134,17 +134,17 @@
+         let len_byte = bytes[1];
+         if usize::from(len_byte) != n {
+             return Err(FrameError::LengthMismatch {
+                 len_byte,
+                 actual: n,
+             });
+         }
+         if !verify_frame_checksum(bytes) {
+-            let (rest, got) = bytes.split_at(n - 1);
++            let (rest, got) = bytes.split_at(n + /* ~ changed by cargo-mutants ~ */ 1);
+             return Err(FrameError::BadChecksum {
+                 expected: crate::checksum::frame_checksum(rest),
+                 got: got[0],
+             });
+         }
+         Ok(Self {
+             cmd: bytes[0],
+             seq: bytes[2],

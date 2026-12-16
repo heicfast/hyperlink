@@ -1,0 +1,21 @@
+--- crates/hl-protocol/src/seq.rs
++++ replace % with + in SeqState::next_seq
+@@ -21,17 +21,17 @@
+         Self { counter: 0 }
+     }
+ 
+     /// Produce the next sequence byte.
+     #[must_use]
+     pub fn next_seq(&mut self) -> u8 {
+         self.counter = self.counter.wrapping_add(1);
+         if self.counter.is_multiple_of(2) {
+-            u8::try_from((self.counter % 128) + 128).unwrap_or(0)
++            u8::try_from((self.counter + /* ~ changed by cargo-mutants ~ */ 128) + 128).unwrap_or(0)
+         } else {
+             u8::try_from(self.counter % 128).unwrap_or(0)
+         }
+     }
+ 
+     /// Current counter value (for tests / state restoration).
+     #[must_use]
+     pub fn counter(&self) -> u32 {
