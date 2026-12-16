@@ -21,6 +21,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 hl-app-core = { path = "../../../crates/hl-app-core" }
+hl-protocol = { path = "../../../crates/hl-protocol" }
 hl-transport = { path = "../../../crates/hl-transport", optional = true }
 tokio = { workspace = true }
 tauri = { version = "2", features = [] }
