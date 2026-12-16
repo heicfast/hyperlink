@@ -204,29 +204,28 @@ async fn connect_device(app: tauri::AppHandle, id: String) -> Result<String, Str
 pub fn run() {
     // Pin the runtime: a `let`-bound generate_handler cannot infer it.
     let builder = tauri::Builder::<tauri::Wry>::default();
-    let builder = builder
-        .setup(|app| {
-            let state = tauri::async_runtime::block_on(async {
-                let session = AppState::demo().await?;
-                Ok::<AppState, String>(session)
-            });
-            let state = state
-                .map_err(|e| Box::<dyn std::error::Error>::from(e) as Box<dyn std::error::Error>)?;
-            let demo_log = tauri::async_runtime::block_on(async {
-                state
-                    .session
-                    .read()
-                    .await
-                    .subscribe_frames()
-                    .await
-                    .ok_or_else(|| "frame log already consumed".to_string())
-            });
-            let log_rx = demo_log
-                .map_err(|e| Box::<dyn std::error::Error>::from(e) as Box<dyn std::error::Error>)?;
-            state.spawn_drain(log_rx);
-            app.manage(state);
-            Ok(())
+    let builder = builder.setup(|app| {
+        let state = tauri::async_runtime::block_on(async {
+            let session = AppState::demo().await?;
+            Ok::<AppState, String>(session)
         });
+        let state = state
+            .map_err(|e| Box::<dyn std::error::Error>::from(e) as Box<dyn std::error::Error>)?;
+        let demo_log = tauri::async_runtime::block_on(async {
+            state
+                .session
+                .read()
+                .await
+                .subscribe_frames()
+                .await
+                .ok_or_else(|| "frame log already consumed".to_string())
+        });
+        let log_rx = demo_log
+            .map_err(|e| Box::<dyn std::error::Error>::from(e) as Box<dyn std::error::Error>)?;
+        state.spawn_drain(log_rx);
+        app.manage(state);
+        Ok(())
+    });
     // cfg attributes do not expand inside generate_handler!; select the
     // full (ble) or demo-only handler list on the typed builder.
     #[cfg(feature = "ble")]
