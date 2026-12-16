@@ -87,7 +87,7 @@ proptest! {
             Command::ConfigQuery { selector },
             Command::SetModel { packed: selector },
             Command::ModeSwitch { slot, model: if use_model { model } else { None } },
-            Command::Apply,
+            Command::BluetoothState,
         ];
         for c in &cmds {
             let f = c.build(&mut seq, value);

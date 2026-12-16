@@ -20,6 +20,37 @@ pub enum CommandId {
     ReadStorage = 0x18,
     /// Config-space command (0xDFAB/0xDFAC subcommands).
     Config = 0x1D,
+    /// Slot read via cmd `0x1A` (builder `j0`, payload `slot + 192`).
+    Slot26 = 0x1A,
+    /// Config query/set via cmd `0x1B` (builders `g0`/`e0`).
+    Config27 = 0x1B,
+    /// Button-test mode (cmd `0x1C`, builder `O`; `ButtonTestActivity`).
+    TestMode = 0x1C,
+    /// Connection leave/stop (cmd `0x1E`, builder `N`; onPause paths).
+    Leave = 0x1E,
+    /// Skin/image head (cmd `0x24`, builders `u0`/`x0`).
+    Skin = 0x24,
+    /// Slot read via cmd `0x25` (builder `h0`).
+    Slot37 = 0x25,
+    /// Slot read via cmd `0x26` (builder `w0`).
+    Slot38 = 0x26,
+    /// Key/macro data (cmd `0x27`, builders `W`/`s0`/`t0`/`r0`).
+    KeyData = 0x27,
+    /// Multi-chunk streams (cmds `0x31`-`0x37`).
+    /// Multi-chunk stream via cmd 0x31 (builder `o0`).
+    Chunk49 = 0x31,
+    /// Multi-chunk stream via cmd 0x32 (builder mapping in EV-D-06).
+    Chunk50 = 0x32,
+    /// Multi-chunk stream via cmd 0x33 (builder mapping in EV-D-06).
+    Chunk51 = 0x33,
+    /// Multi-chunk stream via cmd 0x34 (builder mapping in EV-D-06).
+    Chunk52 = 0x34,
+    /// Multi-chunk stream via cmd 0x35 (builder mapping in EV-D-06).
+    Chunk53 = 0x35,
+    /// Multi-chunk stream via cmd 0x36 (builder mapping in EV-D-06).
+    Chunk54 = 0x36,
+    /// Multi-chunk stream via cmd 0x37 (builder mapping in EV-D-06).
+    Chunk55 = 0x37,
     /// Cast-calibration block.
     CastCalibration = 0x29,
     /// Set 1-byte setting (page: general). Unverified page mapping.
@@ -103,13 +134,28 @@ pub enum Command {
         /// Model id bits (packed per Spec: PROTO-0004).
         packed: u8,
     },
-    /// Mode/storage switch (cmd 0x17/0x97; legacy `02 04 s` vs
-    /// `03 04 s m` depending on device type).
+    /// Mode/storage switch (cmd 0x17, builder `Y`): legacy `02 04 s`
+    /// vs `03 04 s m` depending on device type.
     ModeSwitch {
         /// Storage slot.
         slot: u8,
         /// Negotiated model byte, if the device uses the 3-byte form.
         model: Option<u8>,
+    },
+    /// Mode/storage switch on the `SendMode` command (cmd `0x97`, builder
+    /// `j`, log string 发送模式): same payload forms as
+    /// [`Command::ModeSwitch`].
+    SendMode {
+        /// Storage slot.
+        slot: u8,
+        /// Negotiated model byte, if the device uses the 3-byte form.
+        model: Option<u8>,
+    },
+    /// 6-byte mode write (cmd 0x17, builder `b0`): key-mapping block
+    /// `06 a b c d e f`.
+    ModeSwitch6 {
+        /// Six payload bytes after the `06` head.
+        values: [u8; 6],
     },
     /// Generic 1-byte setting write (0x90 family).
     SetByte {
@@ -127,8 +173,92 @@ pub enum Command {
         /// Second value.
         b: u8,
     },
-    /// Apply/commit (cmd 0xA8, payload `01 01`).
-    Apply,
+    /// Bluetooth/connection state query (cmd 0xA8, payload `01 01`;
+    /// reply handled by the reference's `e0` — 收到蓝牙状态的回复).
+    BluetoothState,
+    /// Connection leave (cmd 0x1E, builder `N`; ButtonTest/Connection
+    /// `onPause`): payload `02 DF AB` — **length quirk**: the length
+    /// byte counts `02 DF AC` (EV-D-03).
+    Leave,
+    /// Button-test mode (cmd `0x1C`, builder `O`, `ButtonTestActivity`
+    /// `onCheckedChanged`): same payload and length quirk as
+    /// [`Command::Leave`].
+    TestMode,
+    /// Slot read via cmd `0x1A` (builder `j0`): payload `slot + 192`.
+    ReadSlot26 {
+        /// Slot number (wire: `slot + 192`).
+        slot: u8,
+    },
+    /// Slot read via cmd `0x25` (builder `h0`): payload `slot + 192`.
+    ReadSlot37 {
+        /// Slot number (wire: `slot + 192`).
+        slot: u8,
+    },
+    /// Slot read via cmd `0x26` (builder `w0`): payload `slot + 192`.
+    ReadSlot38 {
+        /// Slot number (wire: `slot + 192`).
+        slot: u8,
+    },
+    /// Config query via cmd `0x1B` (builder `g0`): payload `02 DF AB`
+    /// (normal length count).
+    Config27Query,
+    /// Config set via cmd `0x1B` (builder `e0`): payload `03 DF AB v`.
+    Config27Set {
+        /// Config selector byte.
+        selector: u8,
+    },
+    /// Calibration cast (cmd `0x29`, builder `a0`): bit-packed 12-bit
+    /// coordinates; payload is the full 8 bytes `07 slot gx gy …`
+    /// exactly as packed by the reference (`EV-D-04`).
+    CastCalibration {
+        /// Full 8-byte payload (byte 0 is the `07` head).
+        packed: [u8; 8],
+    },
+    /// Connection handshake (cmd 0x1D, builders `c0`/`f0`): the
+    /// variant payloads incl. the vivo/OPPO OEM byte quirks
+    /// (reference `a()`/`b()`).
+    Connect {
+        /// Handshake variant (builder `c0` cases 1-8 and 0).
+        variant: ConnectVariant,
+        /// Host OEM profile for the quirk bytes (reference `c()`).
+        brand: OemBrand,
+    },
+}
+
+/// Handshake variants of cmd 0x1D (reference `c0`/`f0`, EV-D-05).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConnectVariant {
+    /// Case 0: bare `02 DF AB`.
+    Bare,
+    /// Case 1: `05 DF AB 00 00 00`.
+    V1,
+    /// Case 2: `05 DF AB 00 06 05`.
+    V2,
+    /// Case 3: `05 DF AB 00 {quirk} 02`.
+    V3,
+    /// Case 4: `05 DF AB 00 {quirk} 02` (quirk via `a()`).
+    V4,
+    /// Case 5: `05 DF AB 00 02 06`.
+    V5,
+    /// Case 6: `05 DF AB 00 02 0E`.
+    V6,
+    /// Case 7: `05 DF AB 00 02 0C`.
+    V7,
+    /// Case 8: `05 DF AB 00 {quirk} 03`.
+    V8,
+}
+
+/// Host OEM profile selecting the quirk bytes (reference `c()` reads
+/// `Build.BRAND`/`SDK_INT`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OemBrand {
+    /// vivo/OPPO, SDK > 27: quirk bytes `0D 06`.
+    VivoOppoModern,
+    /// vivo/OPPO, SDK <= 27: quirk bytes `0A 06`.
+    VivoOppoLegacy,
+    /// Redmi (Xiaomi SDK > 27) / meizu / OASYS or everything else: no
+    /// quirk substitution.
+    Other,
 }
 
 /// The subset of [`CommandId`] usable as a *builder target* for generic
@@ -226,16 +356,211 @@ impl Command {
                     Some(m) => vec![0x03, 0x04, *slot, *m],
                     None => vec![0x02, 0x04, *slot],
                 };
+                Frame::new(0x17, seq.next_seq(), nonce, &payload)
+            }
+            Self::SendMode { slot, model } => {
+                let payload = match model {
+                    Some(m) => vec![0x03, 0x04, *slot, *m],
+                    None => vec![0x02, 0x04, *slot],
+                };
                 Frame::new(0x97, seq.next_seq(), nonce, &payload)
+            }
+            Self::ModeSwitch6 { values } => {
+                let mut payload = vec![0x06];
+                payload.extend_from_slice(values);
+                Frame::new(0x17, seq.next_seq(), nonce, &payload)
             }
             Self::SetByte { id, value } => Frame::new(id.id(), seq.next_seq(), nonce, &[*value]),
             Self::SetBytes { id, a, b } => Frame::new(id.id(), seq.next_seq(), nonce, &[*a, *b]),
-            Self::Apply => Frame::new(0xA8, seq.next_seq(), nonce, &[0x01, 0x01]),
+            Self::BluetoothState => Frame::new(0xA8, seq.next_seq(), nonce, &[0x01, 0x01]),
+            Self::Leave => {
+                // Note (EV-D-03): the reference computes the length from
+                // a template array whose third value is 0xAC, but the
+                // payload sent is `02 DF AB` — same length, no wire
+                // difference; recorded so nobody re-derives a quirk.
+                Frame::new(0x1E, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB])
+            }
+            Self::TestMode => Frame::new(0x1C, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB]),
+            Self::ReadSlot26 { slot } => {
+                Frame::new(0x1A, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+            }
+            Self::ReadSlot37 { slot } => {
+                Frame::new(0x25, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+            }
+            Self::ReadSlot38 { slot } => {
+                Frame::new(0x26, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+            }
+            Self::Config27Query => Frame::new(0x1B, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB]),
+            Self::Config27Set { selector } => {
+                Frame::new(0x1B, seq.next_seq(), nonce, &[0x03, 0xDF, 0xAB, *selector])
+            }
+            Self::CastCalibration { packed } => Frame::new(0x29, seq.next_seq(), nonce, packed),
+            Self::Connect { variant, brand } => {
+                let payload = connect_payload(*variant, *brand);
+                Frame::new(0x1D, seq.next_seq(), nonce, &payload)
+            }
+        }
+    }
+}
+
+/// Handshake payload table (reference `c0`/`f0`, EV-D-05). The OEM
+/// quirk bytes substitute positions 4 and 5 on variants 3/4/8 per
+/// `a()`/`b()`.
+#[must_use]
+pub fn connect_payload(variant: ConnectVariant, brand: OemBrand) -> Vec<u8> {
+    let quirk = |base: [u8; 2]| -> [u8; 2] {
+        match brand {
+            OemBrand::VivoOppoModern => [0x0D, 0x06],
+            OemBrand::VivoOppoLegacy => [0x0A, 0x06],
+            OemBrand::Other => base,
+        }
+    };
+    match variant {
+        ConnectVariant::Bare => vec![0x02, 0xDF, 0xAB],
+        ConnectVariant::V1 => vec![0x05, 0xDF, 0xAB, 0x00, 0x00, 0x00],
+        ConnectVariant::V2 => vec![0x05, 0xDF, 0xAB, 0x00, 0x06, 0x05],
+        ConnectVariant::V3 => {
+            let q = quirk([0x06, 0x02]);
+            vec![0x05, 0xDF, 0xAB, 0x00, q[0], q[1]]
+        }
+        ConnectVariant::V4 => {
+            let q = quirk([0x0A, 0x02]);
+            vec![0x05, 0xDF, 0xAB, 0x00, q[0], q[1]]
+        }
+        ConnectVariant::V5 => vec![0x05, 0xDF, 0xAB, 0x00, 0x02, 0x06],
+        ConnectVariant::V6 => vec![0x05, 0xDF, 0xAB, 0x00, 0x02, 0x0E],
+        ConnectVariant::V7 => vec![0x05, 0xDF, 0xAB, 0x00, 0x02, 0x0C],
+        ConnectVariant::V8 => {
+            let q = quirk([0x0A, 0x03]);
+            vec![0x05, 0xDF, 0xAB, 0x00, q[0], q[1]]
+        }
+    }
+}
+
+/// Commands sent with an extended header (Spec: PROTO-0003 §3): bulk
+/// transfers, multi-chunk streams, macro/key data, skin heads. These
+/// need their own counter state ([`ExtSeqState`]) and correlate on
+/// frame byte 2.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ExtCommand {
+    /// Bulk read/write with a 6-bit sub-id (reference builders
+    /// `V`=0x18, `X`=0x25, `i0`=0x1A, `v0`=0x26).
+    Bulk {
+        /// Wire command byte (0x18 / 0x1A / 0x25 / 0x26).
+        cmd: u8,
+        /// 6-bit sub-id.
+        id: u8,
+        /// Payload bytes (frame total ≤ 20).
+        data: Vec<u8>,
+    },
+    /// Multi-chunk stream with a 4-bit sub-id (reference builders
+    /// `o0`=0x31, `q0`=0x32, `n0`=0x33, `p0`=0x34, `k0`=0x36, `l0`=0x37).
+    Chunk {
+        /// Wire command byte (0x31–0x37).
+        cmd: u8,
+        /// 4-bit sub-id.
+        id: u8,
+        /// Chunk payload.
+        data: Vec<u8>,
+    },
+    /// Chunk with rotated 7-bit id (reference builder `m0`=0x35, the
+    /// `j0.f2777j` path).
+    ChunkRot {
+        /// 7-bit sub-id.
+        id: u8,
+        /// Explicit 3-bit field (reference `i6`).
+        i6: u8,
+        /// Chunk payload.
+        data: Vec<u8>,
+    },
+    /// Macro slot write (reference builder `s0`=0x27): payload
+    /// `slot+192` followed by 8 macro bytes.
+    MacroSlot {
+        /// Macro slot (wire head: `slot + 192`).
+        slot: u8,
+        /// Eight macro bytes (`ButtonBean` `getMacroData5` values).
+        macro_bytes: [u8; 8],
+    },
+    /// Key data chunk (reference builder `W`=0x27): 13 fixed payload
+    /// bytes with the sub-id in byte 0.
+    KeyData13 {
+        /// Sub-id (payload byte 0).
+        id: u8,
+        /// Remaining 12 payload bytes.
+        data: [u8; 12],
+    },
+    /// Skin/image head (reference builders `u0`/`x0`=0x24): payload
+    /// `06 r g b …` (+ optional second RGB triple for `x0`).
+    SkinHead {
+        /// Whether the second RGB triple is included (`x0`).
+        second_rgb: bool,
+        /// First RGB triple.
+        rgb: [u8; 3],
+        /// Second RGB triple (only used when `second_rgb`).
+        rgb2: [u8; 3],
+        /// Sub-id for the extended header.
+        id: u8,
+    },
+}
+
+impl ExtCommand {
+    /// Build the extended frame (pre-codec plain form + checksum).
+    ///
+    /// # Errors
+    /// Returns [`crate::ext_header::ExtHeaderError`] on oversized
+    /// frames or out-of-range ids.
+    pub fn build(
+        &self,
+        seq: &mut crate::ext_header::ExtSeqState,
+        nonce: u8,
+    ) -> Result<Vec<u8>, crate::ext_header::ExtHeaderError> {
+        use crate::ext_header::{ExtForm, build_ext};
+        match self {
+            Self::Bulk { cmd, id, data } => {
+                build_ext(*cmd, ExtForm::BulkId6 { id: *id }, seq, nonce, data)
+            }
+            Self::Chunk { cmd, id, data } => {
+                build_ext(*cmd, ExtForm::Chunk { id: *id }, seq, nonce, data)
+            }
+            Self::ChunkRot { id, i6, data } => build_ext(
+                0x35,
+                ExtForm::ChunkRot { id: *id, i6: *i6 },
+                seq,
+                nonce,
+                data,
+            ),
+            Self::MacroSlot { slot, macro_bytes } => {
+                let mut payload = Vec::with_capacity(9);
+                payload.push(slot.wrapping_add(192));
+                payload.extend_from_slice(macro_bytes);
+                build_ext(0x27, ExtForm::BulkId6 { id: *slot }, seq, nonce, &payload)
+            }
+            Self::KeyData13 { id, data } => {
+                let mut payload = Vec::with_capacity(13);
+                payload.push(*id);
+                payload.extend_from_slice(data);
+                build_ext(0x27, ExtForm::BulkId6 { id: 0 }, seq, nonce, &payload)
+            }
+            Self::SkinHead {
+                second_rgb,
+                rgb,
+                rgb2,
+                id,
+            } => {
+                let mut payload = Vec::with_capacity(15);
+                payload.push(0x06);
+                payload.extend_from_slice(rgb);
+                if *second_rgb {
+                    payload.extend_from_slice(rgb2);
+                }
+                build_ext(0x24, ExtForm::BulkId6 { id: *id }, seq, nonce, &payload)
+            }
         }
     }
 }
 
 #[cfg(test)]
+#[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
 
@@ -292,10 +617,100 @@ mod tests {
     }
 
     #[test]
-    fn apply_payload() {
+    fn bluetooth_state_payload() {
         let mut seq = SeqState::new();
-        let f = Command::Apply.build(&mut seq, 0);
+        let f = Command::BluetoothState.build(&mut seq, 0);
         assert_eq!(f.cmd, 0xA8);
         assert_eq!(f.payload, vec![0x01, 0x01]);
+    }
+
+    #[test]
+    fn mode_switch_uses_17_and_send_mode_uses_97() {
+        let mut seq = SeqState::new();
+        let a = Command::ModeSwitch {
+            slot: 2,
+            model: None,
+        }
+        .build(&mut seq, 0);
+        assert_eq!(a.cmd, 0x17);
+        assert_eq!(a.payload, vec![0x02, 0x04, 0x02]);
+        let b = Command::SendMode {
+            slot: 2,
+            model: None,
+        }
+        .build(&mut seq, 0);
+        assert_eq!(b.cmd, 0x97);
+        assert_eq!(b.payload, vec![0x02, 0x04, 0x02]);
+    }
+
+    #[test]
+    fn slot_reads_use_their_command_bytes() {
+        let mut seq = SeqState::new();
+        assert_eq!(Command::ReadSlot26 { slot: 3 }.build(&mut seq, 0).cmd, 0x1A);
+        assert_eq!(Command::ReadSlot37 { slot: 3 }.build(&mut seq, 0).cmd, 0x25);
+        assert_eq!(Command::ReadSlot38 { slot: 3 }.build(&mut seq, 0).cmd, 0x26);
+        assert_eq!(
+            Command::ReadSlot26 { slot: 3 }.build(&mut seq, 0).payload,
+            vec![195]
+        );
+    }
+
+    #[test]
+    fn leave_and_test_mode_commands() {
+        let mut seq = SeqState::new();
+        let l = Command::Leave.build(&mut seq, 0);
+        assert_eq!(l.cmd, 0x1E);
+        assert_eq!(l.wire_len(), 8);
+        let t = Command::TestMode.build(&mut seq, 0);
+        assert_eq!(t.cmd, 0x1C);
+        assert_eq!(t.payload, vec![0x02, 0xDF, 0xAB]);
+    }
+
+    #[test]
+    fn connect_variants_and_oem_quirks() {
+        use ConnectVariant::*;
+        // Case 3 with the vivo/OPPO modern quirk: 0D 06 (reference a()).
+        assert_eq!(
+            connect_payload(V3, OemBrand::VivoOppoModern),
+            vec![0x05, 0xDF, 0xAB, 0x00, 0x0D, 0x06]
+        );
+        // Case 3 on other brands keeps the base bytes.
+        assert_eq!(
+            connect_payload(V3, OemBrand::Other),
+            vec![0x05, 0xDF, 0xAB, 0x00, 0x06, 0x02]
+        );
+        // Case 2 fixed regardless of brand.
+        assert_eq!(
+            connect_payload(V2, OemBrand::VivoOppoModern),
+            vec![0x05, 0xDF, 0xAB, 0x00, 0x06, 0x05]
+        );
+        assert_eq!(
+            connect_payload(Bare, OemBrand::Other),
+            vec![0x02, 0xDF, 0xAB]
+        );
+    }
+
+    #[test]
+    fn ext_commands_build_expected_heads() {
+        use crate::ext_header::ExtSeqState;
+        let mut s = ExtSeqState::new();
+        let f = ExtCommand::Bulk {
+            cmd: 0x18,
+            id: 0b101_100,
+            data: vec![0x11, 0x22, 0x33, 0x44],
+        }
+        .build(&mut s, 0x37)
+        .expect("builds");
+        assert_eq!(&f[..4], &[0x18, 0x89, 0xD9, 0x37]);
+        let f = ExtCommand::MacroSlot {
+            slot: 3,
+            macro_bytes: [0xA1, 0xA2, 0xA3, 0xA4, 0, 0, 0, 0],
+        }
+        .build(&mut s, 0x33)
+        .expect("builds");
+        // s0: byte1 = 1|01|01110; shared counter is at 2 here
+        // (Bulk took 1), so byte2 = parity0|id_high4<<3|2 = 0x02.
+        assert_eq!(&f[..4], &[0x27, 0xEE, 0x02, 0x33]);
+        assert_eq!(f[4], 0xC3);
     }
 }
