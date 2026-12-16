@@ -7,6 +7,13 @@ const en = {
   activity: "Protocol activity",
   noActivity: "No exchanges yet — ping the simulated device.",
   pingSent: "ping sent (demo)",
+  keyTest: "Key test",
+  keyTestNote:
+    "Live button bitmap from the device (bit numbers; sim shape until hardware capture, UNKNOWNS U-6).",
+  bit: "Bit",
+  inspector: "Protocol inspector",
+  noFrames: "No frames yet — ping the device or wait for telemetry.",
+  direction: "Dir.",
   demoNote:
     "Demo mode: running against the deterministic built-in device simulator.",
   builtOn: "Built on the KeyLinker Protocol.",
@@ -21,6 +28,12 @@ const zh: typeof en = {
   activity: "协议活动",
   noActivity: "暂无通信记录 — 先测试模拟设备。",
   pingSent: "已发送 ping（演示）",
+  keyTest: "按键测试",
+  keyTestNote: "来自设备的实时按键位图（位编号；模拟数据形态，待硬件抓包验证，U-6）。",
+  bit: "位",
+  inspector: "协议检查器",
+  noFrames: "暂无帧 — 测试设备或等待遥测数据。",
+  direction: "方向",
   demoNote: "演示模式：当前连接内置的确定性设备模拟器。",
   builtOn: "基于 KeyLinker 协议构建。",
   nonAffiliation:

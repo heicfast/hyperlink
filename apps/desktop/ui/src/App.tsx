@@ -1,22 +1,41 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { strings, type Lang } from "./i18n";
 import { PROTOCOL_FACTS } from "./protocol";
+import {
+  fetchButtonState,
+  fetchFrameLog,
+  pingDevice,
+  type FrameLogDto,
+} from "./bridge";
 
-type Exchange = { cmd: string; seq: string; note: string };
+const BUTTON_BITS = 16;
+
+function hex(n: number, width = 2): string {
+  return n.toString(16).toUpperCase().padStart(width, "0");
+}
+
+function payloadHex(payload: number[]): string {
+  return payload.map((b) => hex(b)).join(" ");
+}
 
 export function App() {
   const [lang, setLang] = useState<Lang>("en");
-  const [log, setLog] = useState<Exchange[]>([]);
+  const [pingResult, setPingResult] = useState<string | null>(null);
+  const [frames, setFrames] = useState<FrameLogDto[]>([]);
+  const [buttons, setButtons] = useState(0);
   const t = strings[lang];
 
-  const ping = useCallback(() => {
-    // Demo-mode round-trip: the Tauri command lands with the app-core
-    // milestone; the exchange shape is fixed here already.
-    setLog((l) => [
-      { cmd: "0x91", seq: String(l.length * 2 + 1), note: t.pingSent },
-      ...l.slice(0, 31),
-    ]);
-  }, [t]);
+  const ping = useCallback(async () => {
+    setPingResult(await pingDevice());
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(async () => {
+      setFrames(await fetchFrameLog());
+      setButtons(await fetchButtonState());
+    }, 700);
+    return () => window.clearInterval(id);
+  }, []);
 
   return (
     <main className="shell">
@@ -34,7 +53,7 @@ export function App() {
             <option value="en">EN</option>
             <option value="zh">中文</option>
           </select>
-          <button type="button" className="primary" onClick={ping}>
+          <button type="button" className="primary" onClick={() => void ping()}>
             {t.pingDevice}
           </button>
         </nav>
@@ -43,6 +62,7 @@ export function App() {
       <section className="panel" aria-label={t.device}>
         <h1 className="panel-title">{t.device}</h1>
         <p className="muted">{t.demoNote}</p>
+        {pingResult ? <p className="mono">{pingResult}</p> : null}
         <ul className="facts">
           {PROTOCOL_FACTS.map((f) => (
             <li key={f.key}>
@@ -53,18 +73,52 @@ export function App() {
         </ul>
       </section>
 
-      <section className="panel" aria-label={t.activity}>
-        <h1 className="panel-title">{t.activity}</h1>
-        {log.length === 0 ? (
-          <p className="muted">{t.noActivity}</p>
+      <section className="panel" aria-label={t.keyTest}>
+        <h1 className="panel-title">{t.keyTest}</h1>
+        <p className="muted">{t.keyTestNote}</p>
+        <div className="leds" role="status">
+          {Array.from({ length: BUTTON_BITS }, (_, i) => {
+            const on = (buttons & (1 << i)) !== 0;
+            return (
+              <span
+                key={i}
+                className={on ? "led led-on" : "led"}
+                aria-label={`${t.bit} ${i}`}
+              >
+                {i}
+              </span>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="panel" aria-label={t.inspector}>
+        <h1 className="panel-title">{t.inspector}</h1>
+        {frames.length === 0 ? (
+          <p className="muted">{t.noFrames}</p>
         ) : (
-          <ul className="log">
-            {log.map((e, i) => (
-              <li key={i} className="mono">
-                cmd {e.cmd} · seq {e.seq} · {e.note}
-              </li>
-            ))}
-          </ul>
+          <table className="log-table">
+            <thead>
+              <tr>
+                <th scope="col">{t.direction}</th>
+                <th scope="col">cmd</th>
+                <th scope="col">seq</th>
+                <th scope="col">payload</th>
+              </tr>
+            </thead>
+            <tbody>
+              {frames.map((f, i) => (
+                <tr key={i}>
+                  <td className={f.dir === "tx" ? "dir dir-tx" : "dir dir-rx"}>
+                    {f.dir === "tx" ? "→" : "←"}
+                  </td>
+                  <td className="mono">0x{hex(f.cmd)}</td>
+                  <td className="mono">{f.seq}</td>
+                  <td className="mono">{payloadHex(f.payload)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </section>
 

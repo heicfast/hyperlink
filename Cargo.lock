@@ -1389,7 +1389,6 @@ version = "0.1.0"
 dependencies = [
  "hl-app-core",
  "serde",
- "serde_json",
  "tauri",
  "tauri-build",
 ]

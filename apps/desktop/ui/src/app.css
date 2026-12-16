@@ -31,3 +31,19 @@ button.primary:active { transform: translateY(1px); }
 .credits { color: var(--muted); font-size: 12px; padding: 8px 0 24px; }
 .credits p { margin: 2px 0; }
 @media (max-width: 640px) { .facts li { flex-direction: column; gap: 2px; } .fact-value { text-align: left; } }
+/* Key test LEDs */
+.leds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.led {
+  width: 34px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 5px;
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  background: var(--bg);
+}
+.led-on { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+/* Inspector table */
+.log-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.log-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.log-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.dir { width: 34px; text-align: center; font-weight: 700; }
+.dir-tx { color: var(--accent); }
+.dir-rx { color: var(--muted); }
