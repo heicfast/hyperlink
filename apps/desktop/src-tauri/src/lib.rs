@@ -61,7 +61,9 @@ async fn ping_device(state: tauri::State<'_, AppState>) -> Result<String, String
         .await
         .map_err(|e| e.to_string())?;
     Ok(match event {
-        hl_app_core::SessionEvent::FrameExchange { cmd, seq, replied } => format!(
+        hl_app_core::SessionEvent::FrameExchange {
+            cmd, seq, replied, ..
+        } => format!(
             "cmd 0x{cmd:02x} · seq {seq} · {}",
             if replied { "acked" } else { "silent" }
         ),

@@ -15,6 +15,7 @@ use std::time::Duration;
 
 use hl_protocol::command::Command;
 use hl_protocol::frame::Frame;
+use hl_protocol::response::Reply;
 use hl_protocol::seq::SeqState;
 use hl_protocol::wire::{decode_wire, encode_wire};
 use hl_transport::Link;
@@ -194,6 +195,13 @@ async fn run_one(
     let wire = encode_wire(&bytes).map_err(|e| CoreError::Protocol(e.to_string()))?;
     link.write_command(&wire).await?;
 
+    // Correlation key: the request's frame byte 2 — the plain K() seq for
+    // simple commands, the packed byte 2 for extended-header commands
+    // (the reference keys its pending map the same way; Spec PROTO-0004).
+    // bytes comes from Frame::to_bytes(): at least 5 bytes long.
+    #[allow(clippy::indexing_slicing)]
+    let corr = bytes[2];
+
     // Wait for the matching 0x19 response; other notifications go to the
     // frame log as telemetry. The timeout is cumulative across frames.
     let started = tokio::time::Instant::now();
@@ -215,11 +223,14 @@ async fn run_one(
             continue;
         };
         log_frame(log_tx, Direction::Rx, &plain);
-        if frame.cmd == RESPONSE_CMD && frame.seq == seq {
+        if frame.cmd == RESPONSE_CMD && frame.seq == corr {
+            let reply = Reply::parse(request_cmd, &frame.payload)
+                .map_err(|e| CoreError::Protocol(e.to_string()))?;
             return Ok(SessionEvent::FrameExchange {
                 cmd: request_cmd,
-                seq,
+                seq: corr,
                 replied: true,
+                reply,
             });
         }
         // Async notification (button data, readiness): logged, not a reply.
@@ -255,14 +266,15 @@ mod tests {
             .await
             .expect("spawn");
         let ev = session.request(Command::Ping).await.expect("ping answered");
-        assert_eq!(
+        assert!(matches!(
             ev,
             SessionEvent::FrameExchange {
                 cmd: 0x91,
                 seq: 1,
                 replied: true,
+                reply: hl_protocol::response::Reply::PingAck,
             }
-        );
+        ));
     }
 
     #[tokio::test]
@@ -277,14 +289,15 @@ mod tests {
             })
             .await
             .expect("ack");
-        assert_eq!(
+        assert!(matches!(
             ev,
             SessionEvent::FrameExchange {
                 cmd: 0x93,
                 seq: 1,
                 replied: true,
+                reply: hl_protocol::response::Reply::SettingAck,
             }
-        );
+        ));
     }
 
     #[tokio::test]
@@ -296,14 +309,7 @@ mod tests {
         let ev = session.request(Command::Ping).await.expect("second");
         // Second request: counter 2 -> even -> seq = 2 + 128 = 130
         // (alternating high bit, Spec: PROTO-0002).
-        assert_eq!(
-            ev,
-            SessionEvent::FrameExchange {
-                cmd: 0x91,
-                seq: 130,
-                replied: true,
-            }
-        );
+        assert!(matches!(ev, SessionEvent::FrameExchange { seq: 130, .. }));
     }
 
     #[tokio::test]
@@ -337,16 +343,11 @@ mod tests {
             session.request(Command::Ping),
             session.request(Command::Ping)
         );
-        let seqs = [
-            match a.expect("a") {
-                SessionEvent::FrameExchange { seq, .. } => seq,
-                SessionEvent::SettingChanged { .. } => panic!("unexpected"),
-            },
-            match b.expect("b") {
-                SessionEvent::FrameExchange { seq, .. } => seq,
-                SessionEvent::SettingChanged { .. } => panic!("unexpected"),
-            },
-        ];
+        let seq_of = |r: Result<SessionEvent, CoreError>| match r.expect("reply") {
+            SessionEvent::FrameExchange { seq, .. } => seq,
+            SessionEvent::SettingChanged { .. } => panic!("unexpected"),
+        };
+        let seqs = [seq_of(a), seq_of(b)];
         assert!(seqs.contains(&1));
         assert!(seqs.contains(&130));
     }

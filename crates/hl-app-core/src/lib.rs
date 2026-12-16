@@ -29,10 +29,14 @@ pub enum SessionEvent {
     FrameExchange {
         /// Command id byte of the request.
         cmd: u8,
-        /// Sequence byte (correlation key).
+        /// Correlation byte (frame byte 2 of the request; the plain `K()`
+        /// seq for simple commands, the packed byte for extended ones).
         seq: u8,
         /// Whether the device replied.
         replied: bool,
+        /// Typed reply facts parsed from the response payload
+        /// (dispatched on the request's command byte; Spec PROTO-0004).
+        reply: hl_protocol::response::Reply,
     },
     /// A stored setting changed on the device.
     SettingChanged {
@@ -150,10 +154,13 @@ impl SimSession {
                     }
                 }
                 let _ = parsed;
+                let reply = hl_protocol::response::Reply::parse(frame.cmd, &frame.payload)
+                    .map_err(|e| CoreError::Protocol(e.to_string()))?;
                 Ok(SessionEvent::FrameExchange {
                     cmd: frame.cmd,
                     seq: frame.seq,
                     replied: true,
+                    reply,
                 })
             }
             hl_sim::SimAction::Dropped => Err(CoreError::Protocol("frame dropped".into())),
@@ -161,6 +168,9 @@ impl SimSession {
                 cmd: frame.cmd,
                 seq: frame.seq,
                 replied: false,
+                reply: hl_protocol::response::Reply::Generic {
+                    request_cmd: frame.cmd,
+                },
             }),
         }
     }
@@ -189,6 +199,7 @@ mod tests {
                     cmd: 0x91,
                     seq: 1,
                     replied: true,
+                    ..
                 }
             ),
             "unexpected {ev:?}"

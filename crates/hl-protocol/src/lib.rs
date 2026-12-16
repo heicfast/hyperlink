@@ -16,6 +16,7 @@ pub mod checksum;
 pub mod command;
 pub mod ext_header;
 pub mod frame;
+pub mod response;
 pub mod seq;
 /// Ground-truth constant tables (Spec: PROTO-0002/0003; EV-D-01).
 pub mod tables;
