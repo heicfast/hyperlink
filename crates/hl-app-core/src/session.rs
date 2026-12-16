@@ -80,7 +80,7 @@ struct Request {
 
 /// Response container command (device→app; Spec: PROTO-0004).
 const RESPONSE_CMD: u8 = 0x19;
-/// Frame-log feed capacity; entries are dropped on overflow (the
+/// Inspector feed capacity; entries are dropped on overflow (the
 /// inspector is best-effort and must never stall the session).
 const FRAME_LOG_CAPACITY: usize = 256;
 /// Pending-request queue depth.
@@ -91,22 +91,19 @@ impl Session {
     ///
     /// # Errors
     /// Returns [`CoreError::Link`] when notification subscription fails.
-    pub fn spawn(link: Box<dyn Link>) -> Result<Self, CoreError> {
-        Self::spawn_with(link, SessionOptions::default())
+    pub async fn spawn(link: Box<dyn Link>) -> Result<Self, CoreError> {
+        Self::spawn_with(link, SessionOptions::default()).await
     }
 
     /// [`Session::spawn`] with explicit options.
     ///
     /// # Errors
     /// Returns [`CoreError::Link`] when notification subscription fails.
-    pub fn spawn_with(link: Box<dyn Link>, opts: SessionOptions) -> Result<Self, CoreError> {
-        let mut link = link;
-        let (notify_tx, notify_rx) = mpsc::channel::<Vec<u8>>(FRAME_LOG_CAPACITY);
-        link.subscribe_notifications(Box::new(move |bytes| {
-            // High-rate button traffic must never block the device side;
-            // drop on overflow.
-            let _ = notify_tx.try_send(bytes);
-        }))?;
+    pub async fn spawn_with(
+        mut link: Box<dyn Link>,
+        opts: SessionOptions,
+    ) -> Result<Self, CoreError> {
+        let notify_rx = link.subscribe_notifications().await?;
 
         let (tx, rx) = mpsc::channel::<Request>(REQUEST_QUEUE);
         let (log_tx, log_rx) = mpsc::channel::<FrameLogEntry>(FRAME_LOG_CAPACITY);
@@ -195,7 +192,7 @@ async fn run_one(
     }
     log_frame(log_tx, Direction::Tx, &bytes);
     let wire = encode_wire(&bytes).map_err(|e| CoreError::Protocol(e.to_string()))?;
-    link.write_command(&wire)?;
+    link.write_command(&wire).await?;
 
     // Wait for the matching 0x19 response; other notifications go to the
     // frame log as telemetry. The timeout is cumulative across frames.
@@ -254,7 +251,9 @@ mod tests {
 
     #[tokio::test]
     async fn ping_round_trips_through_actor() {
-        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        let session = Session::spawn(Box::new(SimLink::new()))
+            .await
+            .expect("spawn");
         let ev = session.request(Command::Ping).await.expect("ping answered");
         assert_eq!(
             ev,
@@ -268,7 +267,9 @@ mod tests {
 
     #[tokio::test]
     async fn setting_write_is_acked() {
-        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        let session = Session::spawn(Box::new(SimLink::new()))
+            .await
+            .expect("spawn");
         let ev = session
             .request(Command::SetByte {
                 id: KnownCommand::Motor,
@@ -288,7 +289,9 @@ mod tests {
 
     #[tokio::test]
     async fn seq_increments_across_requests() {
-        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        let session = Session::spawn(Box::new(SimLink::new()))
+            .await
+            .expect("spawn");
         session.request(Command::Ping).await.expect("first");
         let ev = session.request(Command::Ping).await.expect("second");
         // Second request: counter 2 -> even -> seq = 2 + 128 = 130
@@ -310,7 +313,9 @@ mod tests {
         let opts = SessionOptions {
             request_timeout: Duration::from_millis(80),
         };
-        let session = Session::spawn_with(Box::new(SimLink::new()), opts).expect("spawn");
+        let session = Session::spawn_with(Box::new(SimLink::new()), opts)
+            .await
+            .expect("spawn");
         let err = session
             .request(Command::ReadStorage { slot: 0 })
             .await
@@ -323,7 +328,9 @@ mod tests {
 
     #[tokio::test]
     async fn requests_are_serialized_one_outstanding() {
-        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        let session = Session::spawn(Box::new(SimLink::new()))
+            .await
+            .expect("spawn");
         // Fire two requests concurrently; both must complete with the
         // actor-owned seq values 1 and 2 (no interleaving corruption).
         let (a, b) = tokio::join!(
@@ -347,7 +354,9 @@ mod tests {
     #[tokio::test]
     async fn telemetry_frames_reach_the_log() {
         let link = SimLink::new();
-        let session = Session::spawn(Box::new(link.clone_link())).expect("spawn");
+        let session = Session::spawn(Box::new(link.clone_link()))
+            .await
+            .expect("spawn");
         // Inject an async button frame while pinging: it must be logged
         // as Rx telemetry without breaking the reply.
         link.inject_button_state(0b101).expect("inject");

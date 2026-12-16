@@ -9,6 +9,7 @@ license.workspace = true
 hl-protocol = { workspace = true }
 hl-sim = { workspace = true }
 hl-transport = { workspace = true }
+async-trait = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 

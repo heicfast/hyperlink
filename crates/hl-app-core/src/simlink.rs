@@ -10,10 +10,13 @@ use hl_protocol::frame::Frame;
 use hl_protocol::seq::SeqState;
 use hl_protocol::wire::encode_wire;
 use hl_sim::{DeviceSim, SimAction};
-use hl_transport::{Link, TransportError};
+use hl_transport::{Link, NotificationRx, TransportError};
 
 /// Button-data command (device→app async frames; Spec: PROTO-0004).
 const BUTTON_DATA_CMD: u8 = 0x1F;
+
+/// Notification sink stored inside the link.
+type Sink = Mutex<Option<tokio::sync::mpsc::Sender<Vec<u8>>>>;
 
 /// Shared simulator link.
 ///
@@ -23,9 +26,6 @@ const BUTTON_DATA_CMD: u8 = 0x1F;
 pub struct SimLink {
     inner: Arc<Inner>,
 }
-
-/// The notification sink stored behind the link.
-type Sink = Mutex<Option<Box<dyn Fn(Vec<u8>) + Send>>>;
 
 struct Inner {
     sim: Mutex<DeviceSim>,
@@ -83,14 +83,18 @@ impl SimLink {
         self.deliver(&wire)
     }
 
+    /// Deliver a device→app wire frame to the subscribed receiver, if
+    /// any. Deterministic: the sim answers inline within `write_command`.
     fn deliver(&self, wire: &[u8]) -> Result<(), TransportError> {
         let sink = self
             .inner
             .sink
             .lock()
             .map_err(|_| TransportError::Backend("poisoned".into()))?;
-        if let Some(sink) = sink.as_ref() {
-            sink(wire.to_vec());
+        if let Some(tx) = sink.as_ref() {
+            // Best-effort: the session actor drops frames faster than
+            // the device produces them by design.
+            let _ = tx.try_send(wire.to_vec());
         }
         Ok(())
     }
@@ -102,8 +106,9 @@ impl Default for SimLink {
     }
 }
 
+#[async_trait::async_trait]
 impl Link for SimLink {
-    fn write_command(&self, bytes: &[u8]) -> Result<(), TransportError> {
+    async fn write_command(&self, bytes: &[u8]) -> Result<(), TransportError> {
         let action = {
             let mut sim = self
                 .inner
@@ -118,19 +123,17 @@ impl Link for SimLink {
         Ok(())
     }
 
-    fn subscribe_notifications(
-        &mut self,
-        sink: Box<dyn Fn(Vec<u8>) + Send>,
-    ) -> Result<(), TransportError> {
+    async fn subscribe_notifications(&mut self) -> Result<NotificationRx, TransportError> {
+        let (tx, rx) = tokio::sync::mpsc::channel(128);
         *self
             .inner
             .sink
             .lock()
-            .map_err(|_| TransportError::Backend("poisoned".into()))? = Some(sink);
-        Ok(())
+            .map_err(|_| TransportError::Backend("poisoned".into()))? = Some(tx);
+        Ok(rx)
     }
 
-    fn is_connected(&self) -> bool {
+    async fn is_connected(&self) -> bool {
         true
     }
 }

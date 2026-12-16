@@ -95,8 +95,9 @@ pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let state = tauri::async_runtime::block_on(async {
-                let session =
-                    Session::spawn(Box::new(SimLink::new())).map_err(|e| e.to_string())?;
+                let session = Session::spawn(Box::new(SimLink::new()))
+                    .await
+                    .map_err(|e| e.to_string())?;
                 let Some(log_rx) = session.subscribe_frames().await else {
                     return Err("frame log already consumed".to_string());
                 };

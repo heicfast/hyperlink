@@ -33,6 +33,20 @@ jobs:
         run: cargo run -p xtask -- cleanroom
       - name: Tests
         run: cargo test --workspace --exclude hyperlink-desktop
+  ble-check:
+    # btleplug on Linux links libdbus (dev headers unavailable in some
+    # images); on Windows it uses the WinRT backend — check the feature
+    # on the platform that matters (our primary target).
+    name: BLE backend (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+      - name: Check btleplug backend
+        run: cargo check -p hl-transport --features ble
 
   frontend:
     name: Frontend

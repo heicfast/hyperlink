@@ -6,8 +6,17 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+async-trait = { workspace = true }
+hl-protocol = { workspace = true, optional = true }
 thiserror = { workspace = true }
+tokio = { workspace = true }
 uuid = { workspace = true }
+futures = { workspace = true, optional = true }
+btleplug = { workspace = true, optional = true }
+
+[features]
+# btleplug-backed BLE central (ADR-0003).
+ble = ["dep:btleplug", "dep:futures", "dep:hl-protocol"]
 
 [dev-dependencies]
 proptest = { workspace = true }
