@@ -6,6 +6,10 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod reconnect;
+
+pub use reconnect::ReconnectPolicy;
+
 /// Known device families (evidence EV-C-03, EV-C-06).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DeviceFamily {

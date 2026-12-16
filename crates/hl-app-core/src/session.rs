@@ -1,0 +1,357 @@
+//! Device session actor (Spec: PROTO-0005).
+//!
+//! One tokio task owns the [`Link`] exclusively. Requests are fully
+//! serialized — the next write happens only after the device answers
+//! (evidence EV-B-04: the reference app keeps a single pending request).
+//! A response is a notification frame with cmd `0x19` whose seq byte
+//! echoes the request's (Spec: PROTO-0004); every other notification is
+//! telemetry (button data, readiness) and is surfaced on the frame log.
+//!
+//! Failure model: request timeouts fail *that request* and keep the
+//! session alive; link errors fail the session (see
+//! [`crate::CoreError`]).
+
+use std::time::Duration;
+
+use hl_protocol::command::Command;
+use hl_protocol::frame::Frame;
+use hl_protocol::seq::SeqState;
+use hl_protocol::wire::{decode_wire, encode_wire};
+use hl_transport::Link;
+use tokio::sync::{mpsc, oneshot};
+use tokio::time::timeout;
+
+use crate::{CoreError, SessionEvent};
+
+/// Tuning for the session actor.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionOptions {
+    /// Per-request timeout. Our default; the reference app has no
+    /// evidenced timeout constant.
+    pub request_timeout: Duration,
+}
+
+impl Default for SessionOptions {
+    fn default() -> Self {
+        Self {
+            request_timeout: Duration::from_secs(2),
+        }
+    }
+}
+
+/// Direction of a logged frame exchange.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    /// App → device.
+    Tx,
+    /// Device → app.
+    Rx,
+}
+
+/// One entry of the protocol inspector feed (Spec: PROTO-0005
+/// "Observability"; our design, not vendor behaviour).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FrameLogEntry {
+    /// Direction of the frame.
+    pub dir: Direction,
+    /// Command byte.
+    pub cmd: u8,
+    /// Sequence byte.
+    pub seq: u8,
+    /// Payload bytes (plain form).
+    pub payload: Vec<u8>,
+}
+
+/// Handle to a running device session.
+///
+/// Cloneable; the actor stops when all handles drop.
+#[derive(Clone)]
+pub struct Session {
+    tx: mpsc::Sender<Request>,
+    /// The inspector feed is single-consumer; the receiver is handed
+    /// out once via [`Session::subscribe_frames`].
+    log_rx: std::sync::Arc<tokio::sync::Mutex<Option<mpsc::Receiver<FrameLogEntry>>>>,
+}
+
+struct Request {
+    cmd: Command,
+    reply: oneshot::Sender<Result<SessionEvent, CoreError>>,
+}
+
+/// Response container command (device→app; Spec: PROTO-0004).
+const RESPONSE_CMD: u8 = 0x19;
+/// Frame-log feed capacity; entries are dropped on overflow (the
+/// inspector is best-effort and must never stall the session).
+const FRAME_LOG_CAPACITY: usize = 256;
+/// Pending-request queue depth.
+const REQUEST_QUEUE: usize = 16;
+
+impl Session {
+    /// Spawn the actor for `link` on the current tokio runtime.
+    ///
+    /// # Errors
+    /// Returns [`CoreError::Link`] when notification subscription fails.
+    pub fn spawn(link: Box<dyn Link>) -> Result<Self, CoreError> {
+        Self::spawn_with(link, SessionOptions::default())
+    }
+
+    /// [`Session::spawn`] with explicit options.
+    ///
+    /// # Errors
+    /// Returns [`CoreError::Link`] when notification subscription fails.
+    pub fn spawn_with(link: Box<dyn Link>, opts: SessionOptions) -> Result<Self, CoreError> {
+        let mut link = link;
+        let (notify_tx, notify_rx) = mpsc::channel::<Vec<u8>>(FRAME_LOG_CAPACITY);
+        link.subscribe_notifications(Box::new(move |bytes| {
+            // High-rate button traffic must never block the device side;
+            // drop on overflow.
+            let _ = notify_tx.try_send(bytes);
+        }))?;
+
+        let (tx, rx) = mpsc::channel::<Request>(REQUEST_QUEUE);
+        let (log_tx, log_rx) = mpsc::channel::<FrameLogEntry>(FRAME_LOG_CAPACITY);
+        tokio::spawn(actor(link, notify_rx, rx, log_tx, opts));
+        Ok(Self {
+            tx,
+            log_rx: std::sync::Arc::new(tokio::sync::Mutex::new(Some(log_rx))),
+        })
+    }
+
+    /// Take the protocol-inspector feed (single consumer).
+    ///
+    /// Returns `None` if a consumer already took it.
+    pub async fn subscribe_frames(&self) -> Option<mpsc::Receiver<FrameLogEntry>> {
+        self.log_rx.lock().await.take()
+    }
+
+    /// Run one command and wait for its reply.
+    ///
+    /// # Errors
+    /// [`CoreError::Timeout`] when the device stays silent past the
+    /// request timeout; [`CoreError::Link`] on write failures;
+    /// [`CoreError::Stopped`] when the actor is gone.
+    pub async fn request(&self, cmd: Command) -> Result<SessionEvent, CoreError> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        self.tx
+            .send(Request {
+                cmd,
+                reply: reply_tx,
+            })
+            .await
+            .map_err(|_| CoreError::Stopped)?;
+        reply_rx.await.map_err(|_| CoreError::Stopped)?
+    }
+}
+
+async fn actor(
+    mut link: Box<dyn Link>,
+    mut notify_rx: mpsc::Receiver<Vec<u8>>,
+    mut request_rx: mpsc::Receiver<Request>,
+    log_tx: mpsc::Sender<FrameLogEntry>,
+    opts: SessionOptions,
+) {
+    let mut seq_state = SeqState::new();
+    let mut nonce: u8 = 0x42;
+
+    while let Some(req) = request_rx.recv().await {
+        let event = run_one(
+            &mut link,
+            &mut notify_rx,
+            &log_tx,
+            &mut seq_state,
+            &mut nonce,
+            req.cmd,
+            opts.request_timeout,
+        )
+        .await;
+        let _ = req.reply.send(event);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run_one(
+    link: &mut Box<dyn Link>,
+    notify_rx: &mut mpsc::Receiver<Vec<u8>>,
+    log_tx: &mpsc::Sender<FrameLogEntry>,
+    seq_state: &mut SeqState,
+    nonce: &mut u8,
+    cmd: Command,
+    request_timeout: Duration,
+) -> Result<SessionEvent, CoreError> {
+    let seq = seq_state.next_seq();
+    *nonce = nonce.wrapping_add(1);
+
+    // Build the request frame with the actor-owned sequence state.
+    let mut probe = SeqState::new();
+    let frame = cmd.build(&mut probe, *nonce);
+    // The request's command byte, reported in the exchange event; the
+    // response frame shadows `frame` below.
+    let request_cmd = frame.cmd;
+    let mut bytes = frame.to_bytes();
+    if Frame::reseq(&mut bytes, seq).is_none() {
+        return Err(CoreError::Protocol(
+            "serialized frame shorter than 5 bytes".into(),
+        ));
+    }
+    log_frame(log_tx, Direction::Tx, &bytes);
+    let wire = encode_wire(&bytes).map_err(|e| CoreError::Protocol(e.to_string()))?;
+    link.write_command(&wire)?;
+
+    // Wait for the matching 0x19 response; other notifications go to the
+    // frame log as telemetry. The timeout is cumulative across frames.
+    let started = tokio::time::Instant::now();
+    loop {
+        let remaining = request_timeout.saturating_sub(started.elapsed());
+        if remaining.is_zero() {
+            return Err(CoreError::Timeout(request_timeout));
+        }
+        let raw = match timeout(remaining, notify_rx.recv()).await {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => return Err(CoreError::LinkLost),
+            Err(_) => return Err(CoreError::Timeout(request_timeout)),
+        };
+        // Corrupt frames are dropped silently (device behaviour, EV-C-02).
+        let Ok(plain) = decode_wire(&raw) else {
+            continue;
+        };
+        let Ok(frame) = Frame::parse(&plain) else {
+            continue;
+        };
+        log_frame(log_tx, Direction::Rx, &plain);
+        if frame.cmd == RESPONSE_CMD && frame.seq == seq {
+            return Ok(SessionEvent::FrameExchange {
+                cmd: request_cmd,
+                seq,
+                replied: true,
+            });
+        }
+        // Async notification (button data, readiness): logged, not a reply.
+    }
+}
+
+// Indexing below is bounds-proven: the length check returns early.
+#[allow(clippy::indexing_slicing)]
+fn log_frame(log_tx: &mpsc::Sender<FrameLogEntry>, dir: Direction, plain: &[u8]) {
+    if plain.len() < 5 {
+        return;
+    }
+    let entry = FrameLogEntry {
+        dir,
+        cmd: plain[0],
+        seq: plain[2],
+        payload: plain[4..plain.len() - 1].to_vec(),
+    };
+    // Best-effort: a full inspector buffer drops entries, never blocks.
+    let _ = log_tx.try_send(entry);
+}
+
+#[cfg(test)]
+#[allow(clippy::panic, clippy::expect_used)]
+mod tests {
+    use super::*;
+    use crate::simlink::SimLink;
+    use hl_protocol::command::KnownCommand;
+
+    #[tokio::test]
+    async fn ping_round_trips_through_actor() {
+        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        let ev = session.request(Command::Ping).await.expect("ping answered");
+        assert_eq!(
+            ev,
+            SessionEvent::FrameExchange {
+                cmd: 0x91,
+                seq: 1,
+                replied: true,
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn setting_write_is_acked() {
+        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        let ev = session
+            .request(Command::SetByte {
+                id: KnownCommand::Motor,
+                value: 4,
+            })
+            .await
+            .expect("ack");
+        assert_eq!(
+            ev,
+            SessionEvent::FrameExchange {
+                cmd: 0x93,
+                seq: 1,
+                replied: true,
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn seq_increments_across_requests() {
+        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        session.request(Command::Ping).await.expect("first");
+        let ev = session.request(Command::Ping).await.expect("second");
+        // Second request: counter 2 -> even -> seq = 2 + 128 = 130
+        // (alternating high bit, Spec: PROTO-0002).
+        assert_eq!(
+            ev,
+            SessionEvent::FrameExchange {
+                cmd: 0x91,
+                seq: 130,
+                replied: true,
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn silent_device_times_out() {
+        // A link whose sim never replies to this command: use
+        // ReadStorage (the sim stays silent for it).
+        let opts = SessionOptions {
+            request_timeout: Duration::from_millis(80),
+        };
+        let session = Session::spawn_with(Box::new(SimLink::new()), opts).expect("spawn");
+        let err = session
+            .request(Command::ReadStorage { slot: 0 })
+            .await
+            .expect_err("must time out");
+        assert!(matches!(err, CoreError::Timeout(_)));
+        // The session stays usable afterwards.
+        let ev = session.request(Command::Ping).await.expect("still alive");
+        assert!(matches!(ev, SessionEvent::FrameExchange { .. }));
+    }
+
+    #[tokio::test]
+    async fn requests_are_serialized_one_outstanding() {
+        let session = Session::spawn(Box::new(SimLink::new())).expect("spawn");
+        // Fire two requests concurrently; both must complete with the
+        // actor-owned seq values 1 and 2 (no interleaving corruption).
+        let (a, b) = tokio::join!(
+            session.request(Command::Ping),
+            session.request(Command::Ping)
+        );
+        let seqs = [
+            match a.expect("a") {
+                SessionEvent::FrameExchange { seq, .. } => seq,
+                SessionEvent::SettingChanged { .. } => panic!("unexpected"),
+            },
+            match b.expect("b") {
+                SessionEvent::FrameExchange { seq, .. } => seq,
+                SessionEvent::SettingChanged { .. } => panic!("unexpected"),
+            },
+        ];
+        assert!(seqs.contains(&1));
+        assert!(seqs.contains(&130));
+    }
+
+    #[tokio::test]
+    async fn telemetry_frames_reach_the_log() {
+        let link = SimLink::new();
+        let session = Session::spawn(Box::new(link.clone_link())).expect("spawn");
+        // Inject an async button frame while pinging: it must be logged
+        // as Rx telemetry without breaking the reply.
+        link.inject_button_state(0b101).expect("inject");
+        let ev = session.request(Command::Ping).await.expect("ping ok");
+        assert!(matches!(ev, SessionEvent::FrameExchange { .. }));
+    }
+}

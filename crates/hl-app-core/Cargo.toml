@@ -8,6 +8,7 @@ license.workspace = true
 [dependencies]
 hl-protocol = { workspace = true }
 hl-sim = { workspace = true }
+hl-transport = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 

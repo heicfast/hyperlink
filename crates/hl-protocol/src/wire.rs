@@ -9,11 +9,15 @@ use thiserror::Error;
 
 use crate::tables::{FRAME_PAD, PAYLOAD_PAD};
 
-/// Plain-form frames are limited to 16 bytes: the payload pad has 15
-/// entries covering byte indices 4..=15 of the frame (payload bytes
-/// 4..=14 plus the checksum at 15). Longer data must use the extended
-/// header forms (Spec: PROTO-0003, open question 3).
-pub const MAX_PLAIN_FRAME_LEN: usize = 16;
+/// Plain-form frames are limited to 20 bytes: the 15-entry payload pad
+/// covers arithmetic on frame byte indices 4..=18 (`PAYLOAD_PAD[i-4]`,
+/// `i-4 <= 14`), i.e. payload bytes plus everything up to but excluding
+/// the checksum of a 20-byte frame; the 40-byte frame pad (two 20-byte
+/// halves) covers the final XOR pass of exactly that span. Device→app
+/// button-data frames (cmd 0x1F) are exactly 20 bytes, which fixes the
+/// bound. Longer data must use the extended header forms
+/// (Spec: PROTO-0003).
+pub const MAX_PLAIN_FRAME_LEN: usize = 20;
 
 /// Errors from the wire codec.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -24,7 +28,7 @@ pub enum WireDecodeError {
         /// Actual length.
         len: usize,
     },
-    /// Plain-form frames above 16 bytes exceed the pad tables
+    /// Plain-form frames above 20 bytes exceed the pad tables
     /// (Spec: PROTO-0003).
     #[error("frame length {len} exceeds plain-form maximum {MAX_PLAIN_FRAME_LEN}")]
     PlainFrameTooLong {
@@ -135,6 +139,7 @@ pub fn decode_wire(wire: &[u8]) -> Result<Vec<u8>, WireDecodeError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::frame::Frame;
 
     #[test]
     fn round_trip_empty_payload() {
@@ -145,10 +150,10 @@ mod tests {
 
     #[test]
     fn rejects_oversized_plain_form() {
-        let plain = [0u8; 17];
+        let plain = [0u8; MAX_PLAIN_FRAME_LEN + 1];
         assert!(matches!(
             encode_wire(&plain),
-            Err(WireDecodeError::PlainFrameTooLong { len: 17 })
+            Err(WireDecodeError::PlainFrameTooLong { len: 21 })
         ));
     }
 
@@ -161,6 +166,23 @@ mod tests {
             let wire = encode_wire(&plain).expect("encode");
             assert_eq!(decode_wire(&wire).expect("decode"), plain.to_vec());
         }
+    }
+
+    #[test]
+    fn twenty_byte_button_frames_round_trip() {
+        // Device→app button-data frames (cmd 0x1F) are exactly 20 bytes
+        // (Spec: PROTO-0004); they must survive the codec in both
+        // directions.
+        let frame = Frame::new(
+            0x1F,
+            0x01,
+            0x37,
+            &[0x5C, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+        );
+        let plain = frame.to_bytes();
+        assert_eq!(plain.len(), 20);
+        let wire = encode_wire(&plain).expect("20-byte frame encodes");
+        assert_eq!(decode_wire(&wire).expect("decodes"), plain);
     }
 
     #[test]

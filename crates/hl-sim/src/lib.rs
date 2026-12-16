@@ -10,7 +10,6 @@ use std::collections::HashMap;
 
 use hl_protocol::command::CommandId;
 use hl_protocol::frame::Frame;
-use hl_protocol::seq::SeqState;
 use hl_protocol::wire::{decode_wire, encode_wire};
 
 /// What the simulator did with one incoming wire frame.
@@ -56,7 +55,6 @@ impl Default for DeviceState {
 /// alternating-bit rule as the app side.
 pub struct DeviceSim {
     state: DeviceState,
-    seq: SeqState,
 }
 
 impl DeviceSim {
@@ -65,7 +63,6 @@ impl DeviceSim {
     pub fn new() -> Self {
         Self {
             state: DeviceState::default(),
-            seq: SeqState::new(),
         }
     }
 
@@ -92,7 +89,7 @@ impl DeviceSim {
                     frame.rand.wrapping_add(1),
                     &[],
                 );
-                self.encode(&reply)
+                Self::encode(&reply)
             }
             c if c == u8::from(CommandId::DeviceInfo) => {
                 // Extended model report: payload echoes request then the
@@ -105,7 +102,7 @@ impl DeviceSim {
                     frame.rand.wrapping_add(1),
                     &payload,
                 );
-                self.encode(&reply)
+                Self::encode(&reply)
             }
             c if c == u8::from(CommandId::Ready) || c == u8::from(CommandId::ReadyNew) => {
                 SimAction::Silent
@@ -123,18 +120,17 @@ impl DeviceSim {
                     frame.rand.wrapping_add(1),
                     &[],
                 );
-                self.encode(&reply)
+                Self::encode(&reply)
             }
             _ => SimAction::Silent,
         }
     }
 
-    fn encode(&mut self, frame: &Frame) -> SimAction {
-        let seq = self.seq.next_seq();
-        let mut bytes = frame.to_bytes();
-        if Frame::reseq(&mut bytes, seq).is_none() {
-            return SimAction::Dropped;
-        }
+    fn encode(frame: &Frame) -> SimAction {
+        // Responses echo the request's seq byte (Spec: PROTO-0004,
+        // evidence EV-C-02: the app correlates replies by the echoed
+        // seq); no device-side renumbering.
+        let bytes = frame.to_bytes();
         match encode_wire(&bytes) {
             Ok(w) => SimAction::Replied(w),
             Err(_) => SimAction::Dropped,
@@ -159,6 +155,7 @@ fn is_setting_write(cmd: u8) -> bool {
 mod tests {
     use super::*;
     use hl_protocol::command::Command;
+    use hl_protocol::seq::SeqState;
     use hl_protocol::wire::encode_wire;
 
     fn talk(sim: &mut DeviceSim, cmd: &Command) -> SimAction {

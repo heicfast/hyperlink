@@ -28,16 +28,18 @@ for i in 0 .. n:
 ```
 
 All arithmetic is mod 256 (u8 wrapping). `PAYLOAD_PAD` has 15 entries and
-covers payload bytes 4..18; payload indices beyond 15 reuse
-`PAYLOAD_PAD[i % 15]`? — **no**: the reference indexes the 15-entry table
-directly (`PAYLOAD_PAD[i-4]`), so frames with payload length > 11 (byte
-index > 15) read beyond the table. In the reference this is a Java array
-bounds read of a *field* array — it would throw. Evidence: every built
-command frame with long payloads uses the extended header forms where the
-pad loop still indexes `PAYLOAD_PAD[i-4]` with `i` up to `n-2`; the
-reference app therefore never sends plain-form frames longer than 16 bytes
-(4 header + 11 payload + 1 ck = 16). **Our implementation must reject
-plain-form frames longer than 16 bytes** (see Open question 3).
+covers arithmetic on frame byte indices 4..=18 (`PAYLOAD_PAD[i-4]` with
+`i-4 <= 14`), i.e. everything up to but excluding the checksum of a
+20-byte frame; the 40-byte `FRAME_PAD` (two 20-byte halves) covers the
+final XOR pass of exactly that span. **The plain-form limit is therefore
+20 bytes** (payload ≤ 15), matching the observed 20-byte button-data
+frames (cmd 0x1F, device→app). Our implementation rejects plain-form
+frames longer than 20 bytes; longer app→device data must use the
+extended header forms.
+
+*(Correction 2026-12-16: this section previously claimed a 16-byte limit
+via a miscounted pad bound; re-derivation while implementing the button
+frame path fixed it — the vectors and proptests now pin 20.)*
 
 ## Decode (device → app), function `g`
 
@@ -90,9 +92,9 @@ cross-checked by round-trip.
    selects the second half — hardware test H-2.)
 2. Are there firmware versions without the codec (early "is_new_2_ver"
    branches suggest protocol revisions)? Track via UNKNOWNS U-4.
-3. Confirm the 16-byte plain-form limit against a live device (H-2): does
-   the device reject a 17-byte plain-form frame with bad table indexing or
-   was the vendor table longer in RAM?
+3. Confirm the 20-byte plain-form limit against a live device (H-2): do
+   any device→app frames exceed 20 bytes (which would imply a longer pad
+   table in RAM)?
 
 ## Risks
 

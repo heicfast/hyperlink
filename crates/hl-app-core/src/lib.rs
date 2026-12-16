@@ -16,6 +16,12 @@ use hl_protocol::wire::{decode_wire, encode_wire};
 use hl_sim::DeviceSim;
 use tokio::sync::Mutex;
 
+pub mod session;
+pub mod simlink;
+
+pub use session::{Direction, FrameLogEntry, Session, SessionOptions};
+pub use simlink::SimLink;
+
 /// Events surfaced to the UI.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SessionEvent {
@@ -40,12 +46,22 @@ pub enum SessionEvent {
 /// Errors surfaced to the UI.
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
-    /// The device did not answer.
-    #[error("device did not answer")]
-    NoReply,
-    /// Underlying protocol failure.
+    /// The device did not answer within the request timeout; the
+    /// session stays usable.
+    #[error("device did not answer within {0:?}")]
+    Timeout(std::time::Duration),
+    /// The transport/link failed; the session is likely dead.
+    #[error("link error: {0}")]
+    Link(#[from] hl_transport::TransportError),
+    /// The link went away mid-exchange.
+    #[error("link lost")]
+    LinkLost,
+    /// Underlying protocol failure (codec, malformed frames).
     #[error("protocol: {0}")]
     Protocol(String),
+    /// The session actor is gone (all handles dropped or task failed).
+    #[error("session stopped")]
+    Stopped,
 }
 
 /// A simulated session: app-side codec state + the device simulator.
