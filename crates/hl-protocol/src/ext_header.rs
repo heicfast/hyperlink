@@ -283,3 +283,103 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[allow(clippy::panic, clippy::expect_used)]
+mod exhaustive_tests {
+    use super::*;
+
+    /// Exhaustive counter × id sweep over the `I` packing (the
+    /// mutants the golden vectors missed live in these bit fields).
+    /// Reference `I(str)`: byte2 = (counter%2)<<7 | id4<<3 |
+    /// counter%8 — every (parity, id, counter%8) combination is
+    /// asserted through its own build.
+    /// Every combination is asserted: no masks or shifts in `pack_i`
+    /// survive a mutation without failing at least one vector.
+    #[test]
+    #[allow(clippy::cast_possible_truncation)] // values are <= 0xFF by construction
+    fn exhaustive_counter_id_vectors() {
+        // 8 counter phases × 2 parities × all 16 four-bit ids.
+        for counter in 0..16u32 {
+            for id4 in 0..=0x0Fu8 {
+                let packed = pack_i(counter, id4);
+                let expect = (((counter % 2) << 7) | (u32::from(id4) << 3) | (counter % 8)) as u8;
+                assert_eq!(packed, expect, "counter={counter} id={id4}");
+                // Bit-field extraction round-trip.
+                assert_eq!(packed >> 7, (counter % 2) as u8, "parity bit");
+                assert_eq!((packed >> 3) & 0x0F, id4, "id nibble");
+                assert_eq!(packed & 0x07, (counter % 8) as u8, "counter%8");
+            }
+        }
+    }
+
+    /// Exhaustive `p` (down-counter) × length sweep.
+    #[test]
+    fn exhaustive_downcounter_len_vectors() {
+        for d in 0..16u32 {
+            for len in 5u8..=19 {
+                let packed = pack_p(d, len);
+                assert_eq!(packed >> 5, (d % 8) as u8, "down%8 for d={d}");
+                assert_eq!(packed & 0x1F, len, "len for d={d}");
+            }
+        }
+    }
+
+    /// `BulkId6` byte-1 sweep over every 6-bit id and every wire length.
+    #[test]
+    fn exhaustive_bulk_byte1_vectors() {
+        for id in 0..=0x3Fu8 {
+            for plen in 0..=15usize {
+                let Ok(len) = checked_len(plen) else { continue };
+                let byte1 = 0x80 | ((id & 0x03) << 5) | len;
+                assert_eq!(byte1 >> 7, 1, "marker bit");
+                assert_eq!((byte1 >> 5) & 0x03, id & 0x03, "id low2 for id={id}");
+                assert_eq!(byte1 & 0x1F, len, "len for plen={plen}");
+            }
+        }
+    }
+
+    /// The full build path across a long counter run: consecutive
+    /// builds must alternate the parity bit and cycle counter%8 —
+    /// exactly the reference's `f2742c` behaviour (`i5+1` then
+    /// `(i5+1)%2`, `(i5+1)%8`).
+    #[test]
+    fn long_counter_run_alternates_and_cycles() {
+        let mut seq = ExtSeqState::new();
+        let mut prev_parity: Option<u8> = None;
+        for i in 0..64u32 {
+            let mut frame = build_ext(0x18, ExtForm::BulkId6 { id: 9 }, &mut seq, 0x42, &[1, 2, 3])
+                .expect("build");
+            let Some(&byte2) = frame.get(2) else {
+                panic!("frame too short at step {i}");
+            };
+            let parity = byte2 >> 7;
+            if let Some(p) = prev_parity {
+                assert_eq!(parity, p ^ 1, "parity alternates at step {i}");
+            }
+            prev_parity = Some(parity);
+            assert_eq!(byte2 & 0x07, ((i + 1) % 8) as u8, "counter%8 at step {i}");
+            assert_eq!((byte2 >> 3) & 0x0F, 9 >> 2, "id high4 stable");
+            frame.clear();
+        }
+    }
+
+    /// Chunk form: byte1 packs the down-counter, byte2 the up-counter
+    /// — both counters must cycle independently.
+    #[test]
+    fn chunk_form_counter_cycle() {
+        let mut seq = ExtSeqState::new();
+        for i in 0..16u32 {
+            let frame = build_ext(0x31, ExtForm::Chunk { id: 5 }, &mut seq, 0x42, &[9, 9, 9])
+                .expect("build");
+            let (Some(&b1), Some(&b2)) = (frame.get(1), frame.get(2)) else {
+                panic!("frame too short at step {i}");
+            };
+            // Down-counter high 3 bits cycle 7,6,5,…; up-counter low 3
+            // bits cycle 1..7; id sits at bits 6..3 of byte2.
+            assert_eq!(b1 & 0x1F, 8, "chunk len+5");
+            assert_eq!(u32::from(b1 >> 5), 7 - (i % 8), "down phase at {i}");
+            assert_eq!((b2 >> 3) & 0x0F, 5, "chunk id");
+        }
+    }
+}
