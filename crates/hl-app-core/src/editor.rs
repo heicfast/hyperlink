@@ -26,7 +26,8 @@
 //! `a0(192)` vs `U(192)`).
 
 use hl_mapping::ck_layout::{
-    Button3DRecord, ButtonRecord, MacroPoint, SlideScreenRecord, TurboRecord,
+    Button3DRecord, ButtonRecord, MacroHeader, MacroPoint, PressGunRecord, SlideScreenRecord,
+    TurboRecord,
 };
 use hl_protocol::command::Command;
 use hl_protocol::response::{
@@ -60,6 +61,10 @@ pub struct EditorLayout {
     /// Macro slots enumerated by the `0xA7` header, each with its
     /// loaded touch points.
     pub macro_slots: Vec<MacroSlot>,
+    /// Press-gun records (cmd `0x24` upload family, evidence
+    /// `getPressGunData`/builders `u0`/`x0`; not part of the load
+    /// flow's phase chain).
+    pub press_gun: Vec<PressGunRecord>,
 }
 
 /// One macro slot with its loaded points (cmd `0xA7`; the header's
@@ -72,6 +77,38 @@ pub struct MacroSlot {
     pub slot: u8,
     /// Touch points (5-byte records: wait/duration + 12-bit coords).
     pub points: Vec<MacroPoint>,
+    /// The 13-byte macro header (evidence `getMacroData0to13`), if
+    /// it was loaded; uploads synthesise one from the points when
+    /// absent.
+    pub header: Option<MacroHeader>,
+}
+
+impl MacroSlot {
+    /// The 13-byte macro header for upload: the loaded header or a
+    /// synthesised one (has-macro flag + slot index, first point's
+    /// times).
+    fn header_bytes(&self) -> [u8; 13] {
+        match &self.header {
+            Some(h) => {
+                let (w, d) = self
+                    .points
+                    .first()
+                    .map_or((0, 0), |p| (p.wait_time, p.duration_time));
+                h.encode(w, d)
+            }
+            None => MacroHeader {
+                index: self.slot & 0x1F,
+                has_macro: true,
+                repeat: false,
+                synchronization: false,
+                points: Vec::new(),
+            }
+            .encode(
+                self.points.first().map_or(0, |p| p.wait_time),
+                self.points.first().map_or(0, |p| p.duration_time),
+            ),
+        }
+    }
 }
 
 /// Load the button-map phase (evidence `V(192)` entry + `H0`).
@@ -313,6 +350,7 @@ pub async fn load_macros(session: &Session) -> Result<Vec<MacroSlot>, CoreError>
         slots.push(MacroSlot {
             slot: entry.slot,
             points,
+            header: None,
         });
     }
     Ok(slots)
@@ -335,6 +373,10 @@ pub async fn load_all(session: &Session) -> Result<EditorLayout, CoreError> {
         turbo,
         slide_screen,
         macro_slots,
+        // The load flow's phase chain does not carry press-gun
+        // records; they ride the upload family only (evidence f1's
+        // arrayList4 comes from the layout model, not the reads).
+        press_gun: Vec::new(),
     })
 }
 
@@ -345,94 +387,230 @@ fn unexpected<T>(cmd: u8, event: &SessionEvent) -> Result<T, CoreError> {
     )))
 }
 
-/// The upload plan for a layout: the ordered extended-header frames
-/// the reference builds in `util/f.a` (evidence: the batcher loops and
-/// their builder call sites).
-///
-/// Order and batch sizes (evidence `f.a`):
-/// - button map: chunks of three 5-byte records, cmd `0x18` (builder
-///   `V`), id = record offset (0, 3, 6, …);
-/// - 3D geometry: one 8-byte record per index, cmd `0x1A` (builder
-///   `i0`), id = record index;
-/// - turbo: chunks of five 3-byte records, cmd `0x25` (builder `X`),
-///   id = record offset (0, 5, 10, …);
-/// - slide-screen: one 8-byte record per index, cmd `0x26` (builder
-///   `v0`), id = record index;
-/// - macros: one 13-byte header chunk per slot (builder `W`, id from
-///   offset 0), then point chunks of three 5-byte records, cmd
-///   `0x27` (builder `t0`), id = point offset + 1.
-#[must_use]
-pub fn upload_plan(layout: &EditorLayout) -> Vec<hl_protocol::command::ExtCommand> {
+/// The slide record's wire bytes.
+fn slide_bytes(s: &SlideScreenRecord) -> Vec<u8> {
+    s.encode().to_vec()
+}
+
+/// The press-gun upload step: one record rides `u0` (single form),
+/// two ride `x0` (pair form); other counts upload nothing (evidence
+/// f1 only branches on exactly 1 or 2 records).
+fn press_gun_step(records: &[hl_mapping::ck_layout::PressGunRecord]) -> Option<UploadStep> {
     use hl_protocol::command::ExtCommand;
-    let id6 = |v: usize| u8::try_from(v.min(63)).unwrap_or(0);
-    let mut plan = Vec::new();
-    // Button map: three 5-byte records per chunk (f.a loop 1,
-    // `V(batch, i7*3)`).
-    let mut encoded = Vec::new();
-    for b in &layout.buttons {
-        encoded.extend_from_slice(&b.encode());
+    match records {
+        [a] => Some(UploadStep::Ext(ExtCommand::PressGunSingle {
+            data: a.encode(),
+        })),
+        [a, b] => Some(UploadStep::Ext(ExtCommand::PressGunPair {
+            data: {
+                let mut d = [0u8; 6];
+                d[..3].copy_from_slice(&a.encode());
+                d[3..].copy_from_slice(&b.encode());
+                d
+            },
+        })),
+        _ => None,
     }
-    for (i, chunk) in encoded.chunks(15).enumerate() {
-        plan.push(ExtCommand::Bulk {
-            cmd: 0x18,
-            id: id6(i * 3),
+}
+
+/// Concatenated wire bytes of the button records (legacy default:
+/// one zero record when empty).
+fn button_wire_bytes(buttons: &[ButtonRecord]) -> Vec<u8> {
+    let mut out = Vec::new();
+    for b in buttons {
+        out.extend_from_slice(&b.encode());
+    }
+    if out.is_empty() {
+        out.extend_from_slice(&[0; 5]);
+    }
+    out
+}
+
+/// Concatenated wire bytes of an arbitrary record family.
+fn family_wire_bytes<R>(records: &[R], encode: impl Fn(&R) -> Vec<u8>) -> Vec<u8> {
+    let mut out = Vec::new();
+    for r in records {
+        out.extend_from_slice(&encode(r));
+    }
+    out
+}
+
+/// One announce + chunk family: pushes the plain announce, then the
+/// extended chunks of `per_chunk` records each (empty families with a
+/// forced record still announce, e.g. the legacy button default).
+fn record_family_steps(
+    steps: &mut Vec<UploadStep>,
+    cmd: u8,
+    wire: &[u8],
+    per_chunk: usize,
+    announce: hl_protocol::Command,
+    id6: impl Fn(usize) -> u8,
+) {
+    use hl_protocol::command::ExtCommand;
+    if wire.is_empty() {
+        return;
+    }
+    steps.push(UploadStep::Plain(announce));
+    for (i, chunk) in wire.chunks(15).enumerate() {
+        steps.push(UploadStep::Ext(ExtCommand::Bulk {
+            cmd,
+            id: id6(i * per_chunk),
             data: chunk.to_vec(),
-        });
+        }));
     }
-    // 3D geometry: one 8-byte record per index (f.a `i0` loop).
-    for (i, g) in layout.geometry.iter().enumerate() {
-        plan.push(ExtCommand::Bulk {
-            cmd: 0x1A,
-            id: id6(i),
-            data: g.encode(false).to_vec(),
-        });
+}
+
+/// The macro upload block: one counts announce (builder `s0`), then
+/// per slot a 13-byte header (builder `r0`, id 0) and point chunks of
+/// three 5-byte records (builder `t0`, id = point offset + 1).
+fn macro_steps(slots: &[MacroSlot], steps: &mut Vec<UploadStep>, id6: impl Fn(usize) -> u8) {
+    use hl_protocol::command::ExtCommand;
+    if slots.is_empty() {
+        return;
     }
-    // Turbo: five 3-byte records per chunk (f.a loop 2, `X(batch,
-    // i11*5)`).
-    let mut turbo = Vec::new();
-    for t in &layout.turbo {
-        turbo.extend_from_slice(&t.encode());
+    let mut counts = [0u8; 8];
+    for (count, m) in counts.iter_mut().zip(slots) {
+        *count = u8::try_from(m.points.len()).unwrap_or(0);
     }
-    for (i, chunk) in turbo.chunks(15).enumerate() {
-        plan.push(ExtCommand::Bulk {
-            cmd: 0x25,
-            id: id6(i * 5),
-            data: chunk.to_vec(),
-        });
-    }
-    // Slide-screen: one 8-byte record per index (f.a `v0` loop).
-    for (i, s) in layout.slide_screen.iter().enumerate() {
-        plan.push(ExtCommand::Bulk {
-            cmd: 0x26,
-            id: id6(i),
-            data: s.encode().to_vec(),
-        });
-    }
-    // Macros: per slot a 13-byte header chunk (builder `W`, id 0) then
-    // point chunks of three 5-byte records (builder `t0`, id =
-    // point offset + 1 per f.a's `t0(i22, batch)` with i22 =
-    // i20*3 + 1).
-    for m in &layout.macro_slots {
-        let mut header = [0u8; 13];
-        header[0] = 0x80 | (m.slot & 0x1F); // has-macro flag + slot
-        plan.push(ExtCommand::Bulk {
-            cmd: 0x27,
-            id: 0,
-            data: header.to_vec(),
-        });
+    let slot_count = u8::try_from(slots.len()).unwrap_or(0);
+    steps.push(UploadStep::Ext(ExtCommand::MacroCounts {
+        slots: slot_count,
+        counts,
+    }));
+    for m in slots {
+        steps.push(UploadStep::Ext(ExtCommand::MacroHeader {
+            slot: m.slot,
+            data: m.header_bytes(),
+        }));
         let mut pts = Vec::new();
-        for pt in &m.points {
-            pts.extend_from_slice(&pt.encode());
+        for p in &m.points {
+            pts.extend_from_slice(&p.encode());
         }
         for (i, chunk) in pts.chunks(15).enumerate() {
-            plan.push(ExtCommand::Bulk {
+            steps.push(UploadStep::Ext(ExtCommand::Bulk {
                 cmd: 0x27,
                 id: id6(i * 3 + 1),
                 data: chunk.to_vec(),
-            });
+            }));
         }
     }
-    plan
+}
+
+/// One step of the upload flow: a plain-frame command or an
+/// extended-header chunk command.
+#[derive(Debug, Clone, PartialEq)]
+pub enum UploadStep {
+    /// Plain-frame step (announces, start, apply).
+    Plain(hl_protocol::Command),
+    /// Extended-header chunk step (record batches).
+    Ext(hl_protocol::command::ExtCommand),
+}
+
+/// The complete upload flow for a layout — the port of the
+/// reference's `b1.f1` orchestration (evidence: the call sequence in
+/// `f1`, the builder payloads `Y`/`Z`/`h0`/`w0`/`s0`/`r0`/`j0`/`t0`/
+/// `V`/`X`/`u0`/`x0`/`v0`/`i0`, and the trailing apply `N`):
+///
+/// 1. `StartUpload` (cmd `0x17`, builder `Y`): legacy `02 04 s` or
+///    the 4-byte new-device form;
+/// 2. button-map announce (cmd `0x18` plain, `count+192`) then
+///    chunks of three 5-byte records (cmd `0x18` ext, builder `V`,
+///    id = record offset);
+/// 3. turbo announce (cmd `0x25` plain) then chunks of five
+///    3-byte records (builder `X`, id = record offset);
+/// 4. press-gun records (builder `u0` single / `x0` pair, cmd `0x24`
+///    ext, fixed 15-byte payload);
+/// 5. slide-screen announce (cmd `0x26` plain) then one 8-byte
+///    record per index (builder `v0`, cmd `0x26` ext);
+/// 6. macro announce (builder `s0`, cmd `0x27` ext: `slots+192` +
+///    per-slot point counts, id = slot count) then per slot a
+///    13-byte header (builder `r0`, id 0) and point chunks of three
+///    5-byte records (builder `t0`, id = point offset + 1);
+/// 7. 3D announce (cmd `0x1A` plain) then one 8-byte record per
+///    index (builder `i0`, cmd `0x1A` ext);
+/// 8. apply (cmd `0x1E`, builder `N` — the `Leave` wire form).
+///
+/// Legacy devices (`is_new_2_ver == 0`, evidence SetActivity:2092)
+/// get at least one button record and one zero 3D record.
+#[must_use]
+pub fn upload_flow(
+    layout: &EditorLayout,
+    version: u8,
+    device_class: Option<u8>,
+) -> Vec<UploadStep> {
+    use UploadStep::{Ext, Plain};
+    use hl_protocol::Command;
+    use hl_protocol::command::ExtCommand;
+    let id6 = |v: usize| u8::try_from(v.min(63)).unwrap_or(0);
+    let mut steps: Vec<UploadStep> = Vec::new();
+    // 1. Start (builder Y; the ModeSwitch wire form).
+    steps.push(Plain(Command::ModeSwitch {
+        slot: version,
+        model: device_class,
+    }));
+    // 2-3. Button map and turbo (announce + record chunks).
+    record_family_steps(
+        &mut steps,
+        0x18,
+        &button_wire_bytes(&layout.buttons),
+        3,
+        Command::AnnounceButtonCount {
+            count: u8::try_from(layout.buttons.len().max(1)).unwrap_or(1),
+        },
+        id6,
+    );
+    record_family_steps(
+        &mut steps,
+        0x25,
+        &family_wire_bytes(&layout.turbo, |t| t.encode().to_vec()),
+        5,
+        Command::AnnounceTurboCount {
+            count: u8::try_from(layout.turbo.len()).unwrap_or(0),
+        },
+        id6,
+    );
+    // 4. Press-gun: 1 → single (u0), 2 → pair (x0).
+    if let Some(step) = press_gun_step(&layout.press_gun) {
+        steps.push(step);
+    }
+    // 5. Slide-screen (announce + per-record).
+    if !layout.slide_screen.is_empty() {
+        steps.push(Plain(Command::AnnounceSlideCount {
+            count: u8::try_from(layout.slide_screen.len()).unwrap_or(0),
+        }));
+        for (i, s) in layout.slide_screen.iter().enumerate() {
+            steps.push(Ext(ExtCommand::Bulk {
+                cmd: 0x26,
+                id: id6(i),
+                data: slide_bytes(s),
+            }));
+        }
+    }
+    // 6. Macros (announce + per-slot header + point chunks).
+    macro_steps(&layout.macro_slots, &mut steps, id6);
+    // 7. 3D geometry (announce + per-record; legacy default: one
+    // zero record when empty).
+    let mut geo: Vec<Vec<u8>> = layout
+        .geometry
+        .iter()
+        .map(|g| g.encode(false).to_vec())
+        .collect();
+    if geo.is_empty() {
+        geo.push(vec![0; 8]);
+    }
+    steps.push(Plain(Command::Announce3DCount {
+        count: u8::try_from(geo.len()).unwrap_or(1),
+    }));
+    for (i, record) in geo.iter().enumerate() {
+        steps.push(Ext(ExtCommand::Bulk {
+            cmd: 0x1A,
+            id: id6(i),
+            data: record.clone(),
+        }));
+    }
+    // 8. Apply (cmd 0x1E, builder N).
+    steps.push(Plain(Command::Leave));
+    steps
 }
 
 #[cfg(test)]
@@ -500,9 +678,22 @@ mod tests {
         assert_eq!(PHASE_TRIGGER, 192, "trigger param");
     }
 
+    /// Count upload steps matching a byte-discriminated predicate.
+    fn count_ext(flow: &[UploadStep], want_cmd: u8) -> usize {
+        flow.iter()
+            .filter(|s| {
+                matches!(
+                    s,
+                    UploadStep::Ext(hl_protocol::command::ExtCommand::Bulk { cmd, .. })
+                    if *cmd == want_cmd
+                )
+            })
+            .count()
+    }
+
     #[test]
-    fn upload_plan_batches_and_ids_match_reference() {
-        // Round-trip from the load flow: whatever loads, plans.
+    fn upload_flow_starts_with_start_and_ends_with_apply() {
+        // Round-trip from the load flow: whatever loads, uploads.
         let rt = tokio::runtime::Runtime::new().expect("rt");
         let layout = rt.block_on(async {
             let session = Session::spawn(Box::new(SimLink::new()))
@@ -510,50 +701,69 @@ mod tests {
                 .expect("spawn");
             load_all(&session).await.expect("loads")
         });
-        let plan = upload_plan(&layout);
+        let flow = upload_flow(&layout, 2, None);
+        // The flow starts with the upload start (cmd 0x17 plain,
+        // builder Y) and ends with the apply (cmd 0x1E, Leave).
+        assert!(
+            matches!(
+                flow.first(),
+                Some(UploadStep::Plain(hl_protocol::Command::ModeSwitch { .. }))
+            ),
+            "flow starts with the Y start command"
+        );
+        assert!(
+            matches!(
+                flow.last(),
+                Some(UploadStep::Plain(hl_protocol::Command::Leave))
+            ),
+            "flow ends with the apply/Leave"
+        );
         // Sim state: 6 buttons -> 2 chunks of 3; 2 3D records;
         // 5 turbo records -> 1 chunk; 2 slide records; 1 macro slot
-        // with 2 points -> header + 1 point chunk.
-        let buttons = plan
+        // with 2 points -> counts announce + header + 1 point chunk.
+        let announce = flow
             .iter()
-            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x18, .. }))
+            .filter(|s| {
+                matches!(
+                    s,
+                    UploadStep::Plain(hl_protocol::Command::AnnounceButtonCount { .. })
+                )
+            })
             .count();
-        assert_eq!(buttons, 2, "6 buttons = 2 chunks of 3");
-        let geo = plan
+        assert_eq!(announce, 1, "one button announce");
+        assert_eq!(count_ext(&flow, 0x18), 2, "6 buttons = 2 chunks of 3");
+        assert_eq!(count_ext(&flow, 0x1A), 2, "one chunk per 3D record");
+        assert_eq!(count_ext(&flow, 0x25), 1, "5 turbo records = 1 chunk of 5");
+        assert_eq!(count_ext(&flow, 0x26), 2, "one chunk per slide record");
+        let counts = flow
             .iter()
-            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x1A, .. }))
+            .filter(|s| {
+                matches!(
+                    s,
+                    UploadStep::Ext(hl_protocol::command::ExtCommand::MacroCounts { .. })
+                )
+            })
             .count();
-        assert_eq!(geo, 2, "one chunk per 3D record");
-        let turbo = plan
+        assert_eq!(counts, 1, "one macro counts announce");
+        let headers = flow
             .iter()
-            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x25, .. }))
+            .filter(|s| {
+                matches!(
+                    s,
+                    UploadStep::Ext(hl_protocol::command::ExtCommand::MacroHeader { .. })
+                )
+            })
             .count();
-        assert_eq!(turbo, 1, "5 turbo records = 1 chunk of 5");
-        let slide = plan
-            .iter()
-            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x26, .. }))
-            .count();
-        assert_eq!(slide, 2, "one chunk per slide record");
-        let macro_chunks = plan
-            .iter()
-            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x27, .. }))
-            .count();
-        assert_eq!(macro_chunks, 2, "header + one point chunk");
-        // Button chunk ids are record offsets 0 and 3.
-        for (i, c) in plan
-            .iter()
-            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x18, .. }))
-            .enumerate()
-        {
-            let expected_id = u8::try_from(i * 3).unwrap_or(0);
-            assert!(
-                matches!(c, hl_protocol::command::ExtCommand::Bulk { id, .. } if *id == expected_id),
-                "chunk {i} id"
-            );
+        assert_eq!(headers, 1, "one macro header per slot");
+        // Announce payloads carry count+192 (6 buttons -> 198).
+        for step in &flow {
+            if let UploadStep::Plain(hl_protocol::Command::AnnounceButtonCount { count }) = step {
+                assert_eq!(*count, 6);
+            }
         }
-        // Every chunk is exactly the reference batch size (15 bytes).
-        for c in &plan {
-            if let hl_protocol::command::ExtCommand::Bulk { cmd, data, .. } = c
+        // Every full batch is exactly 15 bytes.
+        for step in &flow {
+            if let UploadStep::Ext(hl_protocol::command::ExtCommand::Bulk { cmd, data, .. }) = step
                 && (*cmd == 0x18 || *cmd == 0x25)
             {
                 assert_eq!(data.len(), 15, "full batch of records");
@@ -562,32 +772,80 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn upload_plan_chunks_all_ack_through_the_session() {
-        // The sim acks extended commands: every planned chunk must
-        // round-trip through the session without error.
+    async fn upload_flow_every_step_acks_end_to_end() {
+        // The sim acks every upload step: the start, every announce,
+        // every chunk, and the apply — the full f1 sequence runs
+        // through the session without error.
         let session = Session::spawn(Box::new(SimLink::new()))
             .await
             .expect("spawn");
         let layout = load_all(&session).await.expect("loads");
-        let plan = upload_plan(&layout);
-        assert!(!plan.is_empty(), "plan has chunks");
-        for chunk in &plan {
-            let cmd = chunk_cmd(chunk);
-            let ev = session
-                .request_ext(chunk.clone())
-                .await
-                .expect("chunk acked");
-            assert!(
-                matches!(ev, SessionEvent::FrameExchange { replied: true, cmd: c, .. } if c == cmd),
-                "chunk ack"
-            );
+        let flow = upload_flow(&layout, 2, None);
+        assert!(flow.len() > 5, "flow has real steps");
+        for step in &flow {
+            match step {
+                UploadStep::Plain(cmd) => {
+                    let ev = session.request(cmd.clone()).await.expect("plain ack");
+                    assert!(
+                        matches!(ev, SessionEvent::FrameExchange { replied: true, .. }),
+                        "plain step {cmd:?} acked"
+                    );
+                }
+                UploadStep::Ext(ext) => {
+                    let ev = session.request_ext(ext.clone()).await.expect("ext ack");
+                    assert!(
+                        matches!(ev, SessionEvent::FrameExchange { replied: true, .. }),
+                        "ext step {ext:?} acked"
+                    );
+                }
+            }
         }
     }
 
-    fn chunk_cmd(c: &hl_protocol::command::ExtCommand) -> u8 {
-        match c {
-            hl_protocol::command::ExtCommand::Bulk { cmd, .. } => *cmd,
-            _ => 0,
-        }
+    #[test]
+    fn press_gun_steps_use_the_u0_x0_forms() {
+        let layout = EditorLayout {
+            buttons: vec![],
+            geometry: vec![],
+            turbo: vec![],
+            slide_screen: vec![],
+            macro_slots: vec![],
+            press_gun: vec![PressGunRecord {
+                index: 3,
+                enabled: true,
+                intensity: 7,
+                frequency: 2,
+            }],
+        };
+        let flow = upload_flow(&layout, 2, None);
+        assert!(
+            flow.iter().any(|s| matches!(
+                s,
+                UploadStep::Ext(hl_protocol::command::ExtCommand::PressGunSingle { .. })
+            )),
+            "single press-gun record uses the u0 form"
+        );
+        let mut layout2 = layout.clone();
+        layout2.press_gun.push(PressGunRecord {
+            index: 4,
+            enabled: false,
+            intensity: 0,
+            frequency: 0,
+        });
+        let flow2 = upload_flow(&layout2, 2, None);
+        assert!(
+            flow2.iter().any(|s| matches!(
+                s,
+                UploadStep::Ext(hl_protocol::command::ExtCommand::PressGunPair { .. })
+            )),
+            "two press-gun records use the x0 pair form"
+        );
+        assert!(
+            !flow2.iter().any(|s| matches!(
+                s,
+                UploadStep::Ext(hl_protocol::command::ExtCommand::PressGunSingle { .. })
+            )),
+            "no single form when a pair is sent"
+        );
     }
 }

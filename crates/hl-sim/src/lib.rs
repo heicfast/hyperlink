@@ -172,6 +172,18 @@ impl DeviceSim {
             // Extended-header chunk uploads (0x18/0x1A/0x24-0x27 in
             // extended form): ack with an empty reply (reference
             // per-frame ack family, e1 cases 22-24/36-39).
+            // 0x1E (apply/Leave, builder N) acks with the fixed
+            // reply form: payload 02 DF AB (evidence the e1 dispatch
+            // answers the apply with the confirm bytes).
+            0x1E => {
+                let reply = Frame::new(
+                    u8::from(CommandId::Response),
+                    frame.seq,
+                    frame.rand.wrapping_add(1),
+                    &[0x02, 0xDF, 0xAB],
+                );
+                Self::encode(&[reply])
+            }
             0x16 | 0x17 | 0x18 | 0x1A | 0x1B | 0x24..=0x27 => {
                 let reply = Frame::new(
                     u8::from(CommandId::Response),

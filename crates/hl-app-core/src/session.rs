@@ -369,8 +369,13 @@ const fn ext_cmd_byte(ext: &hl_protocol::command::ExtCommand) -> u8 {
     match ext {
         ExtCommand::Bulk { cmd, .. } | ExtCommand::Chunk { cmd, .. } => *cmd,
         ExtCommand::ChunkRot { .. } => 0x35,
-        ExtCommand::MacroSlot { .. } | ExtCommand::KeyData13 { .. } => 0x27,
-        ExtCommand::SkinHead { .. } => 0x24,
+        ExtCommand::MacroSlot { .. }
+        | ExtCommand::KeyData13 { .. }
+        | ExtCommand::MacroCounts { .. }
+        | ExtCommand::MacroHeader { .. } => 0x27,
+        ExtCommand::SkinHead { .. }
+        | ExtCommand::PressGunSingle { .. }
+        | ExtCommand::PressGunPair { .. } => 0x24,
     }
 }
 

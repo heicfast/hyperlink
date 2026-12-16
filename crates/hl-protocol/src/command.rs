@@ -252,20 +252,30 @@ pub enum Command {
     /// `onCheckedChanged`): same payload and length quirk as
     /// [`Command::Leave`].
     TestMode,
-    /// Slot read via cmd `0x1A` (builder `j0`): payload `slot + 192`.
-    ReadSlot26 {
-        /// Slot number (wire: `slot + 192`).
-        slot: u8,
+    /// Upload announce via cmd `0x1A` (builder `j0`, called from the
+    /// upload orchestrator `f1`): payload `count + 192` precedes the
+    /// per-record 3D chunks.
+    Announce3DCount {
+        /// Record count (wire: `count + 192`).
+        count: u8,
     },
-    /// Slot read via cmd `0x25` (builder `h0`): payload `slot + 192`.
-    ReadSlot37 {
-        /// Slot number (wire: `slot + 192`).
-        slot: u8,
+    /// Upload announce via cmd `0x25` (builder `h0`, `f1`): payload
+    /// `count + 192` precedes the turbo chunks.
+    AnnounceTurboCount {
+        /// Record count (wire: `count + 192`).
+        count: u8,
     },
-    /// Slot read via cmd `0x26` (builder `w0`): payload `slot + 192`.
-    ReadSlot38 {
-        /// Slot number (wire: `slot + 192`).
-        slot: u8,
+    /// Upload announce via cmd `0x26` (builder `w0`, `f1`): payload
+    /// `count + 192` precedes the slide-screen chunks.
+    AnnounceSlideCount {
+        /// Record count (wire: `count + 192`).
+        count: u8,
+    },
+    /// Upload announce via cmd `0x18` (builder `Z`, `f1`): payload
+    /// `count + 192` precedes the button-map chunks.
+    AnnounceButtonCount {
+        /// Record count (wire: `count + 192`).
+        count: u8,
     },
     /// Config query via cmd `0x1B` (builder `g0`): payload `02 DF AB`
     /// (normal length count).
@@ -436,14 +446,17 @@ impl Command {
                 Frame::new(0x1E, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB])
             }
             Self::TestMode => Frame::new(0x1C, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB]),
-            Self::ReadSlot26 { slot } => {
-                Frame::new(0x1A, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+            Self::Announce3DCount { count } => {
+                Frame::new(0x1A, seq.next_seq(), nonce, &[count.wrapping_add(192)])
             }
-            Self::ReadSlot37 { slot } => {
-                Frame::new(0x25, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+            Self::AnnounceTurboCount { count } => {
+                Frame::new(0x25, seq.next_seq(), nonce, &[count.wrapping_add(192)])
             }
-            Self::ReadSlot38 { slot } => {
-                Frame::new(0x26, seq.next_seq(), nonce, &[slot.wrapping_add(192)])
+            Self::AnnounceSlideCount { count } => {
+                Frame::new(0x26, seq.next_seq(), nonce, &[count.wrapping_add(192)])
+            }
+            Self::AnnounceButtonCount { count } => {
+                Frame::new(0x18, seq.next_seq(), nonce, &[count.wrapping_add(192)])
             }
             Self::Config27Query => Frame::new(0x1B, seq.next_seq(), nonce, &[0x02, 0xDF, 0xAB]),
             Self::Config27Set { selector } => {
@@ -544,6 +557,36 @@ pub enum ExtCommand {
         /// Remaining 12 payload bytes.
         data: [u8; 12],
     },
+    /// Press-gun record upload (reference builder `u0`=0x24, the
+    /// `f1`/`f.a` press-gun path): fixed 15-byte payload
+    /// `06 r0 r1 r2 00 00 00 nonce×8` (single record form).
+    PressGunSingle {
+        /// Three-byte press-gun record.
+        data: [u8; 3],
+    },
+    /// Press-gun pair upload (reference builder `x0`=0x24): fixed
+    /// 15-byte payload `06 r0×3 r1×3 00×0 nonce×8` — two records.
+    PressGunPair {
+        /// Six bytes: two 3-byte press-gun records.
+        data: [u8; 6],
+    },
+    /// Macro slot-count announce (reference builder `s0`=0x27,
+    /// called from `f1`): payload `slots+192 c0 … c7` where each
+    /// `cN` is the macro-point count of slot N; sub-id = slot count.
+    MacroCounts {
+        /// Macro slot count (wire: `slots + 192` in byte 0).
+        slots: u8,
+        /// Macro-point count per slot (8 entries, zero-padded).
+        counts: [u8; 8],
+    },
+    /// Macro header per slot (reference builder `r0`=0x27, `f1`):
+    /// payload `slot data0 … data12` (14 bytes), sub-id 0.
+    MacroHeader {
+        /// Macro slot (payload byte 0).
+        slot: u8,
+        /// Thirteen macro header bytes.
+        data: [u8; 13],
+    },
     /// Skin/image head (reference builders `u0`/`x0`=0x24): payload
     /// `06 r g b …` (+ optional second RGB triple for `x0`).
     SkinHead {
@@ -593,6 +636,31 @@ impl ExtCommand {
             Self::KeyData13 { id, data } => {
                 let mut payload = Vec::with_capacity(13);
                 payload.push(*id);
+                payload.extend_from_slice(data);
+                build_ext(0x27, ExtForm::BulkId6 { id: 0 }, seq, nonce, &payload)
+            }
+            Self::PressGunSingle { data } => {
+                let mut payload = vec![0x06];
+                payload.extend_from_slice(data);
+                payload.extend_from_slice(&[0, 0, 0]);
+                payload.extend_from_slice(&[nonce; 8]);
+                build_ext(0x24, ExtForm::BulkId6 { id: 0 }, seq, nonce, &payload)
+            }
+            Self::PressGunPair { data } => {
+                let mut payload = vec![0x06];
+                payload.extend_from_slice(data);
+                payload.extend_from_slice(&[nonce; 8]);
+                build_ext(0x24, ExtForm::BulkId6 { id: 0 }, seq, nonce, &payload)
+            }
+            Self::MacroCounts { slots, counts } => {
+                let mut payload = Vec::with_capacity(9);
+                payload.push(slots.wrapping_add(192));
+                payload.extend_from_slice(counts);
+                build_ext(0x27, ExtForm::BulkId6 { id: *slots }, seq, nonce, &payload)
+            }
+            Self::MacroHeader { slot, data } => {
+                let mut payload = Vec::with_capacity(14);
+                payload.push(*slot);
                 payload.extend_from_slice(data);
                 build_ext(0x27, ExtForm::BulkId6 { id: 0 }, seq, nonce, &payload)
             }
@@ -723,9 +791,9 @@ mod tests {
             (Command::BluetoothState, 0xA8),
             (Command::Leave, 0x1E),
             (Command::TestMode, 0x1C),
-            (Command::ReadSlot26 { slot: 1 }, 0x1A),
-            (Command::ReadSlot37 { slot: 1 }, 0x25),
-            (Command::ReadSlot38 { slot: 1 }, 0x26),
+            (Command::Announce3DCount { count: 1 }, 0x1A),
+            (Command::AnnounceTurboCount { count: 1 }, 0x25),
+            (Command::AnnounceSlideCount { count: 1 }, 0x26),
             (Command::Config27Query, 0x1B),
             (Command::Config27Set { selector: 9 }, 0x1B),
             (
@@ -779,11 +847,26 @@ mod tests {
     #[test]
     fn slot_reads_use_their_command_bytes() {
         let mut seq = SeqState::new();
-        assert_eq!(Command::ReadSlot26 { slot: 3 }.build(&mut seq, 0).cmd, 0x1A);
-        assert_eq!(Command::ReadSlot37 { slot: 3 }.build(&mut seq, 0).cmd, 0x25);
-        assert_eq!(Command::ReadSlot38 { slot: 3 }.build(&mut seq, 0).cmd, 0x26);
         assert_eq!(
-            Command::ReadSlot26 { slot: 3 }.build(&mut seq, 0).payload,
+            Command::Announce3DCount { count: 3 }.build(&mut seq, 0).cmd,
+            0x1A
+        );
+        assert_eq!(
+            Command::AnnounceTurboCount { count: 3 }
+                .build(&mut seq, 0)
+                .cmd,
+            0x25
+        );
+        assert_eq!(
+            Command::AnnounceSlideCount { count: 3 }
+                .build(&mut seq, 0)
+                .cmd,
+            0x26
+        );
+        assert_eq!(
+            Command::Announce3DCount { count: 3 }
+                .build(&mut seq, 0)
+                .payload,
             vec![195]
         );
     }
