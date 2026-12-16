@@ -13,6 +13,7 @@ import {
   writeSetting,
   type DeviceDto,
   type FrameLogDto,
+  uploadLayoutRoundTrip,
 } from "./bridge";
 
 const BUTTON_BITS = 16;
@@ -38,6 +39,7 @@ export function App() {
   const [settingAddr, setSettingAddr] = useState(3);
   const [settingValue, setSettingValue] = useState(4);
   const [settingResult, setSettingResult] = useState<string | null>(null);
+  const [uploadResult, setUploadResult] = useState<string | null>(null);
   const t = strings[lang];
 
   const refreshName = useCallback(async () => {
@@ -53,6 +55,13 @@ export function App() {
     const v = await writeSetting(settingAddr, settingValue);
     setSettingResult(v >= 0 ? t.written.replace("{v}", String(v)) : t.noDevice);
   }, [settingAddr, settingValue, t.noDevice, t.written]);
+
+  const doUploadRoundTrip = useCallback(async () => {
+    const r = await uploadLayoutRoundTrip();
+    setUploadResult(
+      r ? t.uploadDone.replace("{s}", String(r.steps)).replace("{a}", String(r.acked)) : t.noDevice,
+    );
+  }, [t.noDevice, t.uploadDone]);
 
   const ping = useCallback(async () => {
     setPingResult(await pingDevice());
@@ -177,6 +186,12 @@ export function App() {
           </button>
         </div>
         {settingResult ? <p className="mono">{settingResult}</p> : null}
+        <div className="settings-row">
+          <button type="button" onClick={() => void doUploadRoundTrip()}>
+            {t.uploadLayout}
+          </button>
+          {uploadResult ? <span className="mono">{uploadResult}</span> : null}
+        </div>
       </section>
 
       <section className="panel" aria-label={t.keyTest}>

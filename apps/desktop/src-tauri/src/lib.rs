@@ -157,6 +157,56 @@ async fn write_setting(
     }
 }
 
+/// Run the full layout round-trip on the connected session: load
+/// the layout (the trigger-192 phase chain), build the complete
+/// upload flow (the `b1.f1` port), and drive every step. Returns
+/// `(steps, acked)`.
+#[tauri::command]
+async fn upload_layout_round_trip(
+    state: tauri::State<'_, AppState>,
+) -> Result<UploadRoundTripDto, String> {
+    let session = state.session.read().await.clone();
+    let layout = hl_app_core::editor::load_all(&session)
+        .await
+        .map_err(|e| e.to_string())?;
+    let flow = hl_app_core::editor::upload_flow(&layout, 2, None);
+    let steps = flow.len();
+    let mut acked = 0usize;
+    for step in &flow {
+        match step {
+            hl_app_core::editor::UploadStep::Plain(cmd) => {
+                if session.request(cmd.clone()).await.is_ok() {
+                    acked += 1;
+                }
+            }
+            hl_app_core::editor::UploadStep::Ext(ext) => {
+                if session.request_ext(ext.clone()).await.is_ok() {
+                    acked += 1;
+                }
+            }
+        }
+    }
+    Ok(UploadRoundTripDto {
+        steps,
+        acked,
+        buttons: layout.buttons.len(),
+        macros: layout.macro_slots.len(),
+    })
+}
+
+/// Result of the layout round-trip demo.
+#[derive(serde::Serialize)]
+struct UploadRoundTripDto {
+    /// Steps in the built upload flow.
+    steps: usize,
+    /// Steps the device acked.
+    acked: usize,
+    /// Loaded button count.
+    buttons: usize,
+    /// Loaded macro slots.
+    macros: usize,
+}
+
 /// Read the device name (cmd 0x90 NameQuery; evidence F0).
 #[tauri::command]
 async fn read_device_name(state: tauri::State<'_, AppState>) -> Result<String, String> {
@@ -297,7 +347,8 @@ pub fn run() {
         connect_device,
         read_setting,
         write_setting,
-        read_device_name
+        read_device_name,
+        upload_layout_round_trip
     ]);
     #[cfg(not(feature = "ble"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
@@ -308,7 +359,8 @@ pub fn run() {
         enable_demo,
         read_setting,
         write_setting,
-        read_device_name
+        read_device_name,
+        upload_layout_round_trip
     ]);
     builder
         .run(tauri::generate_context!())

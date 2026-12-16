@@ -99,3 +99,18 @@ export async function readDeviceName(): Promise<string> {
     return "";
   }
 }
+
+export interface UploadRoundTripDto {
+  steps: number;
+  acked: number;
+  buttons: number;
+  macros: number;
+}
+
+export async function uploadLayoutRoundTrip(): Promise<UploadRoundTripDto | null> {
+  try {
+    return await invoke<UploadRoundTripDto>("upload_layout_round_trip");
+  } catch {
+    return null;
+  }
+}

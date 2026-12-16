@@ -32,6 +32,8 @@ const en = {
   writeSetting: "Write",
   written: "device stored {v}",
   noDevice: "no device connected",
+  uploadLayout: "Apply layout (round-trip)",
+  uploadDone: "{s} upload steps, {a} acked",
   builtOn: "Built on the KeyLinker Protocol.",
   nonAffiliation:
     "Hyperlink is an independent project and is not affiliated with, endorsed by, or sponsored by ShenZhen ZhiXu Technology Co., Ltd. KeyLinker is a trademark of its respective owner.",
@@ -67,6 +69,8 @@ const zh: typeof en = {
   writeSetting: "写入",
   written: "设备已存储 {v}",
   noDevice: "未连接设备",
+  uploadLayout: "应用布局（完整往返）",
+  uploadDone: "{s} 个上传步骤，{a} 个已确认",
   builtOn: "基于 KeyLinker 协议构建。",
   nonAffiliation:
     "Hyperlink 是独立项目，与深圳市智旭科技有限公司无隶属、合作或赞助关系。KeyLinker 是其各自所有者的商标。",
