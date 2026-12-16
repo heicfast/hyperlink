@@ -36,3 +36,53 @@
   typecheck/test/build are the verified gates.
 
 **Next session** → docs/status/TODO.md.
+
+## 2026-12-16 — session 2
+
+**Sandbox was recycled** (toolchains + the repo working tree were lost;
+restored from `download/hyperlink-repo.bundle`; reference material and
+scripts survived under `ref/` and `scripts/` outside the repo).
+
+**Done**
+- T-01/CI fixes: tauri build invoked from `apps/desktop` (no `--project`
+  flag), artifacts from the workspace-root target dir, app-core
+  re-exports `Command`/`KnownCommand` (the tauri crate never compiled
+  before — the missing re-export was a latent build break).
+- T-02: ESLint stack fixed — TS 7.0 (native port) is not supported by
+  typescript-eslint; pinned TS 6.0.3 (Microsoft's maintained JS-API
+  line), documented in EXCEPTIONS.md; `pnpm -r lint` added to CI.
+- T-04: session actor (`hl-app-core::session`): serialized requests
+  (one outstanding, EV-B-04), cumulative timeouts, typed
+  `CoreError` (Timeout/Link/LinkLost/Protocol/Stopped), frame-log
+  inspector feed; end-to-end tests over the simulator.
+- T-06: evidence-based reconnect policy (`hl-device::reconnect`):
+  `98:B6:ED:` 3×50 ms burst; exponential backoff ±20% integer jitter
+  for everything else; ADR-0007 semantics (caller owns give-up).
+- T-05/T-11: protocol inspector + key-test panels; Tauri app migrated
+  onto the session actor (frame log ring + 0x1F button bitmap), UI
+  bridge with graceful browser fallback, i18n keys.
+- T-07: fuzz campaigns clean — `frame_decode` 37,039,265 execs / 241 s;
+  `ota_packet` 69,350,093 execs / 241 s; zero crashes.
+- T-17: clean-room deny-list is real: 384 SHA-256 fingerprints (hashes
+  only) + SHA-256 matching in `xtask`; gate passes on the tree.
+- T-03: transport traits corrected to **async** (btleplug 0.13 is fully
+  async — the sync design was wrong) + btleplug backend skeleton
+  (`ble` feature; compile-checked on Windows via a new CI job —
+  this sandbox lacks libdbus headers for a local Linux check).
+- Protocol corrections (analysis-driven): `MAX_PLAIN_FRAME_LEN`
+  16 → 20 (20-byte 0x1F frames fit the pad tables; spec annotated);
+  simulator responses echo the request seq (EV-C-02 correlation) —
+  both caught by the new session tests, not by review.
+
+**Not done / honest**
+- **Push + CI watch are blocked**: the GitHub token from session 1 was
+  rotated (401). All commits are local (see the fresh bundle in
+  `download/`); push and the first full CI observation await a new
+  token.
+- T-08 (mutation testing) and T-09 (coverage) not run this session —
+  tool installs are heavy; planned next.
+- BLE backend is compile-verified only; runtime behaviour needs
+  hardware rigs.
+- The tauri crate still has never compiled end-to-end (no GTK/dbus
+  locally); the Windows CI bundle job is its first real compile —
+  expect one fix cycle.

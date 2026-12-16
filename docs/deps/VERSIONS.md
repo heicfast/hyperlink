@@ -150,3 +150,16 @@ Generated 2026-12-15 — queries against crates.io index and npm registry.
 | typescript-eslint | ^8.76.0 |
 | vite | ^8.4.3 |
 | vitest | ^5.1.2 |
+
+## Added session 2 (2026-12-16)
+
+| Package | Version | Verified via |
+|---|---|---|
+| btleplug (optional, `ble` feature) | 0.13.6 | crates.io max_stable + source-read API |
+| async-trait | 0.1.x (lock: latest 0.1) | cargo add + lockfile |
+| sha2 (xtask) | 0.11.3 | cargo add |
+| @tauri-apps/api (ui) | 2.13.0 | pnpm dist-tags; aligned with tauri crate 2.13.1 |
+| typescript (ui) | 6.0.3 | pnpm view (7.0.2 `latest` unsupported by typescript-eslint — see EXCEPTIONS.md) |
+
+Note: btleplug 0.13 API verified by reading the installed crate source
+(async traits) before writing the backend.
