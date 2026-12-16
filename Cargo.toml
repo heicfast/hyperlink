@@ -19,7 +19,6 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/heicfast/hyperlink"
 
 [workspace.dependencies]
 hl-protocol = { path = "crates/hl-protocol" }
@@ -32,12 +31,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
-tokio-util = { version = "0.7", features = ["rt"] }
 futures = "0.3"
-tracing = "0.1"
 uuid = { version = "1", features = ["v4"] }
 proptest = "1"
-proptest-derive = "0.5"
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "warn", priority = -1 }
