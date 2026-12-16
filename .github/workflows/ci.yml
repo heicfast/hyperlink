@@ -36,7 +36,7 @@ jobs:
   ble-check:
     # btleplug on Linux links libdbus (dev headers unavailable in some
     # images); on Windows it uses the WinRT backend — check the feature
-    # on the platform that matters (our primary target).
+    # and the desktop shell's ble wiring on the platform that matters.
     name: BLE backend (Windows)
     runs-on: windows-latest
     steps:
@@ -45,8 +45,18 @@ jobs:
         with:
           toolchain: stable
       - uses: swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
-      - name: Check btleplug backend
-        run: cargo check -p hl-transport --features ble
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # generate_context! embeds the frontend dist at compile time.
+      - run: pnpm --filter hyperlink-ui build
+      - name: Check btleplug backend + desktop ble wiring
+        run: cargo check -p hl-transport --features ble && cargo check -p hyperlink-desktop --features ble
 
   frontend:
     name: Frontend
@@ -87,9 +97,10 @@ jobs:
       - name: Build installers
         # The Tauri CLI resolves `src-tauri/` from the working directory;
         # `tauri build` has no `--project` flag. The crate is a workspace
-        # member, so bundles land in the workspace-root target dir.
+        # member, so bundles land in the workspace-root target dir. The
+        # shipping build includes the real BLE backend (`ble` feature).
         working-directory: apps/desktop
-        run: pnpm exec tauri build
+        run: pnpm exec tauri build --features ble
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Hyperlink-windows-x64

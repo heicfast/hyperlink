@@ -7,6 +7,6 @@ describe("App shell", () => {
     render(<App />);
     expect(screen.getByText("Hyperlink")).toBeTruthy();
     expect(screen.getByText(/KeyLinker Protocol/i)).toBeTruthy();
-    expect(screen.getByRole("button")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /ping/i })).toBeTruthy();
   });
 });

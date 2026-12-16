@@ -14,6 +14,11 @@ const en = {
   inspector: "Protocol inspector",
   noFrames: "No frames yet — ping the device or wait for telemetry.",
   direction: "Dir.",
+  connect: "Connect",
+  scan: "Scan",
+  demoMode: "Demo simulator",
+  demoActive: "Demo simulator active — no hardware involved.",
+  noDevices: "No devices found (scanning requires the desktop build with BLE).",
   demoNote:
     "Demo mode: running against the deterministic built-in device simulator.",
   builtOn: "Built on the KeyLinker Protocol.",
@@ -34,6 +39,11 @@ const zh: typeof en = {
   inspector: "协议检查器",
   noFrames: "暂无帧 — 测试设备或等待遥测数据。",
   direction: "方向",
+  connect: "连接",
+  scan: "扫描",
+  demoMode: "演示模拟器",
+  demoActive: "演示模拟器已启用 — 未连接任何硬件。",
+  noDevices: "未发现设备（扫描需要桌面版 BLE 构建）。",
   demoNote: "演示模式：当前连接内置的确定性设备模拟器。",
   builtOn: "基于 KeyLinker 协议构建。",
   nonAffiliation:

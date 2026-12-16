@@ -2,9 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { strings, type Lang } from "./i18n";
 import { PROTOCOL_FACTS } from "./protocol";
 import {
+  connectDevice,
+  enableDemo,
   fetchButtonState,
   fetchFrameLog,
+  listDevices,
   pingDevice,
+  type DeviceDto,
   type FrameLogDto,
 } from "./bridge";
 
@@ -23,6 +27,10 @@ export function App() {
   const [pingResult, setPingResult] = useState<string | null>(null);
   const [frames, setFrames] = useState<FrameLogDto[]>([]);
   const [buttons, setButtons] = useState(0);
+  const [devices, setDevices] = useState<DeviceDto[]>([]);
+  const [selected, setSelected] = useState("");
+  const [demoActive, setDemoActive] = useState(false);
+  const [connMsg, setConnMsg] = useState<string | null>(null);
   const t = strings[lang];
 
   const ping = useCallback(async () => {
@@ -61,6 +69,43 @@ export function App() {
 
       <section className="panel" aria-label={t.device}>
         <h1 className="panel-title">{t.device}</h1>
+        <div className="conn-row">
+          <select
+            aria-label={t.connect}
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+          >
+            <option value="">{t.scan}…</option>
+            {devices.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name || d.id} ({d.rssi ?? "?"} dBm)
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => void listDevices().then(setDevices)}
+          >
+            {t.scan}
+          </button>
+          <button
+            type="button"
+            className="primary"
+            disabled={!selected}
+            onClick={() => void connectDevice(selected).then(setConnMsg)}
+          >
+            {t.connect}
+          </button>
+          <button
+            type="button"
+            onClick={() => void enableDemo().then(() => setDemoActive(true))}
+          >
+            {t.demoMode}
+          </button>
+        </div>
+        {demoActive ? <p className="demo-note muted">{t.demoActive}</p> : null}
+        {connMsg ? <p className="mono">{connMsg}</p> : null}
+        {devices.length === 0 ? <p className="muted">{t.noDevices}</p> : null}
         <p className="muted">{t.demoNote}</p>
         {pingResult ? <p className="mono">{pingResult}</p> : null}
         <ul className="facts">

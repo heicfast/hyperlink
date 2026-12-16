@@ -47,3 +47,7 @@ button.primary:active { transform: translateY(1px); }
 .dir { width: 34px; text-align: center; font-weight: 700; }
 .dir-tx { color: var(--accent); }
 .dir-rx { color: var(--muted); }
+/* Connection controls */
+.conn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.conn-row select { flex: 1 1 180px; }
+.demo-note { font-size: 12px; margin-top: 6px; }

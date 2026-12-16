@@ -1519,9 +1519,11 @@ name = "hyperlink-desktop"
 version = "0.1.0"
 dependencies = [
  "hl-app-core",
+ "hl-transport",
  "serde",
  "tauri",
  "tauri-build",
+ "tokio",
 ]
 
 [[package]]

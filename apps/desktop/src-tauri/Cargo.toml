@@ -11,11 +11,18 @@ default-run = "hyperlink-desktop"
 name = "hyperlink_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[features]
+# Real BLE backend (btleplug). The shipping installer builds with this
+# on; without it only the explicit demo simulator is available.
+ble = ["dep:hl-transport", "hl-transport/ble"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
 hl-app-core = { path = "../../../crates/hl-app-core" }
+hl-transport = { path = "../../../crates/hl-transport", optional = true }
+tokio = { workspace = true }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 

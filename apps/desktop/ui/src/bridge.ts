@@ -45,3 +45,33 @@ export async function fetchAppVersion(): Promise<string> {
     return "0.0.0-browser";
   }
 }
+
+export interface DeviceDto {
+  id: string;
+  name: string;
+  rssi: number | null;
+}
+
+export async function enableDemo(): Promise<string> {
+  try {
+    return await invoke<string>("enable_demo");
+  } catch {
+    return "demo: backend not available in browser";
+  }
+}
+
+export async function listDevices(): Promise<DeviceDto[]> {
+  try {
+    return await invoke<DeviceDto[]>("list_devices");
+  } catch {
+    return [];
+  }
+}
+
+export async function connectDevice(id: string): Promise<string> {
+  try {
+    return await invoke<string>("connect_device", { id });
+  } catch (e) {
+    return `connect failed: ${String(e)}`;
+  }
+}
