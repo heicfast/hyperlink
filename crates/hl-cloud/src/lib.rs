@@ -404,6 +404,15 @@ pub struct AppVersion {
     /// Version code.
     #[serde(default)]
     pub version_code: String,
+    /// Version name (evidence `bean/VersionTestBean.java`; live: "3.73").
+    #[serde(default)]
+    pub version_name: String,
+    /// Representative version code.
+    #[serde(default)]
+    pub version_code_rep: String,
+    /// Version type label.
+    #[serde(default)]
+    pub version_type: String,
 }
 
 /// Deserialize an i64 that the live service may also send as a string
