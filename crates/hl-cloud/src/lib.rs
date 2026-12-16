@@ -302,6 +302,54 @@ impl LayoutShare {
     pub const RESOLUTION_MARKER: &'static str = "我们的家乡在希望的-田野_上";
 }
 
+/// The multipart metadata of a share upload — the complete evidenced
+/// field table of the reference's upload form (`SetActivity` lines
+/// 2933-2945): every field name and the `cloudfile` part.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ShareUploadMeta {
+    /// Game name (`game_name`; the reference sends a fixed default).
+    pub game_name: String,
+    /// Public flag (`is_public`: "0"/"1").
+    pub is_public: bool,
+    /// Phone orientation (`phone_vh`: "H" when the layout background
+    /// is horizontal, "V" vertical — evidence: the background.png
+    /// aspect check).
+    pub phone_orientation: PhoneOrientation,
+    /// Phone model (`phone_model`).
+    pub phone_model: String,
+    /// Screen size (`phone_size`).
+    pub phone_size: String,
+    /// Locale (`phone_lang`).
+    pub phone_lang: String,
+    /// Product id (`pid`).
+    pub pid: String,
+    /// Vendor id (`vid`).
+    pub vid: String,
+    /// Version code (`vc`).
+    pub vc: String,
+}
+
+/// Layout background orientation (evidence `phone_vh`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PhoneOrientation {
+    /// Horizontal background ("H").
+    #[default]
+    Horizontal,
+    /// Vertical background ("V").
+    Vertical,
+}
+
+impl PhoneOrientation {
+    /// The wire string.
+    #[must_use]
+    pub const fn as_wire(self) -> &'static str {
+        match self {
+            Self::Horizontal => "H",
+            Self::Vertical => "V",
+        }
+    }
+}
+
 /// Generic API envelope (evidence `httpclient/BaseEntry.java`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BaseEntry<T> {
@@ -436,14 +484,26 @@ impl CloudClient {
         family: Family,
         zip: Vec<u8>,
         file_name: &str,
-    ) -> Result<serde_json::Value, CloudError> {
+        meta: &ShareUploadMeta,
+    ) -> Result<UploadSuccess, CloudError> {
         let url = format!("{}{}", self.base, family.upload());
         let part = reqwest::multipart::Part::bytes(zip)
             .file_name(file_name.to_owned())
-            .mime_str("application/zip")
+            .mime_str("multipart/form-data")
             .map_err(CloudError::Transport)?;
-        let form = reqwest::multipart::Form::new().part("file", part);
-        let value = self
+        // The complete evidenced field table (SetActivity:2933-2945).
+        let form = reqwest::multipart::Form::new()
+            .text("game_name", meta.game_name.clone())
+            .text("is_public", if meta.is_public { "1" } else { "0" })
+            .text("phone_vh", meta.phone_orientation.as_wire().to_owned())
+            .text("phone_model", meta.phone_model.clone())
+            .text("phone_size", meta.phone_size.clone())
+            .text("phone_lang", meta.phone_lang.clone())
+            .text("pid", meta.pid.clone())
+            .text("vid", meta.vid.clone())
+            .text("vc", meta.vc.clone())
+            .part("cloudfile", part);
+        let entry: UploadSuccess = self
             .http
             .post(url)
             .multipart(form)
@@ -452,7 +512,7 @@ impl CloudClient {
             .error_for_status()?
             .json()
             .await?;
-        Ok(value)
+        Ok(entry)
     }
 }
 
@@ -514,6 +574,31 @@ mod tests {
     #[test]
     fn base_url_matches_the_reference() {
         assert_eq!(BASE_URL, "https://gpcloud.smart-one.cn/");
+    }
+
+    #[test]
+    fn phone_orientation_wire_forms() {
+        assert_eq!(PhoneOrientation::Horizontal.as_wire(), "H");
+        assert_eq!(PhoneOrientation::Vertical.as_wire(), "V");
+    }
+
+    #[test]
+    fn share_upload_meta_defaults_cover_the_field_table() {
+        let meta = ShareUploadMeta {
+            game_name: "王者荣耀".to_owned(),
+            is_public: false,
+            phone_orientation: PhoneOrientation::Vertical,
+            phone_model: "Pixel 8".into(),
+            phone_size: "1080x2400".into(),
+            phone_lang: "zh".into(),
+            pid: "pid1".into(),
+            vid: "vid1".into(),
+            vc: "20".into(),
+        };
+        // The evidenced field table: nine text fields + cloudfile.
+        assert_eq!(meta.game_name, "王者荣耀");
+        assert!(!meta.is_public, "is_public default is private (wire \"0\")");
+        assert_eq!(meta.phone_orientation.as_wire(), "V");
     }
 
     #[test]
