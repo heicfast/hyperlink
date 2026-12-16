@@ -130,6 +130,178 @@ pub struct OtaVersion {
     pub vid: String,
 }
 
+/// One shared layout entry (evidence `bean/AddCloudBean.java`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ShareEntry {
+    /// Creation timestamp.
+    #[serde(default)]
+    pub created_at: i64,
+    /// Download URL.
+    #[serde(default)]
+    pub download_url: String,
+    /// File base path.
+    #[serde(default)]
+    pub file_base_path: String,
+    /// File name.
+    #[serde(default)]
+    pub file_name: String,
+    /// Real file name.
+    #[serde(default)]
+    pub file_real_name: String,
+    /// File size.
+    #[serde(default)]
+    pub file_size: String,
+    /// Game name.
+    #[serde(default)]
+    pub game_name: String,
+    /// Entry id.
+    #[serde(default)]
+    pub id: i64,
+    /// Deleted flag.
+    #[serde(default)]
+    pub is_del: i32,
+    /// Public flag.
+    #[serde(default)]
+    pub is_public: i32,
+    /// Language.
+    #[serde(default)]
+    pub lang: String,
+}
+
+/// Paged share-list response (evidence `bean/CloudDataBean.java`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ShareList {
+    /// Entries.
+    #[serde(default)]
+    pub data: Vec<ShareEntry>,
+    /// Page limit.
+    #[serde(default)]
+    pub limit: String,
+    /// Page number.
+    #[serde(default)]
+    pub page: String,
+    /// Total entries.
+    #[serde(default)]
+    pub total: i32,
+}
+
+/// Upload success (evidence `bean/UpZipSuccessBean.java`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct UploadSuccess {
+    /// Creation timestamp.
+    #[serde(default)]
+    pub created_at: i64,
+    /// Download URL.
+    #[serde(default)]
+    pub download_url: String,
+    /// File name.
+    #[serde(default)]
+    pub file_name: String,
+    /// Real file name.
+    #[serde(default)]
+    pub file_real_name: String,
+    /// File size.
+    #[serde(default)]
+    pub file_size: String,
+    /// Game name.
+    #[serde(default)]
+    pub game_name: String,
+    /// Public flag.
+    #[serde(default)]
+    pub is_public: i32,
+    /// Language.
+    #[serde(default)]
+    pub lang: String,
+    /// MDF checksum.
+    #[serde(default)]
+    pub mdf: String,
+    /// Device model.
+    #[serde(default)]
+    pub model: String,
+}
+
+/// App version check response (evidence `bean/VersionTestBean.java`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct AppVersion {
+    /// Update description.
+    #[serde(default)]
+    pub description: String,
+    /// Download URL.
+    #[serde(default)]
+    pub download_url: String,
+    /// Display file name.
+    #[serde(default)]
+    pub file_display_name: String,
+    /// File name.
+    #[serde(default)]
+    pub file_name: String,
+    /// File size.
+    #[serde(default)]
+    pub file_size: i64,
+    /// Force-update flag.
+    #[serde(default)]
+    pub is_force: i32,
+    /// Product name.
+    #[serde(default)]
+    pub product_name: String,
+    /// Update time.
+    #[serde(default)]
+    pub update_time: String,
+    /// Version.
+    #[serde(default, rename = "v")]
+    pub version: String,
+    /// Version code.
+    #[serde(default)]
+    pub version_code: String,
+}
+
+/// The layout-share JSON document the reference serialises for cloud
+/// storage (evidence `util/f.a` → `CloundData`): every field is a
+/// per-chunk byte list of the already-encoded wire chunks.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct LayoutShare {
+    /// Button-map chunks (cmd `0x18` batches).
+    #[serde(default)]
+    pub locations: Vec<Vec<u8>>,
+    /// 3D-geometry chunks (cmd `0x1A` records).
+    #[serde(rename = "_$3DLocations", default)]
+    pub locations_3d: Vec<Vec<u8>>,
+    /// Turbo chunks (cmd `0x25` batches).
+    #[serde(default)]
+    pub turbo_data: Vec<Vec<u8>>,
+    /// Press-gun records (cmd `0x24`).
+    #[serde(default)]
+    pub pressure_gun_data: Vec<Vec<u8>>,
+    /// Slide-screen chunks (cmd `0x26`).
+    #[serde(default)]
+    pub sliding_screen_data: Vec<Vec<u8>>,
+    /// Macro chunks per slot (cmd `0x27`).
+    #[serde(default)]
+    pub macro_data: Vec<Vec<Vec<u8>>>,
+    /// Macro press-trigger data.
+    #[serde(default)]
+    pub macro_press_trigger_data: Vec<u8>,
+    /// Layout name.
+    #[serde(default)]
+    pub name: String,
+    /// Storage path.
+    #[serde(default)]
+    pub path: String,
+    /// Product id.
+    #[serde(default)]
+    pub pid: String,
+    /// The reference's fixed marker string (f.a writes it verbatim).
+    #[serde(default)]
+    pub resolution: String,
+}
+
+impl LayoutShare {
+    /// The reference's fixed `resolution` marker (evidence `f.a`:
+    /// `setResolution("我们的家乡在希望的-田野_上")`).
+    pub const RESOLUTION_MARKER: &'static str = "我们的家乡在希望的-田野_上";
+}
+
 /// Generic API envelope (evidence `httpclient/BaseEntry.java`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BaseEntry<T> {
@@ -198,6 +370,58 @@ impl CloudClient {
             .json()
             .await?;
         Ok(entry.data)
+    }
+
+    /// Query the app version (GET `g/admin/app_version`; evidence
+    /// `AllApi.getVersion(t, version, lang)`).
+    ///
+    /// # Errors
+    /// [`CloudError::Transport`] on network or decode failures.
+    pub async fn app_version(
+        &self,
+        t: &str,
+        version: i32,
+        lang: &str,
+    ) -> Result<AppVersion, CloudError> {
+        let url = format!("{}g/admin/app_version", self.base);
+        let entry: BaseEntry<AppVersion> = self
+            .http
+            .get(url)
+            .query(&[("t", t), ("version", &version.to_string()), ("lang", lang)])
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await?;
+        Ok(entry.data)
+    }
+
+    /// List shared layouts of a family (POST share-list endpoint;
+    /// evidence `AllApi.addShareCloud`). The request body shape is
+    /// still U-11 (reference posts a JSON body; paging rides the
+    /// response envelope).
+    ///
+    /// # Errors
+    /// [`CloudError::Transport`] on network failures or an error
+    /// status.
+    pub async fn share_list(
+        &self,
+        family: Family,
+        page: u32,
+        limit: u32,
+    ) -> Result<ShareList, CloudError> {
+        let url = format!("{}{}", self.base, family.share_list());
+        let body = serde_json::json!({ "page": page, "limit": limit });
+        let list: ShareList = self
+            .http
+            .post(url)
+            .json(&body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await?;
+        Ok(list)
     }
 
     /// Upload a zipped layout to the family's endpoint as
@@ -290,5 +514,48 @@ mod tests {
     #[test]
     fn base_url_matches_the_reference() {
         assert_eq!(BASE_URL, "https://gpcloud.smart-one.cn/");
+    }
+
+    #[test]
+    fn share_list_bean_decodes_reference_fields() {
+        let json = r#"{
+            "data": [{
+                "id": 7, "game_name": "G", "file_name": "f.zip",
+                "download_url": "https://x/f.zip", "is_public": 1
+            }],
+            "limit": "10", "page": "1", "total": 1
+        }"#;
+        let list: ShareList = serde_json::from_str(json).expect("decodes");
+        assert_eq!(list.total, 1);
+        assert_eq!(list.data.len(), 1, "entry count");
+        let first = list.data.first().expect("first entry");
+        assert_eq!(first.id, 7);
+        assert_eq!(first.game_name, "G");
+    }
+
+    #[test]
+    fn app_version_bean_decodes_reference_fields() {
+        let json = r#"{
+            "description": "d", "download_url": "u", "file_name": "f",
+            "file_size": 12345, "is_force": 0, "v": "2.0.0",
+            "version_code": "20"
+        }"#;
+        let v: AppVersion = serde_json::from_str(json).expect("decodes");
+        assert_eq!(v.version, "2.0.0");
+        assert_eq!(v.file_size, 12345);
+    }
+
+    #[test]
+    fn layout_share_serialises_the_reference_shape() {
+        let share = LayoutShare {
+            locations: vec![vec![1, 2, 3]],
+            turbo_data: vec![vec![4, 5]],
+            resolution: LayoutShare::RESOLUTION_MARKER.to_owned(),
+            ..Default::default()
+        };
+        let json = serde_json::to_string(&share).expect("serialises");
+        assert!(json.contains("_$3DLocations"), "3D field name");
+        assert!(json.contains("macroPressTriggerData"), "trigger field");
+        assert!(json.contains("slidingScreenData"), "slide field");
     }
 }
