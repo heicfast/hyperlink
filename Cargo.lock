@@ -1326,6 +1326,7 @@ name = "hl-app-core"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "hl-mapping",
  "hl-protocol",
  "hl-sim",
  "hl-transport",
@@ -1382,6 +1383,7 @@ dependencies = [
 name = "hl-sim"
 version = "0.1.0"
 dependencies = [
+ "hl-mapping",
  "hl-protocol",
  "proptest",
  "thiserror 2.0.21",

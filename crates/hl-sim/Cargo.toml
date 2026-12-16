@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 [dependencies]
+hl-mapping = { workspace = true }
 hl-protocol = { workspace = true }
 thiserror = { workspace = true }
 [dev-dependencies]

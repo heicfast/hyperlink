@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 hl-protocol = { workspace = true }
+hl-mapping = { workspace = true }
 hl-sim = { workspace = true }
 hl-transport = { workspace = true }
 async-trait = { workspace = true }

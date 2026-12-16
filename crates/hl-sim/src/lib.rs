@@ -8,9 +8,15 @@
 
 use std::collections::HashMap;
 
+use hl_mapping::ck_layout::{
+    Button3DRecord, ButtonRecord, MacroPoint, SlideScreenRecord, TurboRecord,
+};
 use hl_protocol::command::CommandId;
 use hl_protocol::frame::Frame;
 use hl_protocol::wire::{decode_wire, encode_wire};
+
+/// The phase-trigger parameter (matches the editor flow; `0xC0`).
+const PHASE_TRIGGER: u8 = 192;
 
 /// What the simulator did with one incoming wire frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,6 +47,10 @@ pub struct DeviceState {
     pub button_map_records: u8,
     /// Layout count (`0x9A` count form).
     pub layout_count: u8,
+    /// Turbo record count (`0xA5` count form).
+    pub turbo_records: u8,
+    /// Slide-screen record count (`0xA6` count form).
+    pub slide_records: u8,
     /// Op writes (`0xB0`) recorded as address → value.
     pub settings: HashMap<u8, u8>,
 }
@@ -54,6 +64,8 @@ impl Default for DeviceState {
             name: "Hyperlink Sim".to_owned(),
             button_map_records: 6,
             layout_count: 2,
+            turbo_records: 5,
+            slide_records: 2,
             settings: HashMap::new(),
         }
     }
@@ -162,68 +174,117 @@ impl DeviceSim {
         Self::reply_with(request, &[1, value])
     }
 
-    /// Button-map query: offset 0 reports the record count (normal
-    /// form `[1, count]`); other offsets carry three 5-byte records
-    /// (stream form — 15 data bytes).
+    /// Button-map query: the phase trigger (192) answers with the
+    /// count form `[1, count]`; record offsets carry three 5-byte
+    /// records per request (evidence `V(192)` + `H0`).
     fn button_map_reply(&self, request: &Frame) -> SimAction {
         let offset = request.payload.first().copied().unwrap_or(0);
-        let payload = if offset == 0 {
+        let payload = if offset == PHASE_TRIGGER {
             vec![1, self.state.button_map_records]
         } else {
-            let base = offset.wrapping_mul(5);
-            (0..15u8).map(|i| base.wrapping_add(i)).collect()
+            let mut out = Vec::new();
+            for i in 0..3u8 {
+                let r = ButtonRecord {
+                    button_one: offset.wrapping_mul(3).wrapping_add(i),
+                    button_two: 0,
+                    x: 100 * u16::from(i + 1),
+                    y: 200 * u16::from(i + 1),
+                };
+                out.extend_from_slice(&r.encode());
+            }
+            out
         };
         Self::reply_with(request, &payload)
     }
 
-    /// Layout query: index 192 is the phase trigger and answers with
-    /// the count form; layout indices answer with 3D data (first byte
-    /// = 128 + index, per reference `C0`).
+    /// Layout query: the phase trigger answers with the count form;
+    /// layout indices answer with a full 8-byte 3D record (first byte
+    /// = `index | 128`, per reference `C0`).
     fn layout_reply(&self, request: &Frame) -> SimAction {
         let index = request.payload.first().copied().unwrap_or(0);
-        let payload = if index == 192 {
+        let payload = if index == PHASE_TRIGGER {
             vec![1, self.state.layout_count]
         } else {
-            vec![index.wrapping_add(128), 0x11, 0x22, 0x33]
+            let rec = Button3DRecord {
+                index,
+                sensitivity: 32,
+                x: 600,
+                y: 1100,
+                radius: 250,
+            };
+            rec.encode(false).to_vec()
         };
         Self::reply_with(request, &payload)
     }
 
-    /// Turbo query: phase trigger vs per-button turbo data.
+    /// Turbo query: the phase trigger answers with the count; record
+    /// offsets carry five 3-byte turbo records per request (evidence
+    /// `a0(i)` stride 5 + `y0`/`R0`).
     fn turbo_reply(&self, request: &Frame) -> SimAction {
         let index = request.payload.first().copied().unwrap_or(0);
-        let payload = if index == 192 {
-            vec![1, self.state.layout_count]
+        let payload = if index == PHASE_TRIGGER {
+            vec![1, self.state.turbo_records]
         } else {
-            vec![index.wrapping_add(128), 0x0A]
+            let mut out = Vec::new();
+            for i in 0..5u8 {
+                let rec = TurboRecord {
+                    index: index.wrapping_add(i),
+                    enabled: true,
+                    keep_time: 40,
+                    interval_time: 10,
+                };
+                out.extend_from_slice(&rec.encode());
+            }
+            out
         };
         Self::reply_with(request, &payload)
     }
 
-    /// Slide-screen query: phase trigger vs per-button data
-    /// (index = low 5 bits of the first byte).
+    /// Slide-screen query: the phase trigger answers with the count;
+    /// indices answer with a full 8-byte slide record (evidence
+    /// `Z(i)`/`Q0`).
     fn slide_screen_reply(&self, request: &Frame) -> SimAction {
         let index = request.payload.first().copied().unwrap_or(0);
-        let payload = if index == 192 {
-            vec![1, self.state.button_map_records]
+        let payload = if index == PHASE_TRIGGER {
+            vec![1, self.state.slide_records]
         } else {
-            vec![index & 0x1F, 0x55, 0x66]
+            let rec = SlideScreenRecord {
+                index,
+                enabled: true,
+                repeat: false,
+                synchronization: false,
+                wait_time1: 10,
+                duration_time1: 20,
+                wait_time2: 30,
+                duration_time2: 40,
+                x2: 1000,
+                y2: 2000,
+            };
+            rec.encode().to_vec()
         };
         Self::reply_with(request, &payload)
     }
 
-    /// Macro query: slot 192 answers with a 9-byte enumeration header;
-    /// slots answer with (slot, 5-byte record) data.
+    /// Macro query: the phase trigger answers with a 9-byte
+    /// enumeration header (slot 1 flagged, slot 2 plain, terminator);
+    /// slots answer with two 5-byte macro-point records (evidence
+    /// `I0`/`K0`).
     fn macro_reply(request: &Frame) -> SimAction {
         let slot = request.payload.first().copied().unwrap_or(0);
-        let payload = if slot == 192 {
-            // Header: byte 1 = first entry (slot 1, flagged), byte 2 =
-            // slot 2, byte 3 = terminator.
+        let payload = if slot == PHASE_TRIGGER {
             vec![0, 0x81, 0x02, 0, 0, 0, 0, 0, 0]
         } else {
-            let mut p = vec![slot & 0x1F];
-            p.extend_from_slice(&[1, 2, 3, 4, 5]);
-            p
+            let mut out = Vec::new();
+            for i in 0..2u16 {
+                let p = MacroPoint {
+                    wait_time: 10,
+                    duration_time: 20,
+                    x: 300 + i * 100,
+                    y: 600 + i * 100,
+                };
+                out.extend_from_slice(&p.encode());
+            }
+            out
         };
         Self::reply_with(request, &payload)
     }
@@ -342,16 +403,18 @@ mod tests {
     }
 
     #[test]
-    fn button_map_count_then_records() {
+    fn button_map_trigger_then_records() {
         let mut sim = DeviceSim::new();
         let n = sim.state().button_map_records;
-        // Offset 0: count form.
-        let frame = first_frame(&talk(&mut sim, &Command::ReadButtonMap { offset: 0 }));
+        // The phase trigger answers with the count form.
+        let frame = first_frame(&talk(&mut sim, &Command::ReadButtonMap { offset: 192 }));
         assert_eq!(frame.payload, vec![1, n]);
-        // Offset 1: three 5-byte records, stream form.
-        let frame = first_frame(&talk(&mut sim, &Command::ReadButtonMap { offset: 1 }));
+        // Record offsets answer with three 5-byte records (stream
+        // form — 15 data bytes).
+        let frame = first_frame(&talk(&mut sim, &Command::ReadButtonMap { offset: 0 }));
         assert_eq!(frame.payload.len(), 15);
-        assert_eq!(frame.payload[0], 5); // base = offset * 5
+        let rec = ButtonRecord::decode(&frame.payload[0..5]).expect("record decodes");
+        assert_eq!(rec.button_one, 0); // first record of batch 0
     }
 
     #[test]
@@ -360,9 +423,14 @@ mod tests {
         let s = sim.state().layout_count;
         let frame = first_frame(&talk(&mut sim, &Command::ReadLayout { index: 192 }));
         assert_eq!(frame.payload, vec![1, s]);
-        // Per-index query: 3D data with the button byte at 128 + index.
+        // Per-index query: a full 8-byte 3D record, first byte
+        // 128 + index.
         let frame = first_frame(&talk(&mut sim, &Command::ReadLayout { index: 2 }));
-        assert_eq!(frame.payload, vec![130, 0x11, 0x22, 0x33]);
+        assert_eq!(frame.payload.len(), 8);
+        assert_eq!(frame.payload[0], 130);
+        let rec = Button3DRecord::decode(&frame.payload).expect("decodes");
+        assert_eq!(rec.index, 2);
+        assert_eq!(rec.sensitivity, 32);
     }
 
     #[test]
@@ -376,6 +444,7 @@ mod tests {
             },
         ));
         assert_eq!(frame.payload.len(), 9);
+        assert_eq!(frame.payload[1], 0x81); // slot 1, flagged
         let frame = first_frame(&talk(
             &mut sim,
             &Command::ReadMacro {
@@ -383,7 +452,11 @@ mod tests {
                 second: None,
             },
         ));
-        assert_eq!(frame.payload, vec![1, 1, 2, 3, 4, 5]);
+        // Two 5-byte macro-point records.
+        assert_eq!(frame.payload.len(), 10);
+        let p = MacroPoint::decode(&frame.payload[0..5]).expect("point decodes");
+        assert_eq!(p.wait_time, 10);
+        assert_eq!(p.x, 300);
     }
 
     #[test]

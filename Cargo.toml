@@ -21,6 +21,7 @@ rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
+hl-mapping = { path = "crates/hl-mapping" }
 hl-protocol = { path = "crates/hl-protocol" }
 hl-transport = { path = "crates/hl-transport" }
 async-trait = "0.1"

@@ -18,6 +18,7 @@ use hl_protocol::wire::{decode_wire, encode_wire};
 use hl_sim::DeviceSim;
 use tokio::sync::Mutex;
 
+pub mod editor;
 pub mod session;
 pub mod simlink;
 
