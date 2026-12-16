@@ -44,15 +44,19 @@ jobs:
       - name: Locate installed app
         shell: pwsh
         run: |
-          $candidates = @(
-            "$env:LOCALAPPDATA\Hyperlink\Hyperlink.exe",
-            "$env:ProgramFiles\Hyperlink\Hyperlink.exe",
-            "${env:ProgramFiles(x86)}\Hyperlink\Hyperlink.exe"
-          )
-          $exe = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $exe) { throw "Hyperlink.exe not found in any install location" }
-          Write-Host "app: $exe"
-          Add-Content -Path $env:GITHUB_ENV -Value "HL_EXE=$exe"
+          # Diagnostics first: show what the installer created.
+          Write-Host "=== LOCALAPPDATA entries (Hyperlink*) ==="
+          Get-ChildItem $env:LOCALAPPDATA -Filter "Hyperlink*" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          Get-ChildItem "$env:LOCALAPPDATA\Programs" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "=== Program Files entries (Hyperlink*) ==="
+          Get-ChildItem $env:ProgramFiles, ${env:ProgramFiles(x86)} -Filter "Hyperlink*" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          # Robust search: whatever the install mode picked.
+          $exe = Get-ChildItem -Path $env:LOCALAPPDATA, $env:ProgramFiles, ${env:ProgramFiles(x86)} `
+            -Recurse -Filter "Hyperlink.exe" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $exe) { throw "Hyperlink.exe not found anywhere under LOCALAPPDATA/Program Files" }
+          Write-Host "app: $($exe.FullName)"
+          Add-Content -Path $env:GITHUB_ENV -Value "HL_EXE=$($exe.FullName)"
 
       - name: Launch, monitor, verify frontend mounted
         shell: pwsh
