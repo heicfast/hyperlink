@@ -13,6 +13,10 @@ import {
   writeSetting,
   type DeviceDto,
   type FrameLogDto,
+  type LayoutRecordsDto,
+  type OtaCheckDto,
+  loadLayoutRecords,
+  otaCheck,
   uploadLayoutRoundTrip,
 } from "./bridge";
 
@@ -40,6 +44,8 @@ export function App() {
   const [settingValue, setSettingValue] = useState(4);
   const [settingResult, setSettingResult] = useState<string | null>(null);
   const [uploadResult, setUploadResult] = useState<string | null>(null);
+  const [layout, setLayout] = useState<LayoutRecordsDto | null>(null);
+  const [ota, setOta] = useState<OtaCheckDto | null>(null);
   const t = strings[lang];
 
   const refreshName = useCallback(async () => {
@@ -62,6 +68,15 @@ export function App() {
       r ? t.uploadDone.replace("{s}", String(r.steps)).replace("{a}", String(r.acked)) : t.noDevice,
     );
   }, [t.noDevice, t.uploadDone]);
+
+  const doLoadLayout = useCallback(async () => {
+    const r = await loadLayoutRecords();
+    setLayout(r);
+  }, []);
+
+  const doOtaCheck = useCallback(async () => {
+    setOta(await otaCheck());
+  }, []);
 
   const ping = useCallback(async () => {
     setPingResult(await pingDevice());
@@ -192,6 +207,79 @@ export function App() {
           </button>
           {uploadResult ? <span className="mono">{uploadResult}</span> : null}
         </div>
+      </section>
+
+      <section className="panel" aria-label={t.layoutTitle}>
+        <h1 className="panel-title">{t.layoutTitle}</h1>
+        <p className="muted">{t.layoutNote}</p>
+        <div className="settings-row">
+          <button type="button" onClick={() => void doLoadLayout()}>
+            {t.layoutLoad}
+          </button>
+          <button type="button" className="primary" onClick={() => void doUploadRoundTrip()}>
+            {t.layoutApply}
+          </button>
+        </div>
+        {layout ? (
+          <>
+            <p className="mono">
+              {t.layoutCounts
+                .replace("{b}", String(layout.buttons.length))
+                .replace("{g}", String(layout.geometry))
+                .replace("{t}", String(layout.turbo))
+                .replace("{s}", String(layout.slide_screen))
+                .replace("{p}", String(layout.press_gun))}
+            </p>
+            <div className="table-wrap">
+              <table className="log-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{t.layoutKey}</th>
+                    <th scope="col">{t.layoutRecord}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {layout.buttons.map((b) => (
+                    <tr key={b.index}>
+                      <td className="mono">{b.index}</td>
+                      <td className="mono">0x{b.key.toString(16).toUpperCase()}</td>
+                      <td className="mono">{b.hex}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {layout.macros.length > 0 ? (
+              <p className="mono">
+                {t.layoutMacros}{" "}
+                {layout.macros.map((m) => `#${m.slot}: ${m.points}pts`).join("  ")}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p className="muted">{t.layoutEmpty}</p>
+        )}
+      </section>
+
+      <section className="panel" aria-label={t.otaTitle}>
+        <h1 className="panel-title">{t.otaTitle}</h1>
+        <p className="muted">{t.otaNote}</p>
+        <div className="settings-row">
+          <button type="button" onClick={() => void doOtaCheck()}>
+            {t.otaCheck}
+          </button>
+        </div>
+        {ota ? (
+          <p className="mono">
+            {ota.update_available
+              ? t.otaFound
+                  .replace("{p}", ota.product ?? "?")
+                  .replace("{v}", ota.version ?? "?")
+                  .replace("{f}", ota.file_name ?? "?")
+              : `${t.otaNone} (${ota.status})`}
+          </p>
+        ) : null}
       </section>
 
       <section className="panel" aria-label={t.keyTest}>

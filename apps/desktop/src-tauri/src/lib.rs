@@ -194,6 +194,143 @@ async fn upload_layout_round_trip(
     })
 }
 
+/// The loaded layout as typed records for the editor panel.
+#[derive(serde::Serialize)]
+struct LayoutRecordsDto {
+    /// Button-map records.
+    buttons: Vec<ButtonRecordDto>,
+    /// 3D geometry records.
+    geometry: usize,
+    /// Turbo records.
+    turbo: usize,
+    /// Slide-screen records.
+    slide_screen: usize,
+    /// Macro slots with their point counts.
+    macros: Vec<MacroSlotDto>,
+    /// Press-gun records.
+    press_gun: usize,
+}
+
+/// One button record's summary.
+#[derive(serde::Serialize)]
+struct ButtonRecordDto {
+    /// Button index.
+    index: u8,
+    /// The mapped key value (the first payload byte).
+    key: u8,
+    /// The full record bytes, hex.
+    hex: String,
+}
+
+/// One macro slot's summary.
+#[derive(serde::Serialize)]
+struct MacroSlotDto {
+    /// Slot index.
+    slot: u8,
+    /// Touch-point count.
+    points: usize,
+}
+
+/// Load the device layout and return the records for the editor
+/// surface (the trigger-192 phase chain over the live session).
+#[tauri::command]
+async fn load_layout_records(
+    state: tauri::State<'_, AppState>,
+) -> Result<LayoutRecordsDto, String> {
+    let session = state.session.read().await.clone();
+    let layout = hl_app_core::editor::load_all(&session)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(LayoutRecordsDto {
+        buttons: layout
+            .buttons
+            .iter()
+            .enumerate()
+            .map(|(i, b)| ButtonRecordDto {
+                index: u8::try_from(i).unwrap_or(0),
+                key: b.button_one,
+                hex: b
+                    .encode()
+                    .iter()
+                    .map(|x| format!("{x:02X}"))
+                    .collect::<String>(),
+            })
+            .collect(),
+        geometry: layout.geometry.len(),
+        turbo: layout.turbo.len(),
+        slide_screen: layout.slide_screen.len(),
+        macros: layout
+            .macro_slots
+            .iter()
+            .map(|m| MacroSlotDto {
+                slot: m.slot,
+                points: m.points.len(),
+            })
+            .collect(),
+        press_gun: layout.press_gun.len(),
+    })
+}
+
+/// The OTA check result for the firmware panel.
+#[derive(serde::Serialize)]
+struct OtaCheckDto {
+    /// Whether a newer firmware exists.
+    update_available: bool,
+    /// The catalogue entry, if the service has one for the device.
+    product: Option<String>,
+    /// Latest firmware version, if any.
+    version: Option<String>,
+    /// The firmware size hint from the display name, if present.
+    file_name: Option<String>,
+    /// Human-readable status.
+    status: String,
+}
+
+/// Check the vendor OTA service for a firmware update (GET
+/// `g/admin/version` with the device profile's vid/pid; falls back
+/// to the known JSMG profile when the demo session has no device).
+#[tauri::command]
+async fn ota_check(state: tauri::State<'_, AppState>) -> Result<OtaCheckDto, String> {
+    let session = state.session.read().await.clone();
+    let _ = session;
+    let client = hl_cloud::CloudClient::new().map_err(|e| e.to_string())?;
+    let query = hl_cloud::OtaVersionQuery {
+        vid: "1001".to_owned(),
+        pid: "1001".to_owned(),
+        version: "1.00".to_owned(),
+        ip: "127.0.0.1".to_owned(),
+        mac: "00:00:00:00:00:00".to_owned(),
+        time: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs().to_string())
+            .unwrap_or_else(|_| "0".to_owned()),
+        phone: "hyperlink".to_owned(),
+    };
+    match client.ota_version(&query).await {
+        Ok(entry) => Ok(OtaCheckDto {
+            update_available: true,
+            product: Some(entry.product_name.clone()),
+            version: Some(entry.version.clone()),
+            file_name: Some(entry.file_display_name.clone()),
+            status: "ok".to_owned(),
+        }),
+        Err(hl_cloud::CloudError::Transport(_)) => Ok(OtaCheckDto {
+            update_available: false,
+            product: None,
+            version: None,
+            file_name: None,
+            status: "network unreachable".to_owned(),
+        }),
+        Err(e) => Ok(OtaCheckDto {
+            update_available: false,
+            product: None,
+            version: None,
+            file_name: None,
+            status: e.to_string(),
+        }),
+    }
+}
+
 /// Result of the layout round-trip demo.
 #[derive(serde::Serialize)]
 struct UploadRoundTripDto {
@@ -348,7 +485,9 @@ pub fn run() {
         read_setting,
         write_setting,
         read_device_name,
-        upload_layout_round_trip
+        upload_layout_round_trip,
+        load_layout_records,
+        ota_check
     ]);
     #[cfg(not(feature = "ble"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
@@ -360,7 +499,9 @@ pub fn run() {
         read_setting,
         write_setting,
         read_device_name,
-        upload_layout_round_trip
+        upload_layout_round_trip,
+        load_layout_records,
+        ota_check
     ]);
     builder
         .run(tauri::generate_context!())

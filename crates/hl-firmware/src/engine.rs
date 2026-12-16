@@ -1,359 +1,240 @@
-//! OTA transfer state machine (Spec: PROTO-0006).
+//! OTA transfer engine — the `s1.u` port (evidence `s1/u.java`,
+//! `s1/b.java`, `s1/c.java`, `s1/d.java`; EV-F-01..05).
 //!
-//! A typed, transition-checked client-side engine. It decides *what to
-//! send next* and validates *what arrives back*; the actual link I/O is
-//! driven by the caller (session layer), which keeps this pure and
-//! fault-injection-testable without hardware.
+//! A typed client-side driver that decides *what to send next*. The
+//! actual link I/O (GATT writes to [`crate::packet::OTA_TX_UUID`],
+//! notifications on [`crate::packet::OTA_RX_UUID`]) is driven by the
+//! caller, which keeps this pure and fault-injection-testable
+//! without hardware.
+//!
+//! Transfer lifecycle (the `OtaUpdateActivity.f1`/`g1` flow over
+//! `s1.b`):
+//! 1. connect + discover the `ff12` service, subscribe to `ff14`,
+//!    request MTU 517;
+//! 2. write the [`crate::packet::OTA_MAGIC`] to enter the
+//!    bootloader;
+//! 3. [`start_frame`](crate::packet::start_frame) then
+//!    [`init_frame`](crate::packet::init_frame);
+//! 4. sequential [`packet::data_frame`] chunks (each write
+//!    acknowledged by the link layer's write callback,
+//!    `onCharacteristicWrite` → `X()`);
+//! 5. after a reconnect: [`packet::offset_frame`] probe then
+//!    [`packet::positioned_frame`] chunks;
+//! 6. completion when the image is fully drained (`d.h()`).
+//!
+//! The image integrity is the OTA metadata's `mdf` MD5 (verified
+//! against the live service); there is no per-packet CRC — the
+//! bootloader owns the encrypted payload.
 
+use crate::packet::{self, OtaPacketError};
 use thiserror::Error;
-
-/// Engine tuning.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct EngineConfig {
-    /// Chunk retries before failing.
-    pub max_retries: u32,
-    /// Verify-read cadence (bytes). Spec fixes 128; kept configurable
-    /// only for the simulator.
-    pub verify_every: usize,
-}
-
-impl Default for EngineConfig {
-    fn default() -> Self {
-        Self {
-            max_retries: 3,
-            verify_every: 128,
-        }
-    }
-}
 
 /// Why a transfer failed.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum FailureKind {
-    /// Read-back verification mismatch after retries.
-    #[error("read-back verification failed at chunk {chunk}")]
-    VerifyMismatch {
-        /// Chunk index where verification failed.
-        chunk: usize,
+    /// The image is empty.
+    #[error("empty image")]
+    EmptyImage,
+    /// The negotiated MTU is too small to carry data.
+    #[error("mtu {mtu} too small (need at least {min}")]
+    MtuTooSmall {
+        /// The negotiated MTU.
+        mtu: usize,
+        /// The minimum needed.
+        min: usize,
     },
-    /// Device rejected the END frame.
-    #[error("device rejected END frame")]
-    EndRejected,
-    /// Link lost mid-transfer.
-    #[error("link lost in state {state:?}")]
-    LinkLost {
-        /// State at loss time.
-        state: Box<EngineState>,
-    },
-    /// Too many consecutive chunk retries.
-    #[error("retry budget exhausted at chunk {chunk}")]
-    RetriesExhausted {
-        /// Chunk index.
-        chunk: usize,
-    },
+    /// A packet construction error.
+    #[error("packet error: {0}")]
+    Packet(#[from] OtaPacketError),
 }
 
-/// Engine states. `Dead`/`Failed` are terminal.
+/// Client-side OTA engine: tracks the image position, the
+/// negotiated chunk size, and the one-byte command sequence.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum EngineState {
-    /// Freshly constructed; preflight not yet requested.
-    Idle,
-    /// Transfer running: `next_chunk` pending, `sent` acked.
-    Transfer {
-        /// Index of the chunk to send next.
-        next_chunk: usize,
-        /// Number of acked chunks.
-        sent: usize,
-    },
-    /// Waiting for the read-back verification of the last block.
-    Verifying {
-        /// Chunk whose block must verify.
-        chunk: usize,
-    },
-    /// All chunks acked; END frame sent, waiting for confirmation.
-    Finishing,
-    /// Success.
-    Done,
-    /// Terminal failure.
-    Failed(FailureKind),
-}
-
-/// What the engine wants the link driver to do.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum EngineEvent {
-    /// Write this prepared packet (already CRC'd).
-    SendPacket(Vec<u8>),
-    /// Issue a GATT read of the OTA characteristic and compare.
-    ReadBackVerify,
-    /// Write the END control frame (prepared).
-    SendEnd(Vec<u8>),
-    /// Transfer complete.
-    Finished,
-    /// Transfer failed; the caller surfaces recovery guidance.
-    Failed(FailureKind),
-}
-
-/// Client-side OTA engine.
-///
-/// Not a general state machine library: the transitions are exactly the
-/// protocol's (Spec: PROTO-0006). Illegal inputs (e.g. an ack for a
-/// chunk that was not sent) are rejected; the engine never panics and
-/// never silently continues.
-#[derive(Debug, Clone)]
 pub struct UpdateEngine {
     image: Vec<u8>,
-    total_chunks: usize,
-    state: EngineState,
-    retries: u32,
-    cfg: EngineConfig,
+    position: usize,
+    chunk_len: usize,
+    seq: u8,
 }
 
 impl UpdateEngine {
-    /// Prepare an engine for `image` (must be non-empty and
-    /// integrity-verified by the caller — MD5 per Spec: PROTO-0006).
+    /// Create an engine over `image` with the default MTU 517.
     ///
     /// # Errors
-    /// Returns [`OtaPacketError::EmptyImage`] for empty images.
-    pub fn new(image: Vec<u8>) -> Result<Self, crate::OtaPacketError> {
-        let total_chunks = crate::packet::chunk_count(image.len());
-        if total_chunks == 0 {
-            return Err(crate::OtaPacketError::EmptyImage);
+    /// Returns [`FailureKind::EmptyImage`] for empty images.
+    pub fn new(image: Vec<u8>) -> Result<Self, FailureKind> {
+        Self::with_mtu(image, packet::DEFAULT_MTU)
+    }
+
+    /// Create an engine with an explicit ATT MTU (the chunk size
+    /// is `mtu − 3`, evidence `b.m0`).
+    ///
+    /// # Errors
+    /// Returns [`FailureKind::MtuTooSmall`] when the MTU cannot
+    /// carry a frame.
+    pub fn with_mtu(image: Vec<u8>, mtu: usize) -> Result<Self, FailureKind> {
+        if image.is_empty() {
+            return Err(FailureKind::EmptyImage);
+        }
+        let chunk_len = mtu.saturating_sub(3);
+        if chunk_len < 6 {
+            return Err(FailureKind::MtuTooSmall { mtu, min: 9 });
         }
         Ok(Self {
-            total_chunks,
             image,
-            state: EngineState::Idle,
-            retries: 0,
-            cfg: EngineConfig::default(),
+            position: 0,
+            chunk_len,
+            seq: 0,
         })
     }
 
-    /// Current state.
-    #[must_use]
-    pub fn state(&self) -> &EngineState {
-        &self.state
-    }
-
-    /// Total chunk count.
-    #[must_use]
-    pub fn total_chunks(&self) -> usize {
-        self.total_chunks
-    }
-
-    /// Begin the transfer (after the device acked PREPARE/START).
-    /// Idempotent-safe: only valid from `Idle`.
-    pub fn start(&mut self) -> Option<EngineEvent> {
-        match self.state.clone() {
-            EngineState::Idle => {
-                self.state = EngineState::Transfer {
-                    next_chunk: 0,
-                    sent: 0,
-                };
-                self.next_event()
-            }
-            _ => None,
-        }
-    }
-
-    /// Feed a chunk acknowledgement back into the engine.
+    /// The next data packet (the sequential `c.j()` form), advancing
+    /// the position and the sequence number.
     ///
-    /// The device acks data packets; after every `verify_every` bytes the
-    /// engine demands a read-back before continuing (Spec: PROTO-0006).
-    pub fn on_chunk_acked(&mut self) -> Option<EngineEvent> {
-        match self.state.clone() {
-            EngineState::Transfer { next_chunk, sent } => {
-                let acked = next_chunk;
-                let sent = sent + 1;
-                let bytes_written = acked
-                    .saturating_add(1)
-                    .saturating_mul(crate::packet::CHUNK_LEN);
-                if bytes_written % self.cfg.verify_every == 0 && acked + 1 < self.total_chunks {
-                    self.state = EngineState::Verifying { chunk: acked };
-                    return Some(EngineEvent::ReadBackVerify);
-                }
-                if acked + 1 >= self.total_chunks {
-                    self.state = EngineState::Finishing;
-                    let end = crate::packet::ota_end_frame(
-                        u16::try_from(self.total_chunks - 1).unwrap_or(u16::MAX),
-                    );
-                    return Some(EngineEvent::SendEnd(end.to_vec()));
-                }
-                self.state = EngineState::Transfer {
-                    next_chunk: acked + 1,
-                    sent,
-                };
-                self.next_event()
-            }
-            _ => None,
+    /// # Errors
+    /// As [`FailureKind::Packet`]; `None` when the image is fully
+    /// drained (via [`Self::is_complete`], not an error).
+    pub fn next_packet(&mut self) -> Result<Option<Vec<u8>>, FailureKind> {
+        if self.is_complete() {
+            return Ok(None);
         }
+        let frame = packet::data_frame(self.seq, &self.image, self.position, self.chunk_len)?;
+        self.position += frame.len() - 2;
+        self.seq = packet::next_seq(self.seq);
+        Ok(Some(frame))
     }
 
-    /// Feed the read-back comparison result.
-    pub fn on_verify(&mut self, ok: bool) -> Option<EngineEvent> {
-        match self.state.clone() {
-            EngineState::Verifying { chunk } => {
-                if ok {
-                    self.retries = 0;
-                    self.state = EngineState::Transfer {
-                        next_chunk: chunk + 1,
-                        sent: chunk + 1,
-                    };
-                    self.next_event()
-                } else {
-                    self.retries += 1;
-                    if self.retries > self.cfg.max_retries {
-                        self.state = EngineState::Failed(FailureKind::VerifyMismatch { chunk });
-                        Some(EngineEvent::Failed(FailureKind::VerifyMismatch { chunk }))
-                    } else {
-                        // Re-send the block from the failed chunk.
-                        self.state = EngineState::Transfer {
-                            next_chunk: chunk,
-                            sent: chunk,
-                        };
-                        self.next_event()
-                    }
-                }
-            }
-            _ => None,
+    /// A positioned (resume) packet after a reconnect: the device
+    /// reports its offset and the engine jumps there, sending the
+    /// next [`packet::positioned_frame`].
+    ///
+    /// # Errors
+    /// As [`FailureKind::Packet`].
+    pub fn resume_packet(&mut self, device_offset: usize) -> Result<Option<Vec<u8>>, FailureKind> {
+        if device_offset >= self.image.len() {
+            return Ok(None);
         }
+        self.position = device_offset;
+        let remaining = self.image.len() - device_offset;
+        let frame = packet::positioned_frame(
+            self.seq,
+            &self.image,
+            device_offset,
+            remaining,
+            self.chunk_len,
+        )?;
+        self.position += frame.len() - 10;
+        self.seq = packet::next_seq(self.seq);
+        Ok(Some(frame))
     }
 
-    /// The device confirmed the END frame.
-    pub fn on_end_acked(&mut self) -> Option<EngineEvent> {
-        match self.state.clone() {
-            EngineState::Finishing => {
-                self.state = EngineState::Done;
-                Some(EngineEvent::Finished)
-            }
-            _ => None,
-        }
+    /// Transfer progress in percent (the `d.d()` formula:
+    /// `position * 100 / len`).
+    #[must_use]
+    pub fn progress_percent(&self) -> u8 {
+        u8::try_from(self.position * 100 / self.image.len()).unwrap_or(100)
     }
 
-    /// The device rejected the END frame (or the reboot never came).
-    pub fn on_end_rejected(&mut self) -> Option<EngineEvent> {
-        if matches!(self.state, EngineState::Finishing) {
-            self.state = EngineState::Failed(FailureKind::EndRejected);
-            Some(EngineEvent::Failed(FailureKind::EndRejected))
-        } else {
-            None
-        }
+    /// Bytes sent so far (the `d.e()` counter).
+    #[must_use]
+    pub const fn position(&self) -> usize {
+        self.position
     }
 
-    /// Link was lost; terminal.
-    pub fn on_link_lost(&mut self) -> Option<EngineEvent> {
-        let state = self.state.clone();
-        if matches!(state, EngineState::Done | EngineState::Failed(_)) {
-            return None;
-        }
-        self.state = EngineState::Failed(FailureKind::LinkLost {
-            state: Box::new(state.clone()),
-        });
-        Some(EngineEvent::Failed(FailureKind::LinkLost {
-            state: Box::new(state),
-        }))
+    /// Total image bytes.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.image.len()
     }
 
-    fn next_event(&mut self) -> Option<EngineEvent> {
-        match self.state.clone() {
-            EngineState::Transfer { next_chunk, .. } => {
-                let pkt = crate::packet::ota_packet(&self.image, next_chunk).ok()?;
-                Some(EngineEvent::SendPacket(pkt.to_vec()))
-            }
-            _ => None,
-        }
+    /// Whether the image is empty.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.image.is_empty()
+    }
+
+    /// Whether the image is fully drained (the `d.h()` check).
+    #[must_use]
+    pub fn is_complete(&self) -> bool {
+        self.position >= self.image.len()
+    }
+
+    /// The current command sequence byte.
+    #[must_use]
+    pub const fn seq(&self) -> u8 {
+        self.seq
+    }
+
+    /// The image bytes (for the caller's MD5/`mdf` check).
+    #[must_use]
+    pub fn image(&self) -> &[u8] {
+        &self.image
     }
 }
 
 #[cfg(test)]
+#[allow(clippy::panic, clippy::expect_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
 
-    fn engine(image_len: usize) -> UpdateEngine {
-        UpdateEngine::new(vec![0xA5u8; image_len]).expect("non-empty")
-    }
-
     #[test]
-    fn rejects_empty_image() {
-        assert!(UpdateEngine::new(vec![]).is_err());
-    }
-
-    #[test]
-    fn happy_path_single_chunk() {
-        let mut e = engine(16);
-        let first = e.start().expect("start");
-        assert!(matches!(first, EngineEvent::SendPacket(_)));
-        let end = e.on_chunk_acked().expect("end follows last chunk");
-        assert!(matches!(end, EngineEvent::SendEnd(_)));
-        assert!(matches!(e.state(), EngineState::Finishing));
-        assert!(matches!(e.on_end_acked(), Some(EngineEvent::Finished)));
-        assert_eq!(e.state(), &EngineState::Done);
-    }
-
-    #[test]
-    fn verify_every_128_bytes() {
-        // 128 bytes / 16 = 8 chunks; verify after chunk 7 (index 7).
-        let mut e = engine(256);
-        assert!(e.start().is_some());
-        for i in 0..7 {
-            assert!(
-                matches!(e.on_chunk_acked(), Some(EngineEvent::SendPacket(_))),
-                "chunk {i}"
-            );
+    fn drains_image_in_chunks() {
+        let image = vec![5u8; 60];
+        let mut e = UpdateEngine::with_mtu(image, 23).expect("engine");
+        assert_eq!(e.len(), 60);
+        let mut total = 0;
+        while let Some(p) = e.next_packet().expect("packet") {
+            assert_eq!(p[0], 0x20, "data frames");
+            assert!(p.len() <= 20, "ATT payload 23-3 = 20");
+            total += p.len() - 2;
         }
+        assert_eq!(total, 60);
+        assert!(e.is_complete());
+        assert_eq!(e.progress_percent(), 100);
+    }
+
+    #[test]
+    fn resume_continues_from_device_offset() {
+        let image = vec![7u8; 1000];
+        let mut e = UpdateEngine::with_mtu(image, 247).expect("engine");
+        let p = e.resume_packet(500).expect("packet").expect("frame");
+        assert_eq!(p[0], 0xA0);
+        assert_eq!(&p[2..6], &500u32.to_le_bytes());
+        // payload max = (247-3) - 10 = 234
+        assert_eq!(e.position(), 500 + 234);
+    }
+
+    #[test]
+    fn empty_image_rejected() {
         assert!(matches!(
-            e.on_chunk_acked(),
-            Some(EngineEvent::ReadBackVerify)
-        ));
-        assert!(matches!(
-            e.on_verify(true),
-            Some(EngineEvent::SendPacket(_))
+            UpdateEngine::new(Vec::new()),
+            Err(FailureKind::EmptyImage)
         ));
     }
 
     #[test]
-    fn verify_failure_retries_then_fails() {
-        let mut e = engine(256);
-        e.start().expect("start");
-        for _ in 0..8 {
-            let _ = e.on_chunk_acked();
-        }
-        let mut failures = 0;
-        loop {
-            match e.on_verify(false) {
-                Some(EngineEvent::SendPacket(_)) => {
-                    // retry re-sent the block; ack it, then fail verify again
-                    let _ = e.on_chunk_acked();
-                }
-                Some(EngineEvent::Failed(FailureKind::VerifyMismatch { .. })) => {
-                    failures += 1;
-                    break;
-                }
-                _ => unreachable!("unexpected event"),
-            }
-        }
-        assert_eq!(failures, 1);
-        assert!(matches!(e.state(), EngineState::Failed(_)));
-    }
-
-    #[test]
-    fn link_lost_is_terminal_with_recovery_info() {
-        let mut e = engine(64);
-        e.start().expect("start");
-        let ev = e.on_link_lost().expect("fails");
+    fn tiny_mtu_rejected() {
         assert!(matches!(
-            ev,
-            EngineEvent::Failed(FailureKind::LinkLost { .. })
+            UpdateEngine::with_mtu(vec![1; 10], 8),
+            Err(FailureKind::MtuTooSmall { mtu: 8, min: 9 })
         ));
-        // Further events are inert.
-        assert!(e.on_chunk_acked().is_none());
     }
 
     #[test]
-    fn illegal_transitions_rejected() {
-        let mut e = engine(32);
-        // Ack before start: ignored.
-        assert!(e.on_chunk_acked().is_none());
-        assert_eq!(e.state(), &EngineState::Idle);
-        // END ack before finishing: ignored.
-        assert!(e.on_end_acked().is_none());
+    fn seq_increments_per_packet() {
+        let mut e = UpdateEngine::with_mtu(vec![1u8; 100], 23).expect("engine");
+        let p1 = e.next_packet().expect("p").expect("frame");
+        let p2 = e.next_packet().expect("p").expect("frame");
+        assert_eq!(p1[1], 0);
+        assert_eq!(p2[1], 1);
+    }
+
+    #[test]
+    fn progress_matches_reference_formula() {
+        let mut e = UpdateEngine::with_mtu(vec![1u8; 100], 23).expect("engine");
+        let _ = e.next_packet().expect("p").expect("frame");
+        // 18 of 100 bytes sent.
+        assert_eq!(e.progress_percent(), 18);
     }
 }

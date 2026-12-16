@@ -64,10 +64,10 @@ services, strings, help assets).
 | ID | Area | Feature | Android behaviour | Spec | Impl | Tests | HW | Status |
 |---|---|---|---|---|---|---|---|---|
 | P-300 | OTA | Check for device firmware updates | Catalogue by vid/pid/version | PROTO-0008 | — | — | — | Spec drafted |
-| P-301 | OTA | Download + verify (MD5) | MD5 before flashing | PROTO-0006 | — | — | — | Spec reviewed |
-| P-302 | OTA | Flash (prepare/start/chunks/read-back/end) | 16-byte chunks, CRC-16, verify every 128 B | PROTO-0006 | hl-firmware (engine) | proptest+fault-injection | pending | Implemented (sim) |
-| P-303 | OTA | Progress UI | Percent; "do not disconnect" lock | PROTO-0006 | — | — | — | Spec reviewed |
-| P-304 | OTA | Failure recovery messaging | Error surfaces + retry | PROTO-0006 | — | — | — | Spec drafted |
+| P-301 | OTA | Download + verify (MD5) | `download_firmware` with `mdf` digest check — verified against the LIVE service (JSMG 1.02, mdf matches) | s1/d.java + live service | hl-cloud | unit | live-verified | Implemented |
+| P-302 | OTA | Flash (bootloader magic/start/init/chunks/resume) | magic CC AA 55 EE 12 19 E4, `91 seq 01` start, `92 seq` init, `20 seq` data (MTU 517, chunk = MTU−3−2), `A0 seq` positioned resume, `91 seq 02` offset probe w/ 4-byte MD5 prefix; ff12 service, ff15 TX (no-response), ff14 RX (notify) | s1/b.java, s1/c.java | hl-firmware | unit vectors | pending (hardware) | Implemented (protocol port) |
+| P-303 | OTA | Progress UI | `d.d()` percent formula | s1/d.java | desktop panel | vitest | pending | Implemented |
+| P-304 | OTA | Failure recovery messaging | reconnect + resume via positioned frames | s1/u.java | engine resume API | unit | pending (hardware) | Implemented (protocol port) |
 | P-305 | OTA | Second OTA flow (CK line) | Separate activity for second product family | PROTO-0006 | — | — | — | Spec drafted |
 | P-306 | OTA | App self-update check | app_version endpoint | PROTO-0008 | — | — | — | Spec drafted (desktop: Tauri updater, our channel) |
 

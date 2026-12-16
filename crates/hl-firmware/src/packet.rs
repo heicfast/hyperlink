@@ -1,200 +1,275 @@
-//! OTA packet construction (Spec: PROTO-0006).
+//! OTA packet construction — the `s1` DFU protocol (evidence
+//! `s1/c.java`, `s1/d.java`, `s1/b.java`; EV-F-01..05).
 //!
-//! Layout: `[chunk_index LE16][≤16-byte chunk, 0xFF-padded to the 18-byte
-//! span][CRC-16 LE16]` — the CRC covers the fixed 18-byte header+data
-//! region including padding. Control frames (`00 FF`, `01 FF`, END) are
-//! also defined here. Evidence: EV-E-01..03.
+//! Wire commands (all little-endian, one-byte sequence number that
+//! increments per command):
+//!
+//! | Command | Frame | Notes |
+//! |---|---|---|
+//! | enter bootloader | `CC AA 55 EE 12 19 E4` | fixed magic, no seq |
+//! | start | `91 seq 01` | `c.h()` |
+//! | init | `92 seq 01 00 03 00 04 00 05 00 06 00` | `c.f()` — the five 2-byte sub-commands |
+//! | data | `20 seq <chunk>` | `c.j()` — chunk = MTU − 5 bytes |
+//! | positioned data | `A0 seq offset:u32 remaining:u32 <chunk>` | `c.k()` — resume form |
+//! | offset probe | `91 seq 02 offset:u16 <md5 prefix 4B or FF FF FF FF>` | `c.g()` |
+//!
+//! The image is transferred **as-is** (raw file bytes, no
+//! client-side decryption or CRC — `d` is a pure chunker); the
+//! payload is encrypted for the device bootloader. Integrity rides
+//! on the OTA metadata's `mdf` field, which is the MD5 of the file
+//! (verified against the live JSMG 1.02 download).
 
-use thiserror::Error;
+/// The OTA service UUID (evidence `s1/b.java` constant `C`).
+pub const OTA_SERVICE_UUID: &str = "0000ff12-0000-1000-8000-00805f9b34fb";
+/// The TX (write, no-response) characteristic UUID (evidence `b.D`
+/// → `writeCharacteristic` on `f6645y`... the notify characteristic
+/// is `ff14` and the write target `ff15`).
+pub const OTA_TX_UUID: &str = "0000ff15-0000-1000-8000-00805f9b34fb";
+/// The RX (notify) characteristic UUID (evidence `b.E`).
+pub const OTA_RX_UUID: &str = "0000ff14-0000-1000-8000-00805f9b34fb";
 
-/// Fixed on-wire length of every OTA data packet.
-pub const OTA_PACKET_LEN: usize = 20;
+/// The enter-bootloader magic (evidence `c.i()` constant
+/// `{-52, -86, 85, -18, 18, 25, -28}`).
+pub const OTA_MAGIC: [u8; 7] = [0xCC, 0xAA, 0x55, 0xEE, 0x12, 0x19, 0xE4];
 
-/// Image chunk size carried per packet.
-pub const CHUNK_LEN: usize = 16;
+/// The MTU the client requests (evidence `b.a.onDescriptorWrite`:
+/// `requestMtu(517)`).
+pub const DEFAULT_MTU: usize = 517;
 
-/// Read-back verification cadence: after every 128 bytes written.
-pub const VERIFY_EVERY: usize = 128;
+/// ATT payload per write at [`DEFAULT_MTU`] (MTU − 3 ATT bytes).
+pub const MAX_CHUNK: usize = DEFAULT_MTU - 3;
 
 /// Errors from OTA packet construction.
-#[derive(Debug, Clone, PartialEq, Eq, Error)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OtaPacketError {
-    /// Chunk index does not exist in the image.
-    #[error("chunk index {index} out of range (total {total})")]
-    IndexOutOfRange {
-        /// Requested chunk index.
-        index: usize,
-        /// Total chunk count.
-        total: usize,
-    },
     /// Empty image.
     #[error("empty image")]
     EmptyImage,
+    /// Offset past the image end.
+    #[error("offset {offset} out of range (len {len})")]
+    OffsetOutOfRange {
+        /// Requested offset.
+        offset: usize,
+        /// Image length.
+        len: usize,
+    },
 }
 
-/// Total chunk count for an image of `len` bytes.
+/// The start frame (`c.h()`): `91 seq 01`.
 #[must_use]
-pub fn chunk_count(len: usize) -> usize {
-    if len == 0 { 0 } else { len.div_ceil(CHUNK_LEN) }
+pub fn start_frame(seq: u8) -> [u8; 3] {
+    [0x91, seq, 0x01]
 }
 
-/// CRC-16 as used by the OTA layer: reflected, poly 0x8005 (0xA001
-/// reflected), init 0xFFFF, no final xor — i.e. CRC-16/MODBUS parameters
-/// (Spec: PROTO-0006; evidence EV-E-01: constants `-24575 & 0xFFFF =
-/// 0xA001`, init `0xFFFF`).
+/// The init frame (`c.f()`): `92 seq` followed by the five two-byte
+/// sub-commands `01 00 03 00 04 00 05 00 06 00` (the nested
+/// `e()/d()/c()/a()/b()` builders).
 #[must_use]
-pub fn ota_crc16(bytes: &[u8]) -> u16 {
-    let mut crc: u16 = 0xFFFF;
-    for &b in bytes {
-        crc ^= u16::from(b);
-        for _ in 0..8 {
-            if crc & 1 != 0 {
-                crc = (crc >> 1) ^ 0xA001;
-            } else {
-                crc >>= 1;
-            }
-        }
-    }
-    crc
+pub fn init_frame(seq: u8) -> [u8; 12] {
+    [
+        0x92, seq, 0x01, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00,
+    ]
 }
 
-/// Build the data packet for chunk `index` of `image`.
-///
-/// The 18-byte span is padded with `0xFF` beyond the image end; the CRC
-/// covers the padded span (evidence EV-E-01: the reference CRC loop runs
-/// over the full `packet.len() - 2` region).
+/// The plain data frame (`c.j()`): `20 seq <chunk>` where the chunk
+/// is at most `chunk_len − 2` bytes (`d.a(position)`).
 ///
 /// # Errors
 /// Returns [`OtaPacketError::EmptyImage`] for empty images and
-/// [`OtaPacketError::IndexOutOfRange`] when `index` is past the last
-/// chunk.
-// Indexing below is bounds-proven: `index < total` is checked on entry,
-// `start < image.len() <= start + CHUNK_LEN`, and the packet array is a
-// fixed [u8; 20] addressed with constants.
-#[allow(clippy::indexing_slicing)]
-pub fn ota_packet(image: &[u8], index: usize) -> Result<[u8; OTA_PACKET_LEN], OtaPacketError> {
-    let total = chunk_count(image.len());
+/// [`OtaPacketError::OffsetOutOfRange`] for offsets past the end.
+pub fn data_frame(
+    seq: u8,
+    image: &[u8],
+    offset: usize,
+    chunk_len: usize,
+) -> Result<Vec<u8>, OtaPacketError> {
     if image.is_empty() {
         return Err(OtaPacketError::EmptyImage);
     }
-    if index >= total {
-        return Err(OtaPacketError::IndexOutOfRange { index, total });
+    let payload_max = chunk_len.saturating_sub(2);
+    if offset >= image.len() {
+        return Err(OtaPacketError::OffsetOutOfRange {
+            offset,
+            len: image.len(),
+        });
     }
-    let mut pkt = [0xFF_u8; OTA_PACKET_LEN];
-    pkt[0] = u8::try_from(index & 0xFF).unwrap_or(0);
-    pkt[1] = u8::try_from((index >> 8) & 0xFF).unwrap_or(0);
-    let start = index * CHUNK_LEN;
-    let end = (start + CHUNK_LEN).min(image.len());
-    let n = end - start;
-    pkt[2..2 + n].copy_from_slice(&image[start..end]);
-    let crc = ota_crc16(&pkt[..OTA_PACKET_LEN - 2]);
-    let last = OTA_PACKET_LEN - 2;
-    pkt[last] = (crc & 0xFF) as u8;
-    pkt[last + 1] = ((crc >> 8) & 0xFF) as u8;
-    Ok(pkt)
+    let end = (offset + payload_max).min(image.len());
+    let mut out = Vec::with_capacity(2 + (end - offset));
+    out.push(0x20);
+    out.push(seq);
+    out.extend_from_slice(
+        image
+            .get(offset..end)
+            .ok_or(OtaPacketError::OffsetOutOfRange {
+                offset,
+                len: image.len(),
+            })?,
+    );
+    Ok(out)
 }
 
-/// Build the END control frame for a finished transfer.
+/// The positioned data frame (`c.k()`): `A0 seq offset:u32
+/// remaining:u32 <chunk>` — the resume form after a reconnect, where
+/// `offset` is `d.e()` (current position) and `remaining` is
+/// `d.g()` (bytes left in the window).
 ///
-/// `last_index` is the index of the final chunk (total − 1) — Spec:
-/// PROTO-0006 open question 3 marks the semantics *Unverified* until
-/// hardware test H-3; the frame carries it alongside its bitwise
-/// complement, then two zero bytes and the CRC-16 over the first six
-/// bytes (evidence EV-E-01).
-#[must_use]
-pub fn ota_end_frame(last_index: u16) -> [u8; 8] {
-    let mut frame = [0u8; 8];
-    frame[0] = 0x02;
-    frame[1] = 0xFF;
-    frame[2] = (last_index & 0xFF) as u8;
-    frame[3] = ((last_index >> 8) & 0xFF) as u8;
-    let complement = !last_index;
-    frame[4] = (complement & 0xFF) as u8;
-    frame[5] = ((complement >> 8) & 0xFF) as u8;
-    // frame[6..8] stay zero per spec.
-    let crc = ota_crc16(&frame[..6]);
-    frame[6] = (crc & 0xFF) as u8;
-    frame[7] = ((crc >> 8) & 0xFF) as u8;
-    frame
+/// # Errors
+/// As [`data_frame`].
+pub fn positioned_frame(
+    seq: u8,
+    image: &[u8],
+    offset: usize,
+    window_remaining: usize,
+    chunk_len: usize,
+) -> Result<Vec<u8>, OtaPacketError> {
+    if image.is_empty() {
+        return Err(OtaPacketError::EmptyImage);
+    }
+    if offset >= image.len() {
+        return Err(OtaPacketError::OffsetOutOfRange {
+            offset,
+            len: image.len(),
+        });
+    }
+    let payload_max = chunk_len.saturating_sub(10);
+    let end = (offset + payload_max).min(image.len());
+    let mut out = Vec::with_capacity(10 + (end - offset));
+    out.push(0xA0);
+    out.push(seq);
+    let off32 = u32::try_from(offset).unwrap_or(u32::MAX);
+    let rem32 = u32::try_from(window_remaining).unwrap_or(u32::MAX);
+    out.extend_from_slice(&off32.to_le_bytes());
+    out.extend_from_slice(&rem32.to_le_bytes());
+    out.extend_from_slice(
+        image
+            .get(offset..end)
+            .ok_or(OtaPacketError::OffsetOutOfRange {
+                offset,
+                len: image.len(),
+            })?,
+    );
+    Ok(out)
 }
 
-/// OTA "prepare" control frame (`00 FF`).
+/// The offset probe (`c.g()`): `91 seq 02 offset:u16 <md5 prefix or
+/// FF FF FF FF>` — asks the device to confirm/resume at `offset`
+/// with the image's MD5 first four bytes (or the wildcard).
 #[must_use]
-pub fn ota_prepare_frame() -> [u8; 2] {
-    [0x00, 0xFF]
+pub fn offset_frame(seq: u8, offset: u16, md5_prefix: Option<[u8; 4]>) -> [u8; 9] {
+    let mut out = [0u8; 9];
+    out[0] = 0x91;
+    out[1] = seq;
+    out[2] = 0x02;
+    out[3] = (offset & 0xFF) as u8;
+    out[4] = ((offset >> 8) & 0xFF) as u8;
+    match md5_prefix {
+        Some(p) => out[5..9].copy_from_slice(&p),
+        None => out[5..9].copy_from_slice(&[0xFF; 4]),
+    }
+    out
 }
 
-/// OTA "start" control frame (`01 FF`).
+/// The next sequence number (wraps at 256 like the reference's
+/// `byte` counter).
 #[must_use]
-pub fn ota_start_frame() -> [u8; 2] {
-    [0x01, 0xFF]
+pub const fn next_seq(seq: u8) -> u8 {
+    seq.wrapping_add(1)
 }
 
 #[cfg(test)]
+#[allow(clippy::panic, clippy::expect_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
 
     #[test]
-    fn chunk_count_matches_ceil() {
-        assert_eq!(chunk_count(0), 0);
-        assert_eq!(chunk_count(1), 1);
-        assert_eq!(chunk_count(16), 1);
-        assert_eq!(chunk_count(17), 2);
-        assert_eq!(chunk_count(1024), 64);
+    fn magic_matches_the_reference_constant() {
+        // s1/c.java: {-52, -86, 85, -18, 18, 25, -28}
+        assert_eq!(OTA_MAGIC, [0xCC, 0xAA, 0x55, 0xEE, 0x12, 0x19, 0xE4]);
     }
 
     #[test]
-    fn packet_carries_index_le() {
-        let image = vec![7u8; 40];
-        let pkt = ota_packet(&image, 2).expect("chunk 2 exists");
-        assert_eq!(pkt[0], 2);
-        assert_eq!(pkt[1], 0);
-        assert_eq!(&pkt[2..6], &[7, 7, 7, 7]);
+    fn uuids_match_the_reference() {
+        assert_eq!(OTA_SERVICE_UUID, "0000ff12-0000-1000-8000-00805f9b34fb");
+        assert_eq!(OTA_TX_UUID, "0000ff15-0000-1000-8000-00805f9b34fb");
+        assert_eq!(OTA_RX_UUID, "0000ff14-0000-1000-8000-00805f9b34fb");
     }
 
     #[test]
-    fn last_chunk_is_padded_and_crc_covers_padding() {
-        let image = vec![9u8; 20];
-        let pkt = ota_packet(&image, 1).expect("chunk 1 exists");
-        // bytes 2..6 = 4 data bytes, 6..18 = 0xFF padding
-        assert_eq!(&pkt[2..6], &[9, 9, 9, 9]);
-        assert!(pkt[6..18].iter().all(|&b| b == 0xFF));
-        // Recompute CRC over the 18-byte span including padding.
-        let mut expect = [0xFF_u8; 20];
-        expect[0] = 1;
-        expect[1] = 0;
-        expect[2..6].copy_from_slice(&[9, 9, 9, 9]);
-        let crc = ota_crc16(&expect[..18]);
-        assert_eq!(pkt[18], (crc & 0xFF) as u8);
-        assert_eq!(pkt[19], ((crc >> 8) & 0xFF) as u8);
+    fn start_and_init_frames_match_the_builders() {
+        assert_eq!(start_frame(3), [0x91, 3, 0x01]);
+        assert_eq!(
+            init_frame(0),
+            [
+                0x92, 0, 0x01, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00
+            ]
+        );
     }
 
     #[test]
-    fn index_out_of_range_rejected() {
-        let image = vec![1u8; 32];
+    fn data_frame_carries_chunk_minus_header() {
+        let image = vec![0xABu8; 40];
+        // chunk_len 20 -> 18 payload bytes.
+        let f = data_frame(7, &image, 0, 20).expect("frame");
+        assert_eq!(f[..2], [0x20, 7]);
+        assert_eq!(f.len(), 20);
+        assert!(f[2..].iter().all(|&b| b == 0xAB));
+        // offset continuation
+        let f2 = data_frame(8, &image, 36, 20).expect("frame");
+        assert_eq!(f2.len(), 2 + 4, "last partial chunk");
+    }
+
+    #[test]
+    fn data_frame_rejects_bad_input() {
         assert!(matches!(
-            ota_packet(&image, 2),
-            Err(OtaPacketError::IndexOutOfRange { index: 2, total: 2 })
-        ));
-        assert!(matches!(
-            ota_packet(&[], 0),
+            data_frame(0, &[], 0, 20),
             Err(OtaPacketError::EmptyImage)
         ));
+        let image = vec![1u8; 10];
+        assert!(matches!(
+            data_frame(0, &image, 10, 20),
+            Err(OtaPacketError::OffsetOutOfRange {
+                offset: 10,
+                len: 10
+            })
+        ));
     }
 
     #[test]
-    fn end_frame_carries_complement() {
-        let f = ota_end_frame(63);
-        assert_eq!(&f[..2], &[0x02, 0xFF]);
-        assert_eq!(&f[2..4], &[63, 0]);
-        assert_eq!(&f[4..6], &[!63u8, 0xFF]);
-        let crc = ota_crc16(&f[..6]);
-        assert_eq!(&f[6..8], &[(crc & 0xFF) as u8, ((crc >> 8) & 0xFF) as u8]);
+    fn positioned_frame_carries_offset_and_remaining() {
+        let image = vec![7u8; 600];
+        let f = positioned_frame(1, &image, 40, 560, MAX_CHUNK).expect("frame");
+        assert_eq!(f[0], 0xA0);
+        assert_eq!(f[1], 1);
+        assert_eq!(&f[2..6], &40u32.to_le_bytes());
+        assert_eq!(&f[6..10], &560u32.to_le_bytes());
+        // payload max = chunk 514 − 10 header = 504, capped by the
+        // 560 remaining bytes.
+        assert_eq!(f.len(), 10 + 504);
     }
 
     #[test]
-    fn crc16_matches_modbus_reference() {
-        // CRC-16/MODBUS("123456789") == 0x4B37 (standard check value).
-        assert_eq!(ota_crc16(b"123456789"), 0x4B37);
+    fn offset_frame_forms() {
+        let f = offset_frame(2, 300, Some([0x11, 0x22, 0x33, 0x44]));
+        assert_eq!(f, [0x91, 2, 0x02, 0x2C, 0x01, 0x11, 0x22, 0x33, 0x44]);
+        let wildcard = offset_frame(3, 0, None);
+        assert_eq!(&wildcard[5..9], &[0xFF; 4]);
+    }
+
+    #[test]
+    fn seq_wraps_like_a_byte() {
+        assert_eq!(next_seq(0), 1);
+        assert_eq!(next_seq(255), 0);
+    }
+
+    #[test]
+    fn chunk_math_matches_the_mtu_evidence() {
+        // requestMtu(517) -> ATT payload 514 (b.m0: mtu-3), data
+        // frame payload 514-2 = 512... the reference feeds the whole
+        // ATT payload into the frame builder: [0x20, seq] + 512.
+        assert_eq!(MAX_CHUNK, 514);
+        let image = vec![9u8; 600];
+        let f = data_frame(0, &image, 0, MAX_CHUNK).expect("frame");
+        assert_eq!(f.len(), 514);
+        assert_eq!(f[2..].len(), 512);
     }
 }

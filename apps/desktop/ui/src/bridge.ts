@@ -114,3 +114,47 @@ export async function uploadLayoutRoundTrip(): Promise<UploadRoundTripDto | null
     return null;
   }
 }
+
+export interface ButtonRecordDto {
+  index: number;
+  key: number;
+  hex: string;
+}
+
+export interface MacroSlotDto {
+  slot: number;
+  points: number;
+}
+
+export interface LayoutRecordsDto {
+  buttons: ButtonRecordDto[];
+  geometry: number;
+  turbo: number;
+  slide_screen: number;
+  macros: MacroSlotDto[];
+  press_gun: number;
+}
+
+export async function loadLayoutRecords(): Promise<LayoutRecordsDto | null> {
+  try {
+    return await invoke<LayoutRecordsDto>("load_layout_records");
+  } catch {
+    return null;
+  }
+}
+
+export interface OtaCheckDto {
+  update_available: boolean;
+  product: string | null;
+  version: string | null;
+  file_name: string | null;
+  status: string;
+}
+
+export async function otaCheck(): Promise<OtaCheckDto | null> {
+  try {
+    return await invoke<OtaCheckDto>("ota_check");
+  } catch {
+    return null;
+  }
+}
