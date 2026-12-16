@@ -345,6 +345,96 @@ fn unexpected<T>(cmd: u8, event: &SessionEvent) -> Result<T, CoreError> {
     )))
 }
 
+/// The upload plan for a layout: the ordered extended-header frames
+/// the reference builds in `util/f.a` (evidence: the batcher loops and
+/// their builder call sites).
+///
+/// Order and batch sizes (evidence `f.a`):
+/// - button map: chunks of three 5-byte records, cmd `0x18` (builder
+///   `V`), id = record offset (0, 3, 6, …);
+/// - 3D geometry: one 8-byte record per index, cmd `0x1A` (builder
+///   `i0`), id = record index;
+/// - turbo: chunks of five 3-byte records, cmd `0x25` (builder `X`),
+///   id = record offset (0, 5, 10, …);
+/// - slide-screen: one 8-byte record per index, cmd `0x26` (builder
+///   `v0`), id = record index;
+/// - macros: one 13-byte header chunk per slot (builder `W`, id from
+///   offset 0), then point chunks of three 5-byte records, cmd
+///   `0x27` (builder `t0`), id = point offset + 1.
+#[must_use]
+pub fn upload_plan(layout: &EditorLayout) -> Vec<hl_protocol::command::ExtCommand> {
+    use hl_protocol::command::ExtCommand;
+    let id6 = |v: usize| u8::try_from(v.min(63)).unwrap_or(0);
+    let mut plan = Vec::new();
+    // Button map: three 5-byte records per chunk (f.a loop 1,
+    // `V(batch, i7*3)`).
+    let mut encoded = Vec::new();
+    for b in &layout.buttons {
+        encoded.extend_from_slice(&b.encode());
+    }
+    for (i, chunk) in encoded.chunks(15).enumerate() {
+        plan.push(ExtCommand::Bulk {
+            cmd: 0x18,
+            id: id6(i * 3),
+            data: chunk.to_vec(),
+        });
+    }
+    // 3D geometry: one 8-byte record per index (f.a `i0` loop).
+    for (i, g) in layout.geometry.iter().enumerate() {
+        plan.push(ExtCommand::Bulk {
+            cmd: 0x1A,
+            id: id6(i),
+            data: g.encode(false).to_vec(),
+        });
+    }
+    // Turbo: five 3-byte records per chunk (f.a loop 2, `X(batch,
+    // i11*5)`).
+    let mut turbo = Vec::new();
+    for t in &layout.turbo {
+        turbo.extend_from_slice(&t.encode());
+    }
+    for (i, chunk) in turbo.chunks(15).enumerate() {
+        plan.push(ExtCommand::Bulk {
+            cmd: 0x25,
+            id: id6(i * 5),
+            data: chunk.to_vec(),
+        });
+    }
+    // Slide-screen: one 8-byte record per index (f.a `v0` loop).
+    for (i, s) in layout.slide_screen.iter().enumerate() {
+        plan.push(ExtCommand::Bulk {
+            cmd: 0x26,
+            id: id6(i),
+            data: s.encode().to_vec(),
+        });
+    }
+    // Macros: per slot a 13-byte header chunk (builder `W`, id 0) then
+    // point chunks of three 5-byte records (builder `t0`, id =
+    // point offset + 1 per f.a's `t0(i22, batch)` with i22 =
+    // i20*3 + 1).
+    for m in &layout.macro_slots {
+        let mut header = [0u8; 13];
+        header[0] = 0x80 | (m.slot & 0x1F); // has-macro flag + slot
+        plan.push(ExtCommand::Bulk {
+            cmd: 0x27,
+            id: 0,
+            data: header.to_vec(),
+        });
+        let mut pts = Vec::new();
+        for pt in &m.points {
+            pts.extend_from_slice(&pt.encode());
+        }
+        for (i, chunk) in pts.chunks(15).enumerate() {
+            plan.push(ExtCommand::Bulk {
+                cmd: 0x27,
+                id: id6(i * 3 + 1),
+                data: chunk.to_vec(),
+            });
+        }
+    }
+    plan
+}
+
 #[cfg(test)]
 #[allow(clippy::panic, clippy::expect_used)]
 mod tests {
@@ -408,5 +498,96 @@ mod tests {
     #[test]
     fn phase_trigger_is_192() {
         assert_eq!(PHASE_TRIGGER, 192, "trigger param");
+    }
+
+    #[test]
+    fn upload_plan_batches_and_ids_match_reference() {
+        // Round-trip from the load flow: whatever loads, plans.
+        let rt = tokio::runtime::Runtime::new().expect("rt");
+        let layout = rt.block_on(async {
+            let session = Session::spawn(Box::new(SimLink::new()))
+                .await
+                .expect("spawn");
+            load_all(&session).await.expect("loads")
+        });
+        let plan = upload_plan(&layout);
+        // Sim state: 6 buttons -> 2 chunks of 3; 2 3D records;
+        // 5 turbo records -> 1 chunk; 2 slide records; 1 macro slot
+        // with 2 points -> header + 1 point chunk.
+        let buttons = plan
+            .iter()
+            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x18, .. }))
+            .count();
+        assert_eq!(buttons, 2, "6 buttons = 2 chunks of 3");
+        let geo = plan
+            .iter()
+            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x1A, .. }))
+            .count();
+        assert_eq!(geo, 2, "one chunk per 3D record");
+        let turbo = plan
+            .iter()
+            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x25, .. }))
+            .count();
+        assert_eq!(turbo, 1, "5 turbo records = 1 chunk of 5");
+        let slide = plan
+            .iter()
+            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x26, .. }))
+            .count();
+        assert_eq!(slide, 2, "one chunk per slide record");
+        let macro_chunks = plan
+            .iter()
+            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x27, .. }))
+            .count();
+        assert_eq!(macro_chunks, 2, "header + one point chunk");
+        // Button chunk ids are record offsets 0 and 3.
+        for (i, c) in plan
+            .iter()
+            .filter(|c| matches!(c, hl_protocol::command::ExtCommand::Bulk { cmd: 0x18, .. }))
+            .enumerate()
+        {
+            let expected_id = u8::try_from(i * 3).unwrap_or(0);
+            assert!(
+                matches!(c, hl_protocol::command::ExtCommand::Bulk { id, .. } if *id == expected_id),
+                "chunk {i} id"
+            );
+        }
+        // Every chunk is exactly the reference batch size (15 bytes).
+        for c in &plan {
+            if let hl_protocol::command::ExtCommand::Bulk { cmd, data, .. } = c
+                && (*cmd == 0x18 || *cmd == 0x25)
+            {
+                assert_eq!(data.len(), 15, "full batch of records");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn upload_plan_chunks_all_ack_through_the_session() {
+        // The sim acks extended commands: every planned chunk must
+        // round-trip through the session without error.
+        let session = Session::spawn(Box::new(SimLink::new()))
+            .await
+            .expect("spawn");
+        let layout = load_all(&session).await.expect("loads");
+        let plan = upload_plan(&layout);
+        assert!(!plan.is_empty(), "plan has chunks");
+        for chunk in &plan {
+            let cmd = chunk_cmd(chunk);
+            let ev = session
+                .request_ext(chunk.clone())
+                .await
+                .expect("chunk acked");
+            assert!(
+                matches!(ev, SessionEvent::FrameExchange { replied: true, cmd: c, .. } if c == cmd),
+                "chunk ack"
+            );
+        }
+    }
+
+    fn chunk_cmd(c: &hl_protocol::command::ExtCommand) -> u8 {
+        match c {
+            hl_protocol::command::ExtCommand::Bulk { cmd, .. } => *cmd,
+            _ => 0,
+        }
     }
 }

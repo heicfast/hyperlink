@@ -260,7 +260,7 @@ mod tests {
     async fn unknown_command_is_silent_not_error() {
         let s = SimSession::new();
         let ev = s
-            .run(Command::ReadStorage { slot: 0 })
+            .run(Command::ConfigQuery { selector: 0 })
             .await
             .expect("not dropped");
         assert!(matches!(

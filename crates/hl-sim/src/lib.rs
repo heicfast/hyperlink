@@ -104,6 +104,21 @@ impl DeviceSim {
             return SimAction::Dropped;
         };
         let Ok(frame) = Frame::parse(&plain) else {
+            // Extended-header chunk (byte 1 is the packed length/id,
+            // not the total length): ack by echoing byte 2 (the packed
+            // seq) if the chunk family is ack-able.
+            if let [cmd, packed_len, seq, nonce, ..] = plain.as_slice()
+                && packed_len & 0x80 != 0
+                && matches!(cmd, 0x16 | 0x17 | 0x18 | 0x1A | 0x1B | 0x24..=0x27 | 0x31..=0x37)
+            {
+                let reply = Frame::new(
+                    u8::from(CommandId::Response),
+                    *seq,
+                    nonce.wrapping_add(1),
+                    &[],
+                );
+                return Self::encode(&[reply]);
+            }
             return SimAction::Dropped;
         };
         match frame.cmd {
@@ -153,6 +168,18 @@ impl DeviceSim {
             c if is_op_code(c) => {
                 let echo = frame.payload.clone();
                 Self::reply_with(&frame, &echo)
+            }
+            // Extended-header chunk uploads (0x18/0x1A/0x24-0x27 in
+            // extended form): ack with an empty reply (reference
+            // per-frame ack family, e1 cases 22-24/36-39).
+            0x16 | 0x17 | 0x18 | 0x1A | 0x1B | 0x24..=0x27 => {
+                let reply = Frame::new(
+                    u8::from(CommandId::Response),
+                    frame.seq,
+                    frame.rand.wrapping_add(1),
+                    &[],
+                );
+                Self::encode(&[reply])
             }
             _ => SimAction::Silent,
         }

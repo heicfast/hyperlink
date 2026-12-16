@@ -75,8 +75,17 @@ pub struct Session {
     log_rx: std::sync::Arc<tokio::sync::Mutex<Option<mpsc::Receiver<FrameLogEntry>>>>,
 }
 
+/// One serialized request: a plain frame command or an
+/// extended-header chunk command.
+enum RequestKind {
+    /// Plain-form command.
+    Plain(Command),
+    /// Extended-header chunk (upload family).
+    Ext(hl_protocol::command::ExtCommand),
+}
+
 struct Request {
-    cmd: Command,
+    cmd: RequestKind,
     reply: oneshot::Sender<Result<SessionEvent, CoreError>>,
 }
 
@@ -130,6 +139,22 @@ impl Session {
     /// request timeout; [`CoreError::Link`] on write failures;
     /// [`CoreError::Stopped`] when the actor is gone.
     pub async fn request(&self, cmd: Command) -> Result<SessionEvent, CoreError> {
+        self.request_kind(RequestKind::Plain(cmd)).await
+    }
+
+    /// Run one extended-header chunk command and wait for its ack
+    /// (upload family, Spec: PROTO-0007).
+    ///
+    /// # Errors
+    /// As [`Session::request`].
+    pub async fn request_ext(
+        &self,
+        ext: hl_protocol::command::ExtCommand,
+    ) -> Result<SessionEvent, CoreError> {
+        self.request_kind(RequestKind::Ext(ext)).await
+    }
+
+    async fn request_kind(&self, cmd: RequestKind) -> Result<SessionEvent, CoreError> {
         let (reply_tx, reply_rx) = oneshot::channel();
         self.tx
             .send(Request {
@@ -150,19 +175,36 @@ async fn actor(
     opts: SessionOptions,
 ) {
     let mut seq_state = SeqState::new();
+    let mut ext_seq = hl_protocol::ext_header::ExtSeqState::new();
     let mut nonce: u8 = 0x42;
 
     while let Some(req) = request_rx.recv().await {
-        let event = run_one(
-            &mut link,
-            &mut notify_rx,
-            &log_tx,
-            &mut seq_state,
-            &mut nonce,
-            req.cmd,
-            opts.request_timeout,
-        )
-        .await;
+        let event = match req.cmd {
+            RequestKind::Plain(cmd) => {
+                run_one(
+                    &mut link,
+                    &mut notify_rx,
+                    &log_tx,
+                    &mut seq_state,
+                    &mut nonce,
+                    cmd,
+                    opts.request_timeout,
+                )
+                .await
+            }
+            RequestKind::Ext(ext) => {
+                run_one_ext(
+                    &mut link,
+                    &mut notify_rx,
+                    &log_tx,
+                    &mut ext_seq,
+                    &mut nonce,
+                    ext,
+                    opts.request_timeout,
+                )
+                .await
+            }
+        };
         let _ = req.reply.send(event);
     }
 }
@@ -258,6 +300,77 @@ async fn run_one(
             });
         }
         // Async notification (button data, readiness): logged, not a reply.
+    }
+}
+
+/// Extended-header request path: build the chunk frame, write it and
+/// wait for the matching ack (the ack family answers per-frame, so no
+/// assembler is needed).
+#[allow(clippy::too_many_arguments)]
+async fn run_one_ext(
+    link: &mut Box<dyn Link>,
+    notify_rx: &mut mpsc::Receiver<Vec<u8>>,
+    log_tx: &mpsc::Sender<FrameLogEntry>,
+    ext_seq: &mut hl_protocol::ext_header::ExtSeqState,
+    nonce: &mut u8,
+    ext: hl_protocol::command::ExtCommand,
+    request_timeout: Duration,
+) -> Result<SessionEvent, CoreError> {
+    *nonce = nonce.wrapping_add(1);
+    let bytes = ext
+        .build(ext_seq, *nonce)
+        .map_err(|e| CoreError::Protocol(e.to_string()))?;
+    if bytes.len() < 5 {
+        return Err(CoreError::Protocol(
+            "extended frame shorter than 5 bytes".into(),
+        ));
+    }
+    log_frame(log_tx, Direction::Tx, &bytes);
+    let wire = encode_wire(&bytes).map_err(|e| CoreError::Protocol(e.to_string()))?;
+    link.write_command(&wire).await?;
+    // Correlation key: the extended frame's byte 2 (packed seq).
+    #[allow(clippy::indexing_slicing)]
+    let corr = bytes[2];
+    let request_cmd = ext_cmd_byte(&ext);
+    let started = tokio::time::Instant::now();
+    loop {
+        let remaining = request_timeout.saturating_sub(started.elapsed());
+        if remaining.is_zero() {
+            return Err(CoreError::Timeout(request_timeout));
+        }
+        let raw = match timeout(remaining, notify_rx.recv()).await {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => return Err(CoreError::LinkLost),
+            Err(_) => return Err(CoreError::Timeout(request_timeout)),
+        };
+        let Ok(plain) = decode_wire(&raw) else {
+            continue;
+        };
+        let Ok(frame) = Frame::parse(&plain) else {
+            continue;
+        };
+        log_frame(log_tx, Direction::Rx, &plain);
+        if frame.cmd == RESPONSE_CMD && frame.seq == corr {
+            let reply = Reply::parse(request_cmd, &frame.payload)
+                .map_err(|e| CoreError::Protocol(e.to_string()))?;
+            return Ok(SessionEvent::FrameExchange {
+                cmd: request_cmd,
+                seq: corr,
+                replied: true,
+                reply,
+            });
+        }
+    }
+}
+
+/// The wire command byte of an extended chunk.
+const fn ext_cmd_byte(ext: &hl_protocol::command::ExtCommand) -> u8 {
+    use hl_protocol::command::ExtCommand;
+    match ext {
+        ExtCommand::Bulk { cmd, .. } | ExtCommand::Chunk { cmd, .. } => *cmd,
+        ExtCommand::ChunkRot { .. } => 0x35,
+        ExtCommand::MacroSlot { .. } | ExtCommand::KeyData13 { .. } => 0x27,
+        ExtCommand::SkinHead { .. } => 0x24,
     }
 }
 
@@ -398,7 +511,7 @@ mod tests {
     #[tokio::test]
     async fn silent_device_times_out() {
         // A link whose sim never replies to this command: use
-        // ReadStorage (the sim stays silent for it).
+        // ConfigQuery (the sim has no 0x1D handler and stays silent).
         let opts = SessionOptions {
             request_timeout: Duration::from_millis(80),
         };
@@ -406,7 +519,7 @@ mod tests {
             .await
             .expect("spawn");
         let err = session
-            .request(Command::ReadStorage { slot: 0 })
+            .request(Command::ConfigQuery { selector: 0 })
             .await
             .expect_err("must time out");
         assert!(matches!(err, CoreError::Timeout(_)));
