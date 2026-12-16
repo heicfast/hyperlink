@@ -24,8 +24,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build installers
+        # `ble` is a default feature; the flag stays as an explicit
+        # guard so the release can never ship without the real device
+        # path (v1.0.0 did).
         working-directory: apps/desktop
-        run: pnpm exec tauri build
+        run: pnpm exec tauri build --features ble
       - name: Compute checksums
         shell: pwsh
         run: |

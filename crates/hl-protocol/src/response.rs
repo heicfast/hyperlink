@@ -107,6 +107,9 @@ pub struct MacroSlotEntry {
 pub enum Reply {
     /// Ping acknowledged (request `0x91`).
     PingAck,
+    /// Handshake reply with the device profile (request `0x91`; the
+    /// six-plus-byte form, reference `b1.S0`).
+    Handshake(crate::device::DeviceProfile),
     /// Mode/storage negotiation (request `0x97`).
     ModeNegotiation(ModeNegotiation),
     /// Setting value(s) read (request `0x93`; reference `k0` delivers
@@ -268,7 +271,13 @@ impl Reply {
     /// [`ResponseError::TooShort`] for truncated negotiation payloads.
     pub fn parse(request_cmd: u8, payload: &[u8]) -> Result<Self, ResponseError> {
         match request_cmd {
-            0x91 => Ok(Self::PingAck),
+            // The 0x91 reply carries the device profile when it has
+            // the six identity bytes (reference `b1.S0`); a bare ack
+            // answers with an empty payload.
+            0x91 => Ok(match crate::device::DeviceProfile::parse(payload) {
+                Some(profile) => Self::Handshake(profile),
+                None => Self::PingAck,
+            }),
             0x97 => Ok(Self::ModeNegotiation(ModeNegotiation::parse(payload)?)),
             0x33 => Ok(Self::ChunkProgress { stream: 0 }),
             0x34 => Ok(Self::ChunkProgress { stream: 1 }),

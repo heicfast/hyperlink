@@ -43,7 +43,7 @@ the echoed `seq` byte and dispatched by the *request's* cmd (EV-C-02).
 | 54 | 0x36 | app→dev | bulk | macro stream block E (k0) |
 | 55 | 0x37 | app→dev | bulk | macro stream block F (l0) |
 | 144 | 0x90 | app→dev | `v` | set 1-byte setting `v` (EV-C-05) |
-| 145 | 0x91 | app→dev | — | handshake ping (len 5) |
+| 145 | 0x91 | app→dev | — | handshake ping (len 5). REPLY = the device-profile block (`b1.S0`): `vidH vidL pidH pidL verMaj verMin [flags]` — vid/pid as padded hex pairs (`1001`), display version unpadded-major + `.` + padded-minor (`1.03`), OTA query form 4-digit (`0103`); flags byte bits: class = 7-5, sensor = 4, model = 3-0 (class 2 + model 0/7/8 → `is_new_2_ver` 1, class 2 otherwise → 2) |
 | 147 | 0x93 | app→dev | `v` | set 1-byte setting (motor page) |
 | 151 | 0x97 | app→dev | `02 04 s` / `03 04 s m` | send mode (发送模式) — storage switch |
 | 152 | 0x98 | app→dev | `v` | set 1-byte setting |

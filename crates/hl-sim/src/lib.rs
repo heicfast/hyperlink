@@ -53,6 +53,11 @@ pub struct DeviceState {
     pub slide_records: u8,
     /// Op writes (`0xB0`) recorded as address → value.
     pub settings: HashMap<u8, u8>,
+    /// Handshake identity (`0x91` reply, reference `b1.S0`): the demo
+    /// profile identifies as the catalogued JSMG pair `1001`/`1001` on
+    /// firmware `1.00` with class 2 / sensor 1 / model 7 — the profile
+    /// whose OTA catalogue entry (v1.02) is live and downloadable.
+    pub profile: [u8; 7],
 }
 
 impl Default for DeviceState {
@@ -67,6 +72,7 @@ impl Default for DeviceState {
             turbo_records: 5,
             slide_records: 2,
             settings: HashMap::new(),
+            profile: [0x10, 0x01, 0x10, 0x01, 0x01, 0x00, 0x57],
         }
     }
 }
@@ -123,12 +129,14 @@ impl DeviceSim {
         };
         match frame.cmd {
             c if c == u8::from(CommandId::Ping) => {
-                // Bare ack: cmd 0x19, echo seq, empty payload.
+                // Handshake reply: the device-profile block (reference
+                // `b1.S0`), not a bare ack — the profile bytes ARE the
+                // reply payload.
                 let reply = Frame::new(
                     u8::from(CommandId::Response),
                     frame.seq,
                     frame.rand.wrapping_add(1),
-                    &[],
+                    &self.state.profile,
                 );
                 Self::encode(&[reply])
             }

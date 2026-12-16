@@ -423,15 +423,23 @@ mod tests {
             .await
             .expect("spawn");
         let ev = session.request(Command::Ping).await.expect("ping answered");
-        assert!(matches!(
-            ev,
-            SessionEvent::FrameExchange {
-                cmd: 0x91,
-                seq: 1,
-                replied: true,
-                reply: hl_protocol::response::Reply::PingAck,
-            }
-        ));
+        // The 0x91 reply now carries the device profile (reference
+        // `b1.S0`); the demo sim identifies as 1001/1001 fw 1.00.
+        let SessionEvent::FrameExchange {
+            cmd: 0x91,
+            seq: 1,
+            replied: true,
+            reply: hl_protocol::response::Reply::Handshake(profile),
+        } = ev
+        else {
+            panic!("expected a handshake reply");
+        };
+        assert_eq!(profile.vid, "1001");
+        assert_eq!(profile.pid, "1001");
+        assert_eq!(profile.version, "1.00");
+        assert_eq!(profile.original_version, "0100");
+        assert_eq!(profile.model, Some(7));
+        assert_eq!(profile.is_new_2_ver, 1);
     }
 
     #[tokio::test]

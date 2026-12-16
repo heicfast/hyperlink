@@ -147,13 +147,98 @@ export interface OtaCheckDto {
   update_available: boolean;
   product: string | null;
   version: string | null;
+  current_version: string | null;
+  vid: string | null;
+  pid: string | null;
   file_name: string | null;
+  mdf: string | null;
   status: string;
 }
 
 export async function otaCheck(): Promise<OtaCheckDto | null> {
   try {
     return await invoke<OtaCheckDto>("ota_check");
+  } catch {
+    return null;
+  }
+}
+
+export interface DeviceProfileDto {
+  vid: string;
+  pid: string;
+  device_id: number;
+  version: string;
+  original_version: string;
+  model: number | null;
+  sensor: number | null;
+  device_class: number | null;
+  is_new_2_ver: number;
+  demo: boolean;
+}
+
+export async function readDeviceProfile(): Promise<DeviceProfileDto | null> {
+  try {
+    return await invoke<DeviceProfileDto>("read_device_profile");
+  } catch {
+    return null;
+  }
+}
+
+export interface AppUpdateDto {
+  found: boolean;
+  product: string;
+  version_name: string;
+  version_code: string;
+  description: string;
+}
+
+export async function appUpdateCheck(lang: string): Promise<AppUpdateDto | null> {
+  try {
+    return await invoke<AppUpdateDto>("app_update_check", { lang });
+  } catch {
+    return null;
+  }
+}
+
+export interface CloudRowDto {
+  id: number;
+  game_name: string;
+  game_name_en: string;
+  share_code: string;
+  version: string;
+  vid: string;
+  pid: string;
+  size: string;
+  lang: string;
+}
+
+export async function browseCloudLayouts(
+  search: string,
+  limit: number,
+): Promise<CloudRowDto[]> {
+  try {
+    return await invoke<CloudRowDto[]>("browse_cloud_layouts", { search, limit });
+  } catch {
+    return [];
+  }
+}
+
+export interface CloudBundleDto {
+  name: string;
+  resolution: string;
+  button_chunks: number;
+  geometry_chunks: number;
+  turbo_chunks: number;
+  slide_chunks: number;
+  macro_slots: number;
+  press_gun_bytes: number;
+  background: string | null;
+  mdf: string;
+}
+
+export async function fetchCloudLayout(id: number): Promise<CloudBundleDto | null> {
+  try {
+    return await invoke<CloudBundleDto>("fetch_cloud_layout", { id });
   } catch {
     return null;
   }

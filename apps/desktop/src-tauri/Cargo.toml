@@ -12,14 +12,17 @@ name = "hyperlink_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
-# Real BLE backend (btleplug). The shipping installer builds with this
-# on; without it only the explicit demo simulator is available.
+# Real BLE backend (btleplug). Enabled by default: the shipping
+# installer must always carry the real device path (the v1.0.0 release
+# was accidentally built without it — Scan/Connect were dead).
+default = ["ble"]
 ble = ["dep:hl-transport", "hl-transport/ble"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+base64 = "0.22"
 hl-app-core = { path = "../../../crates/hl-app-core" }
 hl-cloud = { path = "../../../crates/hl-cloud" }
 hl-firmware = { path = "../../../crates/hl-firmware" }

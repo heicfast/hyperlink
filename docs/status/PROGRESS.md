@@ -140,3 +140,69 @@ typed + unit-verified only); coverage/mutation runs landed late this session (be
   pin specific counter positions, so bit-level mutations at other
   positions survive. Follow-up: exhaustive counter-position vectors
   (0..16) for the extended header + K() seq (tracked as T-43).
+
+## 2026-12-16 — session 8 (v1.0.0 crash post-mortem + OTA deep-dive + cloud census)
+
+**User reports**: the v1.0.0 installer crashes on open; the app says
+firmware v1.0.3 is the latest available — dig for missed OTA APIs.
+
+**Crash root-caused and fixed (C-4)**: `spawn_drain` called bare
+`tokio::spawn` on the main thread inside the Tauri setup closure —
+panics before any window appears ("must be called from the context of
+a Tokio 1.x runtime"). Regression test
+(`hl-app-core/tests/startup_spawn_panic.rs`) proves the semantics;
+fix = `tauri::async_runtime::spawn`. Also added: panic hook + file
+logging (`{config}/logs/startup.log` + `panic.log` + temp-dir copy),
+a `windows-smoke` CI workflow that installs and launches every
+tagged build on a real Windows runner and requires the frontend to
+mount, and an `xtask wiring` gate (every `invoke` ↔ registered
+command; every button/select/input carries a handler — negative
+tested).
+
+**Second release defect (C-5)**: `release.yml` built without
+`--features ble`, so the SHIPPED v1.0.0 had no real BLE backend
+(Scan/Connect dead). `ble` is now a default feature + the release
+workflow passes it explicitly.
+
+**OTA deep-dive (the "v1.0.3" lead)**: the 0x91 handshake reply is the
+device-profile block (`b1.S0`): vid/pid (padded hex pairs), version
+`major.minor` (unpadded major + padded minor → `1.03`), the OTA query
+form `0103`, and a flags byte (class/sensor/model → `is_new_2_ver`).
+Implemented as `hl_protocol::DeviceProfile` + `Reply::Handshake`; the
+sim replies with the catalogued JSMG profile (labelled demo). The
+`app_version` endpoint (the missed API): `?t=android&version=<code>&lang`
+→ latest Android app 3.73/373 (live-verified; iOS entry exists) —
+ported as `app_update_check` + a releases panel.
+
+**Cloud census**: the public `get_cloud_data` body
+(`{is_public, vid?, pid?, vc?, phone_size?, phone_lang?}`) returns the
+whole catalogue — 18,989 entries, 148 real (vid,pid) profiles,
+firmware 1.00–1.26 in the wild. Scanning the OTA service across all
+148 profiles found SEVEN catalogue entries (vid 1001 × pid
+0001/0002/0003/0005/0009/1001/2001, fw 1.01–2.25) — the earlier
+"JSMG-only" claim is corrected (FW-2); only the JSMG file survives
+server-side (the rest 404 "File not found."). Shared-layout zips are
+AES-encrypted with the fixed password `zhiXuKeylinker123` (C-2) and
+contain `data.txt` (the layout JSON — `locations` = 20-byte 0x18
+chunks, `Locations3D` = 13-byte 0x1A chunks) + background/icon PNGs;
+`mdf` = zip MD5 (verified live). The Gson wire key is `Locations3D`
+(the field name), fixing our earlier `_$3DLocations` guess.
+
+**Implemented**: `hl-cloud` browse (real body) + share-code lookup +
+macro-game list + download+md5 + AES unzip (`ShareBundle`), desktop
+commands `read_device_profile` / `ota_check` (device-profile-driven) /
+`app_update_check` / `browse_cloud_layouts` / `fetch_cloud_layout`
+(with cached catalogue and background preview), OTA-panel profile
+readout, cloud-layout browser panel, i18n (en/zh). U-11 closed.
+
+**Numbers**: 177 tests green, clippy 0, cleanroom 384 fingerprints,
+wiring gate ok, four UI gates green. Version 1.0.1.
+
+**Honest gaps**: hardware verification still 0% (the smoke runner has
+no Bluetooth adapter — it verifies startup, not BLE); the cloud
+`delete_share` endpoint is typed but unexercised (no live test — it
+would destroy data); applying a downloaded cloud layout to a device
+(browse→apply) is RE'd but not yet wired (the chunks are stored frames;
+`upload_flow` integration pending); the OTA panel shows catalogue
+entries but the firmware files for six of the seven are gone
+server-side (only JSMG 1.02 downloads).

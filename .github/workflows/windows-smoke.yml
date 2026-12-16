@@ -1,0 +1,113 @@
+name: Windows smoke
+# Installs the freshly built NSIS installer on a real Windows runner,
+# launches the app, and verifies it stays alive until the frontend
+# mounts (the v1.0.0 "crashes on opening" regression gate). All app
+# logs are collected as artifacts.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build installer (real BLE backend)
+        working-directory: apps/desktop
+        run: pnpm exec tauri build --features ble
+
+      - name: Silent install (NSIS)
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem "target/release/bundle/nsis/*_x64-setup.exe" | Select-Object -First 1).FullName
+          if (-not $setup) { throw "no NSIS installer found" }
+          Write-Host "installing $setup"
+          $p = Start-Process -FilePath $setup -ArgumentList "/S" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited with $($p.ExitCode)" }
+
+      - name: Locate installed app
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "$env:LOCALAPPDATA\Hyperlink\Hyperlink.exe",
+            "$env:ProgramFiles\Hyperlink\Hyperlink.exe",
+            "${env:ProgramFiles(x86)}\Hyperlink\Hyperlink.exe"
+          )
+          $exe = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw "Hyperlink.exe not found in any install location" }
+          Write-Host "app: $exe"
+          Add-Content -Path $env:GITHUB_ENV -Value "HL_EXE=$exe"
+
+      - name: Launch, monitor, verify frontend mounted
+        shell: pwsh
+        run: |
+          $out = "$PWD\app-stdout.txt"
+          $err = "$PWD\app-stderr.txt"
+          $logDir = "$env:APPDATA\dev.hyperlink.desktop\logs"
+          $startupLog = "$logDir\startup.log"
+          # Fresh run: clear leftovers from a previous install.
+          Remove-Item $startupLog, "$logDir\panic.log" -ErrorAction SilentlyContinue
+
+          $env:RUST_BACKTRACE = "full"
+          $p = Start-Process -FilePath $env:HL_EXE -PassThru `
+            -RedirectStandardOutput $out -RedirectStandardError $err
+
+          $deadline = (Get-Date).AddSeconds(60)
+          $mounted = $false
+          while ((Get-Date) -lt $deadline) {
+            if ($p.HasExited) {
+              Write-Host "=== app exited early, code $($p.ExitCode) ==="
+              break
+            }
+            Start-Sleep -Seconds 3
+            if ((Test-Path $startupLog) -and (Get-Content $startupLog -Raw) -match "frontend mounted") {
+              $mounted = $true
+              break
+            }
+          }
+
+          Write-Host "=== startup.log ==="
+          Get-Content $startupLog -ErrorAction SilentlyContinue
+          Write-Host "=== stdout ==="
+          Get-Content $out -ErrorAction SilentlyContinue
+          Write-Host "=== stderr ==="
+          Get-Content $err -ErrorAction SilentlyContinue
+          Write-Host "=== panic.log ==="
+          Get-Content "$logDir\panic.log" -ErrorAction SilentlyContinue
+          Write-Host "=== temp panic ==="
+          Get-Content "$env:TEMP\hyperlink-panic.log" -ErrorAction SilentlyContinue
+
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          if (-not $mounted) { throw "smoke failed: frontend never mounted" }
+          Write-Host "smoke OK: app stayed alive and the frontend mounted"
+
+      - name: Collect logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path smoke-logs | Out-Null
+          Copy-Item "$env:APPDATA\dev.hyperlink.desktop\logs\*" smoke-logs -ErrorAction SilentlyContinue
+          Copy-Item "$env:TEMP\hyperlink-panic.log" smoke-logs -ErrorAction SilentlyContinue
+          Copy-Item app-stdout.txt, app-stderr.txt smoke-logs -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: smoke-logs
+          path: smoke-logs/
+          if-no-files-found: warn

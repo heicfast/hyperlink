@@ -57,3 +57,6 @@ button.primary:active { transform: translateY(1px); }
   overflow-x: auto;
   max-width: 100%;
 }
+
+/* Cloud layout browser */
+.cloud-bg { max-width: 100%; height: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; }

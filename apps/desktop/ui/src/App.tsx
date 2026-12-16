@@ -4,20 +4,29 @@ import { PROTOCOL_FACTS } from "./protocol";
 import {
   connectDevice,
   enableDemo,
+  fetchAppVersion,
   fetchButtonState,
+  fetchCloudLayout,
   fetchFrameLog,
   listDevices,
   pingDevice,
   readDeviceName,
+  readDeviceProfile,
   readSetting,
   writeSetting,
+  appUpdateCheck,
+  browseCloudLayouts,
+  otaCheck,
+  uploadLayoutRoundTrip,
+  type AppUpdateDto,
+  type CloudBundleDto,
+  type CloudRowDto,
   type DeviceDto,
+  type DeviceProfileDto,
   type FrameLogDto,
   type LayoutRecordsDto,
   type OtaCheckDto,
   loadLayoutRecords,
-  otaCheck,
-  uploadLayoutRoundTrip,
 } from "./bridge";
 
 const BUTTON_BITS = 16;
@@ -46,6 +55,13 @@ export function App() {
   const [uploadResult, setUploadResult] = useState<string | null>(null);
   const [layout, setLayout] = useState<LayoutRecordsDto | null>(null);
   const [ota, setOta] = useState<OtaCheckDto | null>(null);
+  const [profile, setProfile] = useState<DeviceProfileDto | null>(null);
+  const [appUpdate, setAppUpdate] = useState<AppUpdateDto | null>(null);
+  const [cloudSearch, setCloudSearch] = useState("");
+  const [cloudRows, setCloudRows] = useState<CloudRowDto[] | null>(null);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [cloudBundle, setCloudBundle] = useState<CloudBundleDto | null>(null);
+  const [version, setVersion] = useState("");
   const t = strings[lang];
 
   const refreshName = useCallback(async () => {
@@ -78,8 +94,33 @@ export function App() {
     setOta(await otaCheck());
   }, []);
 
+  const doReadProfile = useCallback(async () => {
+    setProfile(await readDeviceProfile());
+  }, []);
+
+  const doAppUpdateCheck = useCallback(async () => {
+    setAppUpdate(await appUpdateCheck(lang === "zh" ? "chs" : "en"));
+  }, [lang]);
+
+  const doCloudBrowse = useCallback(async () => {
+    setCloudLoading(true);
+    setCloudBundle(null);
+    setCloudRows(await browseCloudLayouts(cloudSearch, 50));
+    setCloudLoading(false);
+  }, [cloudSearch]);
+
+  const doCloudFetch = useCallback(async (id: number) => {
+    setCloudBundle(await fetchCloudLayout(id));
+  }, []);
+
   const ping = useCallback(async () => {
     setPingResult(await pingDevice());
+  }, []);
+
+  useEffect(() => {
+    // Mount-time IPC round-trip: proves window + webview + command
+    // bridge are alive, and shows the version in the footer.
+    void fetchAppVersion().then(setVersion);
   }, []);
 
   useEffect(() => {
@@ -266,10 +307,22 @@ export function App() {
         <h1 className="panel-title">{t.otaTitle}</h1>
         <p className="muted">{t.otaNote}</p>
         <div className="settings-row">
+          <button type="button" onClick={() => void doReadProfile()}>
+            {t.otaReadProfile}
+          </button>
           <button type="button" onClick={() => void doOtaCheck()}>
             {t.otaCheck}
           </button>
         </div>
+        {profile ? (
+          <p className="mono">
+            {t.otaProfile
+              .replace("{vid}", profile.vid)
+              .replace("{pid}", profile.pid)
+              .replace("{v}", profile.version)
+              .replace("{demo}", profile.demo ? t.otaDemoTag : "")}
+          </p>
+        ) : null}
         {ota ? (
           <p className="mono">
             {ota.update_available
@@ -277,8 +330,102 @@ export function App() {
                   .replace("{p}", ota.product ?? "?")
                   .replace("{v}", ota.version ?? "?")
                   .replace("{f}", ota.file_name ?? "?")
-              : `${t.otaNone} (${ota.status})`}
+              : `${t.otaNone} (${ota.status})${
+                  ota.current_version ? ` — ${t.otaUpToDate.replace("{c}", ota.current_version)}` : ""
+                }`}
           </p>
+        ) : null}
+      </section>
+
+      <section className="panel" aria-label={t.appTitle}>
+        <h1 className="panel-title">{t.appTitle}</h1>
+        <p className="muted">{t.appNote}</p>
+        <div className="settings-row">
+          <button type="button" onClick={() => void doAppUpdateCheck()}>
+            {t.appCheck}
+          </button>
+        </div>
+        {appUpdate ? (
+          <p className="mono">
+            {appUpdate.found
+              ? t.appFound
+                  .replace("{p}", appUpdate.product || "?")
+                  .replace("{v}", appUpdate.version_name || "?")
+                  .replace("{c}", appUpdate.version_code || "?")
+              : t.appNone}
+          </p>
+        ) : null}
+      </section>
+
+      <section className="panel" aria-label={t.cloudTitle}>
+        <h1 className="panel-title">{t.cloudTitle}</h1>
+        <p className="muted">{t.cloudNote}</p>
+        <div className="settings-row">
+          <input
+            type="search"
+            placeholder={t.cloudSearch}
+            value={cloudSearch}
+            onChange={(e) => setCloudSearch(e.target.value)}
+          />
+          <button type="button" className="primary" onClick={() => void doCloudBrowse()}>
+            {t.cloudBrowse}
+          </button>
+        </div>
+        {cloudLoading ? <p className="muted">{t.cloudLoading}</p> : null}
+        {cloudRows && cloudRows.length === 0 && !cloudLoading ? (
+          <p className="muted">{t.cloudEmpty}</p>
+        ) : null}
+        {cloudRows && cloudRows.length > 0 ? (
+          <div className="table-wrap">
+            <table className="log-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t.cloudSearch}</th>
+                  <th scope="col">vid/pid</th>
+                  <th scope="col">fw</th>
+                  <th scope="col">MB</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cloudRows.map((r) => (
+                  <tr key={r.id}>
+                    <td className="mono">{r.game_name || r.game_name_en || r.share_code}</td>
+                    <td className="mono">
+                      {r.vid}/{r.pid}
+                    </td>
+                    <td className="mono">{r.version}</td>
+                    <td className="mono">{r.size}</td>
+                    <td>
+                      <button type="button" onClick={() => void doCloudFetch(r.id)}>
+                        {t.cloudFetch}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        {cloudBundle ? (
+          <>
+            <p className="mono">
+              {t.cloudFetched
+                .replace("{n}", cloudBundle.name)
+                .replace("{b}", String(cloudBundle.button_chunks))
+                .replace("{g}", String(cloudBundle.geometry_chunks))
+                .replace("{t}", String(cloudBundle.turbo_chunks))
+                .replace("{s}", String(cloudBundle.slide_chunks))
+                .replace("{m}", String(cloudBundle.macro_slots))
+                .replace("{mdf}", cloudBundle.mdf.slice(0, 12))}
+            </p>
+            {cloudBundle.background ? (
+              <img
+                className="cloud-bg"
+                src={`data:image/png;base64,${cloudBundle.background}`}
+                alt={cloudBundle.name}
+              />
+            ) : null}
+          </>
         ) : null}
       </section>
 
@@ -332,7 +479,9 @@ export function App() {
       </section>
 
       <footer className="credits">
-        <p>{t.builtOn}</p>
+        <p>
+          Hyperlink{version ? ` v${version}` : ""} · {t.builtOn}
+        </p>
         <p>{t.nonAffiliation}</p>
       </footer>
     </main>

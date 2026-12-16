@@ -31,6 +31,10 @@ jobs:
         run: cargo clippy --workspace --exclude hyperlink-desktop --all-targets -- -D warnings
       - name: Clean-room check
         run: cargo run -p xtask -- cleanroom
+      - name: UI wiring check
+        # Every frontend invoke must name a registered command; every
+        # interactive element must carry a handler (v1.0.0 lesson).
+        run: cargo run -p xtask -- wiring
       - name: Tests
         run: cargo test --workspace --exclude hyperlink-desktop
   ble-check:

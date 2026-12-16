@@ -14,6 +14,7 @@
 
 pub mod checksum;
 pub mod command;
+pub mod device;
 pub mod ext_header;
 pub mod frame;
 pub mod reassemble;
@@ -25,6 +26,7 @@ pub mod wire;
 
 pub use checksum::{frame_checksum, verify_frame_checksum};
 pub use command::{Command, CommandId, OpCommand};
+pub use device::DeviceProfile;
 pub use frame::{Frame, FrameError, MAX_FRAME_LEN};
 pub use seq::{ExtendedHeader, SeqState};
 pub use wire::{MAX_PLAIN_FRAME_LEN, WireDecodeError, decode_wire, encode_wire};

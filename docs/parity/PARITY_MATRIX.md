@@ -35,7 +35,7 @@ services, strings, help assets).
 | P-110 | Settings | Read-from-device / apply-to-device | Read writes settings round-trip | PROTO-0004/05 | — | — | — | Spec drafted |
 | P-111 | Settings | Factory reset | Confirmation + restore ack | PROTO-0004 | — | — | — | Spec drafted |
 | P-112 | Settings | ABXY switch | Swap A/B and X/Y pairs | PROTO-0004 | — | — | — | Spec drafted |
-| P-113 | Settings | Device info view | Name, VID/PID, version, storages | PROTO-0004 | — | — | — | Spec drafted |
+| P-113 | Settings | Device info view | Name, VID/PID, version, storages | PROTO-0004 | 0x91 profile parse (`b1.S0`: vid/pid/version/model/sensor/class) + OTA panel display | unit (parse + sim) | pending | Implemented (protocol port) |
 
 ## Mapping (CK + touch profiles)
 
@@ -50,12 +50,12 @@ services, strings, help assets).
 | P-206 | Mapping | Joystick/view mode per control | 3D joystick modes, view mode with diameter=sensitivity | PROTO-0007 | — | — | — | Spec drafted |
 | P-207 | Mapping | Turbo/combo per button | Manual/auto, speed slider, global switch | PROTO-0007 | — | — | — | Spec drafted |
 | P-208 | Mapping | Macro recorder | Record up to 16 points; jump/slide; per-point duration + interval | PROTO-0007 | — | — | — | Spec drafted |
-| P-209 | Mapping | Macro game library | Cloud per-game sequences; import; single/cycle trigger + interval | PROTO-0007/08 | — | — | — | Spec drafted |
+| P-209 | Mapping | Macro game library | Cloud per-game sequences; import; single/cycle trigger + interval | PROTO-0007/08 | `macro_game_list` (get_macro_data body, MacroGame bean, live-verified); UI panel pending | unit + live | live-verified (endpoint) | Implemented (backend, panel pending) |
 | P-210 | Mapping | Press gun (recoil comp) | Range + frequency; gun presets (AKM/UZI/UMP/M416 examples in help) | PROTO-0007 | — | — | — | Spec drafted |
 | P-211 | Mapping | Sensor (gyro) mapping | Combined with view buttons; sensor calibration | PROTO-0007 | — | — | — | Spec drafted |
 | P-212 | Mapping | Custom button skins | Pick images from gallery; preview | — | — | — | — | N/A-desktop-parity: custom icons in editor (desktop equivalent: image import for editor visuals) |
 | P-213 | Mapping | Screen-cast calibration | Projection offset calibration flow + mode switch | PROTO-0004/07 | — | — | — | Spec drafted |
-| P-214 | Mapping | Cloud share (upload/download codes, delete) | Share configs via codes for both product lines | PROTO-0008 | — | — | — | Spec drafted |
+| P-214 | Mapping | Cloud share (upload/download codes, delete) | Share configs via codes for both product lines | PROTO-0008 | upload (multipart, evidenced field table) + browse (get_cloud_data body) + share-code lookup + download (md5) + unzip (AES `zhiXuKeylinker123`) + record inspect; delete = pending | unit + live | live-verified (browse/download/unzip) | Implemented (delete pending) |
 | P-215 | Mapping | Key test page | Live pressed-key display | PROTO-0004 | — | — | — | Spec drafted |
 | P-216 | Mapping | Demo mode | On-device demo animations | — | — | — | — | Not started |
 
@@ -63,13 +63,13 @@ services, strings, help assets).
 
 | ID | Area | Feature | Android behaviour | Spec | Impl | Tests | HW | Status |
 |---|---|---|---|---|---|---|---|---|
-| P-300 | OTA | Check for device firmware updates | Catalogue by vid/pid/version | PROTO-0008 | — | — | — | Spec drafted |
+| P-300 | OTA | Check for device firmware updates | Catalogue by vid/pid/original version (the 0103-form query); version-older comparison; 7 live entries catalogued (session-8 census) | PROTO-0008 | `ota_check` uses the read device profile, JSMG fallback | unit + live | live-verified (service) | Implemented |
 | P-301 | OTA | Download + verify (MD5) | `download_firmware` with `mdf` digest check — verified against the LIVE service (JSMG 1.02, mdf matches) | s1/d.java + live service | hl-cloud | unit | live-verified | Implemented |
 | P-302 | OTA | Flash (bootloader magic/start/init/chunks/resume) | magic CC AA 55 EE 12 19 E4, `91 seq 01` start, `92 seq` init, `20 seq` data (MTU 517, chunk = MTU−3−2), `A0 seq` positioned resume, `91 seq 02` offset probe w/ 4-byte MD5 prefix; ff12 service, ff15 TX (no-response), ff14 RX (notify) | s1/b.java, s1/c.java | hl-firmware | unit vectors | pending (hardware) | Implemented (protocol port) |
 | P-303 | OTA | Progress UI | `d.d()` percent formula | s1/d.java | desktop panel | vitest | pending | Implemented |
 | P-304 | OTA | Failure recovery messaging | reconnect + resume via positioned frames | s1/u.java | engine resume API | unit | pending (hardware) | Implemented (protocol port) |
 | P-305 | OTA | Second OTA flow (CK line) | Separate activity for second product family | PROTO-0006 | — | — | — | Spec drafted |
-| P-306 | OTA | App self-update check | app_version endpoint | PROTO-0008 | — | — | — | Spec drafted (desktop: Tauri updater, our channel) |
+| P-306 | OTA | App self-update check | app_version endpoint (t=android/ios, version code, lang) | PROTO-0008 | `app_version_check` command + releases panel (latest Android 3.73/373 live-verified) | unit + live | live-verified | Implemented |
 
 ## Shell / app chrome
 
@@ -97,7 +97,7 @@ every wire command from the reference `e.java`, reply dispatch from
 | App→device request command bytes | 35 | 35 (typed builders, byte-verified vs golden vectors) | **100%** |
 | Reply payload parsers (b1.e1 dispatch) | 9 kinds + the multi-frame accumulation rule | 14 typed kinds incl. name/setting/button-map/layout/turbo/slide-screen/macro/op + `ReplyAssembler` (b1.j/b1.o) with stream/normal forms | **100%** |
 | Feature activities (manifest) | 20 | 4 panels (device, inspector, key-test, connect) | 20% |
-| Cloud API (gpcloud.smart-one.cn) | 11 endpoints | `hl-cloud`: both families' paths + OTA version query (7 params, typed bean) + app-version query + share list + multipart upload + ALL response beans typed (ShareEntry/ShareList/UploadSuccess/AppVersion) + the LayoutShare JSON document (CloundData shape, camelCase) + the f.a marker string; multipart upload with the complete evidenced field table (SetActivity:2933-2945: game_name/is_public/phone_vh/phone_model/phone_size/phone_lang/pid/vid/vc + cloudfile, via ShareUploadMeta); only get_cloud_data's paging body remains unverified; default-off behind `cloud` per U-7 | 90% |
+| Cloud API (gpcloud.smart-one.cn) | 12 endpoints | `hl-cloud`: both families' paths + OTA version query (7 params, typed bean) + app-version query + browse (the REAL get_cloud_data body, live-verified) + share-code lookup + macro-game list + multipart upload (complete evidenced field table) + download+md5 verify + AES unzip (`zhiXuKeylinker123`, LayoutShare parse) + ALL response beans typed; U-11 closed | **98%** (delete_share endpoint unexercised) |
 | Extended data paths (CK layouts, macros, skins) | 17+ builders | full read orchestration (trigger 192 chain) + the COMPLETE upload orchestration `upload_flow` (the `b1.f1` port: start 0x17, per-family announces {count+192} plain, record chunks, press-gun u0/x0 forms, macro s0 counts + r0 headers + t0 point chunks, apply 0x1E = Leave; legacy empty-record defaults). Settings pages P-100..P-109 resolved as layout records (SetActivity:2060 to f1). Op-mode entries = DeviceInfo variants 1/2 (builders F/G, cmd 0x16) | 98% |
 | Hardware verification (H-rigs) | — | none yet | 0% |
 
