@@ -9,3 +9,5 @@ coverage
 apps/desktop/src-tauri/gen
 .turbo
 *.tsbuildinfo
+/core
+*.core
