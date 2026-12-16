@@ -86,4 +86,23 @@ services, strings, help assets).
 ## Generated summary (CI target)
 
 - Rows: 47 · Not started: 29 · Spec drafted: 14 · Spec reviewed: 3 ·
-  Implemented: 1 · Tested: 0 · Hardware-verified: 0
+  Implemented: 1 · Tested: 0 · Hardware-verified: 0## Measured porting completeness (2026-12-16, session 3)
+
+Mechanical audit (`scripts/parity_audit.py`, analysis side — extracts
+every wire command from the reference `e.java`, reply dispatch from
+`b1.e1`, activities from the manifest; never hand-declared numbers):
+
+| Surface | Reference | Ported | % |
+|---|---|---|---|
+| App→device request command bytes | 35 | 35 (typed builders, byte-verified vs golden vectors) | **100%** |
+| Reply payload parsers (b1.e1 dispatch) | 9 kinds | 5 (negotiation, ping/setting acks, chunk progress) | 56% |
+| Feature activities (manifest) | 20 | 4 panels (device, inspector, key-test, connect) | 20% |
+| Cloud API (gpcloud.smart-one.cn) | 11 endpoints | 0 (privacy-gated, U-7) | 0% |
+| Extended data paths (CK layouts, macros, skins) | 17 builders | 6 typed variants (byte-verified) | 35% |
+| Hardware verification (H-rigs) | — | none yet | 0% |
+
+Row statuses below are unchanged except where this session landed
+implementations; "Implemented" below means typed + tested, **not**
+hardware-verified (see docs/status/UNKNOWNS.md).
+
+

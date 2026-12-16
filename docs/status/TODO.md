@@ -44,3 +44,16 @@
 | T-35 | Storybook/Ladle component library + visual regression | CI job |
 | T-36 | Windows code signing (Azure Trusted Signing) | signed release artefact |
 | T-37 | SBOM + provenance in release workflow | release.yml green |
+
+## Session-3 updates
+
+- T-25/T-26 ✅: pushed clean; CI green through fa98630/f9b498f with
+  installer artifact; tauri first-ever compile passed.
+- T-29 (runtime BLE on hardware): the app + transport are wired;
+  still needs a physical rig.
+- T-30 (settings UI): command catalog is now complete — the P-100
+  rows can move to Implemented as the pages land.
+- New: T-38 reply parsers for 26/29/30/144/154 (4/9 missing);
+  T-39 dependabot PR triage (rust-cache bump currently red);
+  T-40 CK layout editor over the verified ExtCommand surface;
+  T-41 macros/skins paths; T-42 cloud client behind privacy review.

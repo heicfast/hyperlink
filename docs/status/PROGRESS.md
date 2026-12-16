@@ -86,3 +86,46 @@ scripts survived under `ref/` and `scripts/` outside the repo).
 - The tauri crate still has never compiled end-to-end (no GTK/dbus
   locally); the Windows CI bundle job is its first real compile —
   expect one fix cycle.
+
+## 2026-12-16 — session 3 (parity push)
+
+**Security first**: the session-1 token leak was root-caused — a crashed
+`git bundle create` wrote a core dump into the repo root whose memory
+image contained the token (remote-URL config); `git add -A` committed
+it. The new token lives outside the repo (credential helper reads it),
+core dumps are disabled + ignored, history was scrubbed before pushing,
+and GitHub's push protection accepted all pushes.
+
+**Measured parity** (audit tool, mechanical extraction): request-command
+parity moved 6% → **100%** (all 35 reference command bytes now typed
+builders, byte-verified against an independent Python re-derivation of
+the vendor's packing math). Reply parsers 56%. Feature surface 20%.
+Cloud 0% (privacy-gated). Hardware 0%.
+
+**Done**
+- Full command catalog from `e.java`: simple commands incl. the OEM
+  handshake variant table (vivo/OPPO quirk bytes), SendMode (0x97) vs
+  ModeSwitch (0x17) split, slot reads 0x1A/0x25/0x26, calibration cast,
+  BluetoothState, Leave/TestMode
+- Extended-header encoding (three packing forms H/I, p/I, r/D from the
+  vendor math) + 6 typed ExtCommand variants covering all 17 bulk/chunk
+  builders
+- Response parsing: model/storage negotiation (storage model,
+  capability bit, cast type MSB, X/Y ratios — exactly `b1.e1` case 151),
+  ping/setting acks, chunk-stream progress mapping
+- Session actor correlates on request byte 2 (correct for extended
+  frames) and surfaces typed replies
+- Production posture: desktop app real-BLE-first (`ble` feature,
+  shipping installer builds with it), demo simulator is an explicit
+  labelled action; CI compiles the desktop crate with the feature
+- Corrected my own earlier claims: no length quirk exists on the N/O
+  frames (the vendor's 172 is an unsent template value)
+- CI green on fa98630/f9b498f incl. the Windows installer artifact;
+  two Dependabot action-bump PRs appeared (the rust-cache bump fails
+  the cache-dependent jobs; user decision pending)
+
+**Honest gaps to 100%**: reply parsers 4/9 missing; CK layout editor,
+macros, skins, NFC, cloud — all spec'd but unimplemented; feature UIs
+20%; zero hardware verification (the `Implemented` statuses are
+typed + unit-verified only); coverage/mutation runs land this session
+or next.
