@@ -202,7 +202,9 @@ async fn connect_device(app: tauri::AppHandle, id: String) -> Result<String, Str
 
 /// Run the desktop app (window, state, command handlers).
 pub fn run() {
-    tauri::Builder::default()
+    // Pin the runtime: a `let`-bound generate_handler cannot infer it.
+    let builder = tauri::Builder::<tauri::Wry>::default();
+    let builder = builder
         .setup(|app| {
             let state = tauri::async_runtime::block_on(async {
                 let session = AppState::demo().await?;
@@ -224,30 +226,28 @@ pub fn run() {
             state.spawn_drain(log_rx);
             app.manage(state);
             Ok(())
-        })
-        .invoke_handler({
-            // cfg attributes do not expand inside generate_handler!;
-            // select the full (ble) or demo-only handler list.
-            #[cfg(feature = "ble")]
-            let handlers = tauri::generate_handler![
-                ping_device,
-                frame_log,
-                button_state,
-                app_version,
-                enable_demo,
-                list_devices,
-                connect_device
-            ];
-            #[cfg(not(feature = "ble"))]
-            let handlers = tauri::generate_handler![
-                ping_device,
-                frame_log,
-                button_state,
-                app_version,
-                enable_demo
-            ];
-            handlers
-        })
+        });
+    // cfg attributes do not expand inside generate_handler!; select the
+    // full (ble) or demo-only handler list on the typed builder.
+    #[cfg(feature = "ble")]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        ping_device,
+        frame_log,
+        button_state,
+        app_version,
+        enable_demo,
+        list_devices,
+        connect_device
+    ]);
+    #[cfg(not(feature = "ble"))]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        ping_device,
+        frame_log,
+        button_state,
+        app_version,
+        enable_demo
+    ]);
+    builder
         .run(tauri::generate_context!())
         .expect("tauri app runs");
 }
