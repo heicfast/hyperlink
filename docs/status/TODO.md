@@ -67,4 +67,18 @@
   0x9A layouts/3D → 0xA5 turbo → 0xA6 slide-screen → 0xA7 macros,
   each opened by the 192 phase trigger) over the verified typed
   command/reply surface;
-  T-41 macros/skins paths; T-42 cloud client behind privacy review.
+  T-41 macros/skins paths.
+- T-40b ✅ (session 4): editor load orchestration — the phase chain
+  (trigger 192 opens each phase: 0x98 count/batches stride 3 → 0x9A
+  per-index 3D → 0xA5 stride 5 → 0xA6 per-index → 0xA7 header+slots)
+  implemented in hl-app-core::editor over the typed replies; the sim
+  generates device data with the REAL hl-mapping encoders (strongest
+  round-trip guarantee).
+- T-42 ✅ first cut (session 4): hl-cloud — real reqwest client,
+  base URL https://gpcloud.smart-one.cn/, both endpoint families
+  (changeKey/ZhiLian: get_share/get_data/delete/upload), GET
+  firmware-version query with all 7 evidenced params, typed
+  OTABean1-equivalent response, multipart layout-zip upload; ships
+  default-off behind the `cloud` feature pending the U-7 terms
+  review; remaining: the JSON request bodies of the share family
+  (call-site analysis) and the remaining response beans.

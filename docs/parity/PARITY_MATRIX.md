@@ -97,8 +97,8 @@ every wire command from the reference `e.java`, reply dispatch from
 | App→device request command bytes | 35 | 35 (typed builders, byte-verified vs golden vectors) | **100%** |
 | Reply payload parsers (b1.e1 dispatch) | 9 kinds + the multi-frame accumulation rule | 14 typed kinds incl. name/setting/button-map/layout/turbo/slide-screen/macro/op + `ReplyAssembler` (b1.j/b1.o) with stream/normal forms | **100%** |
 | Feature activities (manifest) | 20 | 4 panels (device, inspector, key-test, connect) | 20% |
-| Cloud API (gpcloud.smart-one.cn) | 11 endpoints | 0 (privacy-gated, U-7) | 0% |
-| Extended data paths (CK layouts, macros, skins) | 17 builders | 6 typed variants (byte-verified) + read-flow orchestration mapped (0x98→0x9A→0xA5→0xA6→0xA7 phases, trigger 192) | 35% |
+| Cloud API (gpcloud.smart-one.cn) | 11 endpoints | client crate `hl-cloud`: both families' paths + version query (7 params, typed OTA bean) + multipart upload; JSON share bodies pending; default-off behind `cloud` feature per U-7 | 40% |
+| Extended data paths (CK layouts, macros, skins) | 17 builders | 7 wire record formats (button/3D/turbo/slide/macro-point/macro-header/macro-count, round-trip tested) + full read orchestration over the session (trigger 192 chain) | 70% |
 | Hardware verification (H-rigs) | — | none yet | 0% |
 
 Row statuses below are unchanged except where this session landed
