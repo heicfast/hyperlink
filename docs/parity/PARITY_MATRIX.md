@@ -97,8 +97,8 @@ every wire command from the reference `e.java`, reply dispatch from
 | App→device request command bytes | 35 | 35 (typed builders, byte-verified vs golden vectors) | **100%** |
 | Reply payload parsers (b1.e1 dispatch) | 9 kinds + the multi-frame accumulation rule | 14 typed kinds incl. name/setting/button-map/layout/turbo/slide-screen/macro/op + `ReplyAssembler` (b1.j/b1.o) with stream/normal forms | **100%** |
 | Feature activities (manifest) | 20 | 4 panels (device, inspector, key-test, connect) | 20% |
-| Cloud API (gpcloud.smart-one.cn) | 11 endpoints | client crate `hl-cloud`: both families' paths + version query (7 params, typed OTA bean) + multipart upload; JSON share bodies pending; default-off behind `cloud` feature per U-7 | 40% |
-| Extended data paths (CK layouts, macros, skins) | 17 builders | 7 wire record formats (button/3D/turbo/slide/macro-point/macro-header/macro-count, round-trip tested) + full read orchestration over the session (trigger 192 chain) | 70% |
+| Cloud API (gpcloud.smart-one.cn) | 11 endpoints | `hl-cloud`: both families' paths + OTA version query (7 params, typed bean) + app-version query + share list + multipart upload + ALL response beans typed (ShareEntry/ShareList/UploadSuccess/AppVersion) + the LayoutShare JSON document (CloundData shape, camelCase) + the f.a marker string; share-family request-body field names pending live capture (U-11); default-off behind `cloud` per U-7 | 75% |
+| Extended data paths (CK layouts, macros, skins) | 17 builders | 7 wire record formats + full read orchestration (trigger 192 chain) + full upload codec (f.a batcher → upload_plan: button batches stride 3 cmd 0x18, per-index 3D cmd 0x1A, turbo stride 5 cmd 0x25, slide cmd 0x26, macro header+points cmd 0x27) with Session::request_ext and per-chunk acks end-to-end | 90% |
 | Hardware verification (H-rigs) | — | none yet | 0% |
 
 Row statuses below are unchanged except where this session landed
