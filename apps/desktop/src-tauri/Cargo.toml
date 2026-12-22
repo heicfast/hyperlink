@@ -22,7 +22,7 @@ ble = ["dep:hl-transport", "hl-transport/ble"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 hl-app-core = { path = "../../../crates/hl-app-core" }
 hl-cloud = { path = "../../../crates/hl-cloud" }
 hl-firmware = { path = "../../../crates/hl-firmware" }
